@@ -41,8 +41,8 @@ namespace Iwxxm.Net.Export.GeoPackage
         /// <summary>Every flag this version defines, together.</summary>
         internal const GeoPackageContent All = GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews;
 
-        /// <summary>The content written when none is given: the schema extension.</summary>
-        internal const GeoPackageContent Default = GeoPackageContent.SchemaExtension;
+        /// <summary>The content written when none is given: the schema extension and the typed views.</summary>
+        internal const GeoPackageContent Default = GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews;
 
         /// <summary><c>true</c> when <paramref name="content"/> sets no bit that is not a defined flag.</summary>
         internal static bool IsDefined(this GeoPackageContent content) => (content & ~All) == 0;

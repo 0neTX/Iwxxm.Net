@@ -38,7 +38,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             Assert.Equal(0, (int)GeoPackageContent.None);
             Assert.Equal(1, (int)GeoPackageContent.SchemaExtension);
-            Assert.Equal(GeoPackageContent.SchemaExtension, GeoPackageContentExtensions.Default);
+            Assert.Equal(GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews, GeoPackageContentExtensions.Default);
+            Assert.Equal(GeoPackageContentExtensions.All, GeoPackageContentExtensions.Default);
             Assert.True(GeoPackageContent.None.IsDefined());
             Assert.True(GeoPackageContent.SchemaExtension.IsDefined());
             Assert.Equal(2, (int)GeoPackageContent.TypedViews);
@@ -50,11 +51,12 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         [Fact]
-        public void TheDefaultWriteOptions_WriteTheSchemaExtension()
+        public void TheDefaultWriteOptions_WriteTheSchemaExtensionAndTheViews()
         {
             var options = new GeoPackageWriteOptions(LastChange);
-            Assert.Equal(GeoPackageContent.SchemaExtension, options.Content);
+            Assert.Equal(GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews, options.Content);
             Assert.True(options.WritesSchemaExtension);
+            Assert.True(options.WritesTypedViews);
             Assert.False(new GeoPackageWriteOptions(LastChange, GeoPackageVersion.Version14, GeoPackageContent.None).WritesSchemaExtension);
         }
 

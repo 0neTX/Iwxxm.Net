@@ -71,6 +71,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         [Theory]
         [InlineData(GeoPackageContent.None)]
         [InlineData(GeoPackageContent.SchemaExtension)]
+        [InlineData(GeoPackageContent.TypedViews)]
+        [InlineData(GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews)]
         public void EveryEntryPoint_PassesTheContentOptionOn(GeoPackageContent content)
         {
             const string sample = "metar-A3-1.xml";
@@ -98,7 +100,10 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
                 Assert.Equal(expected, Dump(result.Value));
                 using (SqliteConnection connection = GeoPackageSqlite.Open(result.Value))
-                    Assert.Equal(content == GeoPackageContent.None ? "0" : "3", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('gpkg_extensions', 'gpkg_data_columns', 'gpkg_data_column_constraints')"));
+                {
+                    Assert.Equal((content & GeoPackageContent.SchemaExtension) == 0 ? "0" : "3", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('gpkg_extensions', 'gpkg_data_columns', 'gpkg_data_column_constraints')"));
+                    Assert.Equal((content & GeoPackageContent.TypedViews) == 0 ? "0" : "1", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'view'"));
+                }
             }
         }
 
@@ -108,7 +113,10 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.True(Parser.ProcessToGeoPackage(Xml(), PathOf()).IsSuccess);
 
             using (SqliteConnection connection = GeoPackageSqlite.Open(PathOf()))
+            {
                 Assert.Equal("10400", Scalar(connection, "PRAGMA user_version"));
+                Assert.Equal("3", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name LIKE 'gpkg\\_data\\_%' ESCAPE '\\' OR name = 'gpkg_extensions'"));
+            }
         }
 
         [Fact]
