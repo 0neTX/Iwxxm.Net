@@ -399,8 +399,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         [Theory]
-        [InlineData(2)]
-        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(7)]
         [InlineData(1 << 30)]
         [InlineData(-1)]
         public void Options_RejectAContentWithAnUndefinedFlag(int bits)
@@ -415,7 +415,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             Assert.Equal(0, (int)GeoPackageContent.None);
             Assert.Equal(1, (int)GeoPackageContent.SchemaExtension);
-            Assert.Equal(2, Enum.GetValues(typeof(GeoPackageContent)).Length);
+            Assert.Equal(2, (int)GeoPackageContent.TypedViews);
+            Assert.Equal(3, Enum.GetValues(typeof(GeoPackageContent)).Length);
         }
 
         private static string[] SchemaTablesOf(string path)

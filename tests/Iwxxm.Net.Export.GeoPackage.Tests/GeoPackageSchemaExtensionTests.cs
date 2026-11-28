@@ -41,8 +41,11 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.Equal(GeoPackageContent.SchemaExtension, GeoPackageContentExtensions.Default);
             Assert.True(GeoPackageContent.None.IsDefined());
             Assert.True(GeoPackageContent.SchemaExtension.IsDefined());
-            Assert.False(((GeoPackageContent)2).IsDefined());
-            Assert.False(((GeoPackageContent)3).IsDefined());
+            Assert.Equal(2, (int)GeoPackageContent.TypedViews);
+            Assert.True(GeoPackageContent.TypedViews.IsDefined());
+            Assert.True(((GeoPackageContent)3).IsDefined());
+            Assert.False(((GeoPackageContent)4).IsDefined());
+            Assert.False(((GeoPackageContent)7).IsDefined());
             Assert.False((~GeoPackageContent.None).IsDefined());
         }
 

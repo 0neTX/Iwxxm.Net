@@ -73,7 +73,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.True(content.IsDefined(typeof(FlagsAttribute), inherit: false));
             Assert.Equal(typeof(int), Enum.GetUnderlyingType(content));
             Assert.Equal(
-                new[] { "None=0", "SchemaExtension=1" },
+                new[] { "None=0", "SchemaExtension=1", "TypedViews=2" },
                 Enum.GetValues(content).Cast<object>().Select(v => v + "=" + (int)v).OrderBy(n => n, StringComparer.Ordinal).ToArray());
         }
 
