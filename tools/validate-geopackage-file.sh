@@ -4,12 +4,18 @@
 #
 # What it does:
 #   1. runs one test of the GeoPackage test project, inside the image built by `podman build --target test`, that writes a
-#      real .gpkg file for every sample (the WMO examples and the SIGWX samples, plus one GeoPackage 1.3 file and three
-#      *.plain.gpkg files written without the gpkg_schema extension, which the validation fails without) and expected.tsv with the row count and extent of every table;
-#   2. in the pinned GDAL image, for every file: SQLite's integrity_check and foreign_key_check, `ogrinfo -al -so`, the GDAL
-#      Python bindings (layers, feature counts, extents, geometry types, properties JSON, and for the files with the
-#      gpkg_schema extension the JSON subtype of properties and a non-empty alias and comment on every field) and GDAL's own conformance
-#      validator, validate_gpkg.py --extra --warning-as-error (see validate-geopackage-file.py).
+#      real .gpkg file for every sample (the WMO examples and the SIGWX samples, with the default content: the gpkg_schema
+#      extension and the typed views), two GeoPackage 1.3 files, three *.plain.gpkg files written without the extension and
+#      without views, one *.schema.gpkg file with the extension only and one *.views.gpkg file with the views only (the
+#      validation fails without them), expected.tsv with the row count and extent of every table and views.tsv with the same
+#      for every view and its typed columns;
+#   2. in the pinned GDAL image, for every file: SQLite's integrity_check and foreign_key_check, the registration of the views,
+#      `ogrinfo -al -so`, the GDAL Python bindings (layers, feature counts, extents, geometry types, properties JSON, the JSON
+#      subtype of properties and a non-empty alias and comment on every field for the files with the extension, and for every
+#      view the field types, the FIDs and every typed value read again from the JSON), SQL on the jet stream symbol view
+#      (`ogrinfo -sql` and an attribute filter on wind_kt and level_fl against json_extract on the base table, the counts are
+#      printed) and GDAL's own conformance validator, validate_gpkg.py --extra --warning-as-error (see
+#      validate-geopackage-file.py).
 #
 # Usage: tools/validate-geopackage-file.sh [work-dir]      (default: a new temporary directory)
 # Needs the test image first:  podman build --target test -t iwxxm-net-test .
@@ -67,8 +73,8 @@ if ! podman run --rm "${CONTAINER_LIMITS[@]}" -v "$OWNED/files:/files" -e IWXXM_
   exit 1
 fi
 
-if [ ! -s "$OWNED/files/expected.tsv" ] || ! compgen -G "$OWNED/files/*.gpkg" > /dev/null; then
-  echo "The export step produced no files: $OWNED/files has no expected.tsv or no .gpkg; last lines of $OWNED/export.log:" >&2
+if [ ! -s "$OWNED/files/expected.tsv" ] || [ ! -s "$OWNED/files/views.tsv" ] || ! compgen -G "$OWNED/files/*.gpkg" > /dev/null; then
+  echo "The export step produced no files: $OWNED/files has no expected.tsv or views.tsv or no .gpkg; last lines of $OWNED/export.log:" >&2
   tail -n 40 "$OWNED/export.log" >&2
   exit 1
 fi
