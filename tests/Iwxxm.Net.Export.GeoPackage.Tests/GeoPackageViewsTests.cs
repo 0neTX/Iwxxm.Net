@@ -200,7 +200,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             switch (column.SqlType)
             {
                 case "REAL":
-                    return value.GetDouble();
+                    return Number(value);
                 case "INTEGER":
                     return value.ValueKind == JsonValueKind.True ? 1L : value.ValueKind == JsonValueKind.False ? 0L : value.GetInt64();
                 default:
@@ -212,13 +212,17 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             }
         }
 
+        // The number of the JSON text, parsed by the runtime itself (JsonElement.GetDouble can differ by one unit in the last place on 32-bit .NET Framework).
+        private static double Number(JsonElement value) =>
+            double.Parse(value.GetRawText(), NumberStyles.Float, CultureInfo.InvariantCulture);
+
         // The conversions of the decision: speed to knots, a flight level only from FL, metres from a length unit. Exact factors, written again here.
         private static object? ExpectedNormalised(GeoPackageViewColumn column, JsonElement properties)
         {
             if (!properties.TryGetProperty(column.Keys[0], out JsonElement value) || !properties.TryGetProperty(column.Keys[1], out JsonElement unit))
                 return null;
 
-            double amount = value.GetDouble();
+            double amount = Number(value);
             string uom = unit.GetString()!;
             if (column.Name.EndsWith("_kt", StringComparison.Ordinal))
             {
