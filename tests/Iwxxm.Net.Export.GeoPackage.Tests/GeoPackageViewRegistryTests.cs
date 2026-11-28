@@ -548,6 +548,29 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             }
         }
 
+        // The reference documents every view and every typed column (it is documentation of a file format: a change is a visible change).
+        [Fact]
+        public void TheReference_ListsEveryViewAndEveryTypedColumn()
+        {
+            string reference = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "REFERENCE.md"));
+            foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
+            {
+                Assert.Contains("#### `" + view.Name + "`", reference, StringComparison.Ordinal);
+                Assert.Contains("| [`" + view.Name + "`](#" + view.Name + ") | `" + view.GeometryType + "` (`" + view.BaseTable + "`) | " +
+                    string.Join(", ", view.FeatureTypes.Select(t => "`" + t + "`")) + " | " + view.ColumnNames.Count.ToString(CultureInfo.InvariantCulture) + " |", reference, StringComparison.Ordinal);
+                foreach (GeoPackageViewColumn column in view.Columns)
+                {
+                    Assert.Contains(
+                        "| `" + column.Name + "` | " + column.SqlType + " | " + column.Origin + " | " + (column.Normalisation ?? "as reported") + " | " + column.Alias + " | " + column.Description + " |",
+                        reference,
+                        StringComparison.Ordinal);
+                }
+
+                if (view.NotPromoted.Count > 0)
+                    Assert.Contains("Not promoted: " + string.Join(", ", view.NotPromoted.Keys.Select(k => "`" + k + "`")) + ".", reference, StringComparison.Ordinal);
+            }
+        }
+
         private static SqliteConnection BaseTablesInMemory()
         {
             var connection = new SqliteConnection("Data Source=:memory:");
