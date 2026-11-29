@@ -313,7 +313,7 @@ namespace Iwxxm.Net.Export.GeoPackage
         }
 
         /// <summary>Accumulates the plain minimum and maximum of the envelopes of the geometries written to one table.</summary>
-        private struct ExtentBuilder
+        internal struct ExtentBuilder
         {
             private bool _any;
             private double _minX, _maxX, _minY, _maxY;

@@ -475,10 +475,10 @@ The optional package `Iwxxm.Net.Export.GeoPackage` writes an OGC GeoPackage (see
 | `application_id` | `0x47504B47` (`GPKG`) |
 | `user_version` | `10400` for `GeoPackageVersion.Version14` (default), `10300` for `Version13` |
 | `gpkg_spatial_ref_sys` | Three rows: `-1` (undefined Cartesian), `0` (undefined geographic) and `4326` (WGS 84, `EPSG`, the WKT 1 definition) |
-| `gpkg_contents` | One row per data table. `identifier` is the table name. Features tables: `data_type` `features`, `srs_id` 4326, `min_x`, `min_y`, `max_x`, `max_y` the plain minimum and maximum of the stored coordinates. Attributes tables: `data_type` `attributes`, `srs_id` 0, extent `NULL`. `last_change` is `yyyy-MM-ddTHH:mm:ss.fffZ` in UTC: the `LastChangeUtc` option, else the issue time of the document, else `1970-01-01T00:00:00.000Z`. |
-| `gpkg_geometry_columns` | One row per features table: column `geom`, the geometry type name of the table, `srs_id` 4326, `z` 0, `m` 0 |
+| `gpkg_contents` | One row per data table and, with the typed views, per view. `identifier` is the table or view name. Features tables: `data_type` `features`, `srs_id` 4326, `min_x`, `min_y`, `max_x`, `max_y` the plain minimum and maximum of the stored coordinates. Attributes tables: `data_type` `attributes`, `srs_id` 0, extent `NULL`. `last_change` is `yyyy-MM-ddTHH:mm:ss.fffZ` in UTC: the `LastChangeUtc` option, else the issue time of the document, else `1970-01-01T00:00:00.000Z`. |
+| `gpkg_geometry_columns` | One row per features table and per view: column `geom`, the geometry type name of the table, `srs_id` 4326, `z` 0, `m` 0 |
 
-Written only with the default `GeoPackageContent.SchemaExtension`: `gpkg_extensions`, `gpkg_data_columns` and `gpkg_data_column_constraints` (see [The schema extension](#the-schema-extension-gpkg_schema)). Never written: `gpkg_metadata` and its reference table, `gpkg_ogr_contents`, triggers, R-tree index tables, tile and raster tables.
+Written only with `GeoPackageContent.SchemaExtension` (on by default): `gpkg_extensions`, `gpkg_data_columns` and `gpkg_data_column_constraints` (see [The schema extension](#the-schema-extension-gpkg_schema)). Never written: `gpkg_metadata` and its reference table, `gpkg_ogr_contents`, triggers, R-tree index tables, tile and raster tables.
 
 ### Data tables
 
@@ -546,14 +546,627 @@ The columns `feature_type`, `report_id`, `report_type`, `bulletin_identifier`, `
 
 The rows are written in the order of the table above: five rows, or six for a bulletin that has a non-blank identifier (a bulletin with a blank identifier gets the five rows).
 
+### Typed views (`iwxxm_v_*`)
+
+Written with `GeoPackageContent.TypedViews`, which is on by default. A typed view is a SQL view over one of the geometry tables that selects the features of one group of feature types and exposes the properties of those features as typed columns, so that a GIS can filter and style them without JSON expressions. The base tables are not changed and stay the source of truth: they are the same, row for row, with and without the views.
+
+| Rule | What it means |
+| :--- | :--- |
+| Which views exist | One view per row of the table below, created only when the document has features of its feature types (like a geometry table, a view with no rows is not created) and after the data tables, in the same transaction. The set of views and the columns of a view are fixed in the library and never depend on the document: two files have the same columns for the same view. |
+| Registration | Each view is a feature layer: a `gpkg_contents` row with `data_type` `features`, `identifier` the view name, `srs_id` 4326, the `last_change` of the file and the plain minimum and maximum of the geometries **of the rows of the view** (not a copy of the table's extent), and a `gpkg_geometry_columns` row with `geom`, the geometry type name of its base table, `srs_id` 4326, `z` 0 and `m` 0. The standard allows a feature layer to be a view (Requirements 14, 18, 24 and 150 of 1.3.1 and 1.4: the first column is an `INTEGER` with unique values, here the `fid` of the base table); the `gpkg_geometry_columns` row goes beyond Requirement 22, which speaks of a data table, and is read by GDAL and QGIS. |
+| First columns | The ten fixed columns of the base table: `fid`, `geom`, `feature_id`, `feature_type`, `report_id`, `report_type`, `bulletin_identifier`, `issue_time_utc`, `valid_from_utc` and `valid_until_utc`, as they are in the base table (`DATETIME` for the three times). |
+| Typed columns | One column for every property key that the GeoJSON builders write for the feature types of the view, in the order the builder writes them, between the fixed columns and `properties`. The name is the snake_case form of the key (`firDesignator` is `fir_designator`). Every expression is `CAST(json_extract(properties, '$.key') AS type)` with `type` `REAL`, `INTEGER` or `TEXT` (the validator of GDAL accepts a view column only when its type is visible; SQLite shows `INTEGER` as `INT` and GDAL reads it as `Integer64`). A column is `NULL` when the key is absent. |
+| `properties` | The last column of every view: the complete JSON, the same text as in the base table, so nothing is ever lost. |
+| As reported | The number or text of the key, unchanged. A measure has its unit next to it as reported, `<name>_uom`; a vertical limit also `<name>_reference` (`SFC`, `MSL`, `W84`, `STD`, `OTHER`), `<name>_special_value` (`GND`, `UNL`, `FLOOR`, `CEILING`: the limit is not a number, and the number column is then `NULL`) and `<name>_nil_reason`. A special value is never silently a `NULL`: it is in its own column. |
+| Normalised (`_kt`, `_fl`, `_m`) | Computed only where the conversion is exact, from the reported value and unit, and `NULL` for any other unit (never a guess). **Speed** `<name>_kt` in knots: `[kn_i]` as it is, `m/s` times 3600/1852, `km/h` times 1000/1852 (1 kt is exactly 1852/3600 m/s; the units are those the library emits). **Level** `<name>_fl` in flight levels **only when the reported unit is `FL`** (the reference is not looked at: the Met Office writes `FL` with a `MSL` reference); a height in metres or feet is never converted to a flight level, because a height above mean sea level is not a pressure altitude. **Length** `<name>_m` in metres: `M` as it is, `FT` and `[ft_i]` times 0.3048, `km` times 1000, `[nmi_i]` times 1852, `[mi_i]` times 1609.344; `FL` and `SM` give `NULL`. With a `STD` reference the metres are a pressure altitude, not a geometric height. The factors are exact by definition; the result is a floating point number. |
+| Instants | A property that is an instant (`phenomenonTimeUtc`, `observationTimeUtc`) is the ISO 8601 text of the property rewritten as the `DATETIME` text of the base tables, `yyyy-MM-ddTHH:mm:ss.fffZ` in UTC, but its **type is `TEXT`**: a column made by an expression cannot be declared `DATETIME` in SQLite (a `CAST` to `DATETIME` is a number and corrupts the text), so GDAL and QGIS show it as text; the text sorts and compares correctly, and `to_datetime()` in QGIS reads it. Instants are written with millisecond precision; a finer fraction is rounded in the view, so the value can differ by up to 1 ms from the truncated base column (nothing tests this case). The fixed time columns are real `DATETIME` columns. |
+| Booleans | `INTEGER`: 1 for true, 0 for false, `NULL` when the key is absent. |
+| Lists | A property that is an array (`presentWeatherUris`, `locationIndicatorUris`, `surfaceVisibilityCauseUris`, `center`) is the JSON fragment as `TEXT`, which `json_extract` and `json_each` read. |
+| Not promoted | Keys that have no column, each with a reason (the table after this one). They stay in `properties`. A test fails when a key that a builder writes is neither a column nor in that list, and when the registry names a key that no builder writes. |
+| Requirement | The views read `properties` with SQLite's JSON functions (`json_extract`, on by default in SQLite 3.38 and later and in the SQLite of `Microsoft.Data.Sqlite`). **A reader whose SQLite has no JSON functions cannot read the views**, and it may refuse the whole file (not tested). Write the file without `GeoPackageContent.TypedViews` for such a reader. A view is read only: do not edit through it. |
+
+| Not promoted | Where | Reason |
+| :--- | :--- | :--- |
+| `<name>FlightLevel` (for example `levelFlightLevel`) | every vertical limit | The flight level that the library derives from the value, the unit and the reference (a `STD` reference with `FL` or `FT`). `<name>_fl` carries the flight level of a value reported in `FL` only, by decision, so this derived text stays in `properties`. |
+| `circleSegments` | the polygon views of a feature built from a surface | The fixed number of segments of the polygon that approximates a circle: it describes how the polygon was built, not what the feature is. |
+| `patchCount` | `iwxxm_v_clouds`, `iwxxm_v_turbulence`, `iwxxm_v_icing` | The number of patches that became the polygons of one multipolygon: a note on the geometry. |
+| `droppedInteriorRings` | every polygon view | The number of interior rings that could not be written: a note on the geometry. |
+
+Features without a geometry are in `iwxxm_attributes` and have no view. A view that has the features of two geometry tables would need one view per table; none does today.
+
+The views, in the order they are written:
+
+| View | Geometry (base table) | Feature types | Columns |
+| :--- | :--- | :--- | ---: |
+| [`iwxxm_v_jetstream_axes`](#iwxxm_v_jetstream_axes) | `MULTILINESTRING` (`iwxxm_lines`) | `JETSTREAM` | 21 |
+| [`iwxxm_v_jetstream_symbols`](#iwxxm_v_jetstream_symbols) | `POINT` (`iwxxm_points`) | `JETSTREAM_CORE_POINT` | 36 |
+| [`iwxxm_v_clouds`](#iwxxm_v_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `CLOUD` | 35 |
+| [`iwxxm_v_turbulence`](#iwxxm_v_turbulence) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TURBULENCE` | 32 |
+| [`iwxxm_v_icing`](#iwxxm_v_icing) | `MULTIPOLYGON` (`iwxxm_polygons`) | `AIRFRAME_ICING` | 32 |
+| [`iwxxm_v_tropopause_contours`](#iwxxm_v_tropopause_contours) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TROPOPAUSE_CONTOUR` | 19 |
+| [`iwxxm_v_tropopause_spot_heights`](#iwxxm_v_tropopause_spot_heights) | `POINT` (`iwxxm_points`) | `TROPOPAUSE_SPOT_HEIGHT` | 19 |
+| [`iwxxm_v_volcanoes`](#iwxxm_v_volcanoes) | `POINT` (`iwxxm_points`) | `VOLCANO` | 24 |
+| [`iwxxm_v_tropical_cyclones`](#iwxxm_v_tropical_cyclones) | `POINT` (`iwxxm_points`) | `TROPICAL_CYCLONE` | 12 |
+| [`iwxxm_v_sandstorms`](#iwxxm_v_sandstorms) | `POINT` (`iwxxm_points`) | `SANDSTORM` | 11 |
+| [`iwxxm_v_radiation_incidents`](#iwxxm_v_radiation_incidents) | `POINT` (`iwxxm_points`) | `RADIATION_INCIDENT` | 12 |
+| [`iwxxm_v_sigmet_volumes`](#iwxxm_v_sigmet_volumes) | `MULTIPOLYGON` (`iwxxm_polygons`) | `SIGMET_EVOLVING_VOLUME`, `SIGMET_FORECAST_VOLUME` | 39 |
+| [`iwxxm_v_airmet_volumes`](#iwxxm_v_airmet_volumes) | `MULTIPOLYGON` (`iwxxm_polygons`) | `AIRMET_EVOLVING_VOLUME` | 62 |
+| [`iwxxm_v_erupting_volcanoes`](#iwxxm_v_erupting_volcanoes) | `POINT` (`iwxxm_points`) | `ERUPTING_VOLCANO` | 15 |
+| [`iwxxm_v_tropical_cyclone_centres`](#iwxxm_v_tropical_cyclone_centres) | `POINT` (`iwxxm_points`) | `TROPICAL_CYCLONE_CENTRE` | 14 |
+| [`iwxxm_v_vona_volcanoes`](#iwxxm_v_vona_volcanoes) | `POINT` (`iwxxm_points`) | `VONA_VOLCANO` | 31 |
+| [`iwxxm_v_ash_concentration_clouds`](#iwxxm_v_ash_concentration_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `ASH_CONCENTRATION_CLOUD` | 28 |
+| [`iwxxm_v_vaa_ash_clouds`](#iwxxm_v_vaa_ash_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `OBSERVED_ASH_CLOUD`, `FORECAST_ASH_CLOUD` | 36 |
+| [`iwxxm_v_tca_positions`](#iwxxm_v_tca_positions) | `POINT` (`iwxxm_points`) | `TC_OBSERVATION`, `TC_FORECAST` | 18 |
+| [`iwxxm_v_tca_cumulonimbus_clouds`](#iwxxm_v_tca_cumulonimbus_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TC_CUMULONIMBUS_CLOUD` | 31 |
+| [`iwxxm_v_tca_tracks`](#iwxxm_v_tca_tracks) | `MULTILINESTRING` (`iwxxm_lines`) | `TC_TRACK` | 13 |
+| [`iwxxm_v_space_weather_regions`](#iwxxm_v_space_weather_regions) | `MULTIPOLYGON` (`iwxxm_polygons`) | `SPACE_WEATHER_REGION` | 35 |
+| [`iwxxm_v_aerodrome_observations`](#iwxxm_v_aerodrome_observations) | `POINT` (`iwxxm_points`) | `METAR_OBSERVATION`, `SPECI_OBSERVATION` | 29 |
+| [`iwxxm_v_taf_forecasts`](#iwxxm_v_taf_forecasts) | `POINT` (`iwxxm_points`) | `TAF_FORECAST` | 16 |
+
+The columns of every view, after the ten fixed ones and before `properties`. The `Alias` and `Description` columns are the `name` and `description` that `gpkg_data_columns` holds for the column (with the schema extension); the fixed columns and `properties` have the text of the table above.
+
+#### `iwxxm_v_jetstream_axes`
+
+SIGWX jet stream axes (lines). Selects `JETSTREAM` from `iwxxm_lines`; 21 columns (10 fixed, 10 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `core_level` | REAL | `coreLevel` | as reported | Core level | Core level, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `core_level_uom` | TEXT | `coreLevelUom` | as reported | Core level unit | Unit of core level as reported (FL, FT, M, km or SM) |
+| `core_level_reference` | TEXT | `coreLevelReference` | as reported | Core level reference | Vertical reference of core level as reported (SFC, MSL, W84, STD or OTHER) |
+| `core_level_special_value` | TEXT | `coreLevelSpecialValue` | as reported | Core level special | Special value of core level when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `core_level_nil_reason` | TEXT | `coreLevelNilReason` | as reported | Core level nil reason | Nil reason of core level when the report states it as nil; NULL otherwise |
+| `core_level_fl` | REAL | `coreLevel`, `coreLevelUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Core level (FL) | Core level as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `core_level_m` | REAL | `coreLevel`, `coreLevelUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Core level (m) | Core level in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `max_wind_speed` | REAL | `maxWindSpeed` | as reported | Max wind speed | Max wind speed, value as reported (read it with the unit column) |
+| `max_wind_speed_uom` | TEXT | `maxWindSpeedUom` | as reported | Max wind speed unit | Unit of max wind speed as reported: [kn_i], m/s or km/h |
+| `max_wind_kt` | REAL | `maxWindSpeed`, `maxWindSpeedUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Max wind speed (kt) | Max wind speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+
+Not promoted: `coreLevelFlightLevel`.
+
+#### `iwxxm_v_jetstream_symbols`
+
+SIGWX jet stream wind symbols at the core points (points). Selects `JETSTREAM_CORE_POINT` from `iwxxm_points`; 36 columns (10 fixed, 25 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `parent_jet_stream_id` | TEXT | `parentJetStreamId` | as reported | Jet stream ID | Identifier of the jet stream the symbol belongs to (feature_id of its axis) |
+| `level` | REAL | `level` | as reported | Level value | Level, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `level_uom` | TEXT | `levelUom` | as reported | Level unit | Unit of level as reported (FL, FT, M, km or SM) |
+| `level_reference` | TEXT | `levelReference` | as reported | Level reference | Vertical reference of level as reported (SFC, MSL, W84, STD or OTHER) |
+| `level_special_value` | TEXT | `levelSpecialValue` | as reported | Level special | Special value of level when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `level_nil_reason` | TEXT | `levelNilReason` | as reported | Level nil reason | Nil reason of level when the report states it as nil; NULL otherwise |
+| `level_fl` | REAL | `level`, `levelUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Level (FL) | Level as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `level_m` | REAL | `level`, `levelUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Level (m) | Level in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `wind_speed` | REAL | `windSpeed` | as reported | Wind speed | Wind speed, value as reported (read it with the unit column) |
+| `wind_speed_uom` | TEXT | `windSpeedUom` | as reported | Wind speed unit | Unit of wind speed as reported: [kn_i], m/s or km/h |
+| `wind_kt` | REAL | `windSpeed`, `windSpeedUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Wind speed (kt) | Wind speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `lower_isotach_level` | REAL | `lowerIsotachLevel` | as reported | Lower isotach | Lower isotach, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_isotach_level_uom` | TEXT | `lowerIsotachLevelUom` | as reported | Lower isotach unit | Unit of lower isotach as reported (FL, FT, M, km or SM) |
+| `lower_isotach_level_reference` | TEXT | `lowerIsotachLevelReference` | as reported | Lower isotach reference | Vertical reference of lower isotach as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_isotach_level_special_value` | TEXT | `lowerIsotachLevelSpecialValue` | as reported | Lower isotach special | Special value of lower isotach when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_isotach_level_nil_reason` | TEXT | `lowerIsotachLevelNilReason` | as reported | Lower isotach nil reason | Nil reason of lower isotach when the report states it as nil; NULL otherwise |
+| `lower_isotach_level_fl` | REAL | `lowerIsotachLevel`, `lowerIsotachLevelUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower isotach (FL) | Lower isotach as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_isotach_level_m` | REAL | `lowerIsotachLevel`, `lowerIsotachLevelUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower isotach (m) | Lower isotach in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_isotach_level` | REAL | `upperIsotachLevel` | as reported | Upper isotach | Upper isotach, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_isotach_level_uom` | TEXT | `upperIsotachLevelUom` | as reported | Upper isotach unit | Unit of upper isotach as reported (FL, FT, M, km or SM) |
+| `upper_isotach_level_reference` | TEXT | `upperIsotachLevelReference` | as reported | Upper isotach reference | Vertical reference of upper isotach as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_isotach_level_special_value` | TEXT | `upperIsotachLevelSpecialValue` | as reported | Upper isotach special | Special value of upper isotach when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_isotach_level_nil_reason` | TEXT | `upperIsotachLevelNilReason` | as reported | Upper isotach nil reason | Nil reason of upper isotach when the report states it as nil; NULL otherwise |
+| `upper_isotach_level_fl` | REAL | `upperIsotachLevel`, `upperIsotachLevelUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper isotach (FL) | Upper isotach as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_isotach_level_m` | REAL | `upperIsotachLevel`, `upperIsotachLevelUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper isotach (m) | Upper isotach in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+
+Not promoted: `levelFlightLevel`, `lowerIsotachLevelFlightLevel`, `upperIsotachLevelFlightLevel`.
+
+#### `iwxxm_v_clouds`
+
+SIGWX cloud areas (polygons). Selects `CLOUD` from `iwxxm_polygons`; 35 columns (10 fixed, 24 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `cloud_amount_uri` | TEXT | `cloudAmountUri` | as reported | Amount URI | Code list URI of the cloud amount (distribution) |
+| `distribution_code` | TEXT | `distributionCode` | as reported | Distribution | Name of the cloud distribution code, for example OCNL or FRQ; Unknown when not reported |
+| `distribution_numeric_code` | INTEGER | `distributionNumericCode` | as reported | Distribution number | WMO numeric code of the cloud distribution |
+| `cloud_type_uri` | TEXT | `cloudTypeUri` | as reported | Type URI | Code list URI of the cloud type |
+| `type_code` | TEXT | `typeCode` | as reported | Cloud type | Name of the cloud type code, for example CB; Unknown when not reported |
+| `type_numeric_code` | INTEGER | `typeNumericCode` | as reported | Type number | WMO numeric code of the cloud type |
+| `base` | REAL | `base` | as reported | Base value | Base, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `base_uom` | TEXT | `baseUom` | as reported | Base unit | Unit of base as reported (FL, FT, M, km or SM) |
+| `base_reference` | TEXT | `baseReference` | as reported | Base reference | Vertical reference of base as reported (SFC, MSL, W84, STD or OTHER) |
+| `base_special_value` | TEXT | `baseSpecialValue` | as reported | Base special | Special value of base when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `base_nil_reason` | TEXT | `baseNilReason` | as reported | Base nil reason | Nil reason of base when the report states it as nil; NULL otherwise |
+| `base_fl` | REAL | `base`, `baseUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Base (FL) | Base as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `base_m` | REAL | `base`, `baseUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Base (m) | Base in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `top` | REAL | `top` | as reported | Top value | Top, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `top_uom` | TEXT | `topUom` | as reported | Top unit | Unit of top as reported (FL, FT, M, km or SM) |
+| `top_reference` | TEXT | `topReference` | as reported | Top reference | Vertical reference of top as reported (SFC, MSL, W84, STD or OTHER) |
+| `top_special_value` | TEXT | `topSpecialValue` | as reported | Top special | Special value of top when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `top_nil_reason` | TEXT | `topNilReason` | as reported | Top nil reason | Nil reason of top when the report states it as nil; NULL otherwise |
+| `top_fl` | REAL | `top`, `topUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Top (FL) | Top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `top_m` | REAL | `top`, `topUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Top (m) | Top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `baseFlightLevel`, `topFlightLevel`, `circleSegments`, `patchCount`, `droppedInteriorRings`.
+
+#### `iwxxm_v_turbulence`
+
+SIGWX turbulence areas (polygons). Selects `TURBULENCE` from `iwxxm_polygons`; 32 columns (10 fixed, 21 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `degree_uri` | TEXT | `degreeUri` | as reported | Degree URI | Code list URI of the turbulence degree |
+| `degree` | TEXT | `degree` | as reported | Degree code | Name of the turbulence degree code, for example MODERATE or SEVERE; Unknown when not reported |
+| `degree_numeric_code` | INTEGER | `degreeNumericCode` | as reported | Degree number | WMO numeric code of the turbulence degree |
+| `base` | REAL | `base` | as reported | Base value | Base, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `base_uom` | TEXT | `baseUom` | as reported | Base unit | Unit of base as reported (FL, FT, M, km or SM) |
+| `base_reference` | TEXT | `baseReference` | as reported | Base reference | Vertical reference of base as reported (SFC, MSL, W84, STD or OTHER) |
+| `base_special_value` | TEXT | `baseSpecialValue` | as reported | Base special | Special value of base when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `base_nil_reason` | TEXT | `baseNilReason` | as reported | Base nil reason | Nil reason of base when the report states it as nil; NULL otherwise |
+| `base_fl` | REAL | `base`, `baseUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Base (FL) | Base as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `base_m` | REAL | `base`, `baseUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Base (m) | Base in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `top` | REAL | `top` | as reported | Top value | Top, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `top_uom` | TEXT | `topUom` | as reported | Top unit | Unit of top as reported (FL, FT, M, km or SM) |
+| `top_reference` | TEXT | `topReference` | as reported | Top reference | Vertical reference of top as reported (SFC, MSL, W84, STD or OTHER) |
+| `top_special_value` | TEXT | `topSpecialValue` | as reported | Top special | Special value of top when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `top_nil_reason` | TEXT | `topNilReason` | as reported | Top nil reason | Nil reason of top when the report states it as nil; NULL otherwise |
+| `top_fl` | REAL | `top`, `topUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Top (FL) | Top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `top_m` | REAL | `top`, `topUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Top (m) | Top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `baseFlightLevel`, `topFlightLevel`, `circleSegments`, `patchCount`, `droppedInteriorRings`.
+
+#### `iwxxm_v_icing`
+
+SIGWX airframe icing areas (polygons). Selects `AIRFRAME_ICING` from `iwxxm_polygons`; 32 columns (10 fixed, 21 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `degree_uri` | TEXT | `degreeUri` | as reported | Degree URI | Code list URI of the icing degree |
+| `degree` | TEXT | `degree` | as reported | Degree code | Name of the icing degree code, for example MODERATE or SEVERE; Unknown when not reported |
+| `degree_numeric_code` | INTEGER | `degreeNumericCode` | as reported | Degree number | WMO numeric code of the icing degree |
+| `base` | REAL | `base` | as reported | Base value | Base, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `base_uom` | TEXT | `baseUom` | as reported | Base unit | Unit of base as reported (FL, FT, M, km or SM) |
+| `base_reference` | TEXT | `baseReference` | as reported | Base reference | Vertical reference of base as reported (SFC, MSL, W84, STD or OTHER) |
+| `base_special_value` | TEXT | `baseSpecialValue` | as reported | Base special | Special value of base when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `base_nil_reason` | TEXT | `baseNilReason` | as reported | Base nil reason | Nil reason of base when the report states it as nil; NULL otherwise |
+| `base_fl` | REAL | `base`, `baseUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Base (FL) | Base as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `base_m` | REAL | `base`, `baseUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Base (m) | Base in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `top` | REAL | `top` | as reported | Top value | Top, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `top_uom` | TEXT | `topUom` | as reported | Top unit | Unit of top as reported (FL, FT, M, km or SM) |
+| `top_reference` | TEXT | `topReference` | as reported | Top reference | Vertical reference of top as reported (SFC, MSL, W84, STD or OTHER) |
+| `top_special_value` | TEXT | `topSpecialValue` | as reported | Top special | Special value of top when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `top_nil_reason` | TEXT | `topNilReason` | as reported | Top nil reason | Nil reason of top when the report states it as nil; NULL otherwise |
+| `top_fl` | REAL | `top`, `topUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Top (FL) | Top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `top_m` | REAL | `top`, `topUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Top (m) | Top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `baseFlightLevel`, `topFlightLevel`, `circleSegments`, `patchCount`, `droppedInteriorRings`.
+
+#### `iwxxm_v_tropopause_contours`
+
+SIGWX tropopause height contours (polygons). Selects `TROPOPAUSE_CONTOUR` from `iwxxm_polygons`; 19 columns (10 fixed, 8 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `level_modification` | TEXT | `levelModification` | as reported | Level modification | How the level is to be read: the level type of the tropopause (for example a maximum or a minimum) |
+| `level` | REAL | `level` | as reported | Level value | Level, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `level_uom` | TEXT | `levelUom` | as reported | Level unit | Unit of level as reported (FL, FT, M, km or SM) |
+| `level_reference` | TEXT | `levelReference` | as reported | Level reference | Vertical reference of level as reported (SFC, MSL, W84, STD or OTHER) |
+| `level_special_value` | TEXT | `levelSpecialValue` | as reported | Level special | Special value of level when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `level_nil_reason` | TEXT | `levelNilReason` | as reported | Level nil reason | Nil reason of level when the report states it as nil; NULL otherwise |
+| `level_fl` | REAL | `level`, `levelUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Level (FL) | Level as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `level_m` | REAL | `level`, `levelUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Level (m) | Level in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+
+Not promoted: `levelFlightLevel`, `droppedInteriorRings`.
+
+#### `iwxxm_v_tropopause_spot_heights`
+
+SIGWX tropopause spot heights (points). Selects `TROPOPAUSE_SPOT_HEIGHT` from `iwxxm_points`; 19 columns (10 fixed, 8 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `level_modification` | TEXT | `levelModification` | as reported | Level modification | How the level is to be read: the level type of the tropopause (for example a maximum or a minimum) |
+| `level` | REAL | `level` | as reported | Level value | Level, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `level_uom` | TEXT | `levelUom` | as reported | Level unit | Unit of level as reported (FL, FT, M, km or SM) |
+| `level_reference` | TEXT | `levelReference` | as reported | Level reference | Vertical reference of level as reported (SFC, MSL, W84, STD or OTHER) |
+| `level_special_value` | TEXT | `levelSpecialValue` | as reported | Level special | Special value of level when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `level_nil_reason` | TEXT | `levelNilReason` | as reported | Level nil reason | Nil reason of level when the report states it as nil; NULL otherwise |
+| `level_fl` | REAL | `level`, `levelUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Level (FL) | Level as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `level_m` | REAL | `level`, `levelUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Level (m) | Level in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+
+Not promoted: `levelFlightLevel`.
+
+#### `iwxxm_v_volcanoes`
+
+Volcano positions of SIGWX, volcanic ash concentration (QVACI) and volcanic ash advisory reports (points). Selects `VOLCANO` from `iwxxm_points`; 24 columns (10 fixed, 13 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `name` | TEXT | `name` | as reported | Volcano name | Name of the volcano |
+| `iavcei_number` | TEXT | `iavceiNumber` | as reported | IAVCEI number | IAVCEI number of the volcano, as text |
+| `activity_status` | TEXT | `activityStatus` | as reported | Activity status | Activity status of the volcano (QVACI), for example Erupting |
+| `source_elevation` | REAL | `sourceElevation` | as reported | Elevation | Elevation, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `source_elevation_uom` | TEXT | `sourceElevationUom` | as reported | Elevation unit | Unit of elevation as reported (FL, FT, M, km or SM, or a length unit: m, [ft_i], [nmi_i], [mi_i]) |
+| `source_elevation_reference` | TEXT | `sourceElevationReference` | as reported | Elevation reference | Vertical reference of elevation as reported (SFC, MSL, W84, STD or OTHER) |
+| `source_elevation_special_value` | TEXT | `sourceElevationSpecialValue` | as reported | Elevation special | Special value of elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `source_elevation_nil_reason` | TEXT | `sourceElevationNilReason` | as reported | Elevation nil reason | Nil reason of elevation when the report states it as nil; NULL otherwise |
+| `source_elevation_fl` | REAL | `sourceElevation`, `sourceElevationUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Elevation (FL) | Elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `source_elevation_m` | REAL | `sourceElevation`, `sourceElevationUom` | M as is; FT x 0.3048; km x 1000; m as is; [ft_i] x 0.3048; [nmi_i] x 1852; [mi_i] x 1609.344; any other unit (FL, SM) NULL | Elevation (m) | Elevation in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `originating_centre_name` | TEXT | `originatingCentreName` | as reported | Originating centre | Name of the originating centre of the QVACI report |
+| `issuing_vaac_name` | TEXT | `issuingVaacName` | as reported | Issuing VAAC | Name of the issuing volcanic ash advisory centre |
+| `advisory_number` | TEXT | `advisoryNumber` | as reported | Advisory number | Number of the advisory |
+
+Not promoted: `sourceElevationFlightLevel`.
+
+#### `iwxxm_v_tropical_cyclones`
+
+SIGWX tropical cyclone positions (points). Selects `TROPICAL_CYCLONE` from `iwxxm_points`; 12 columns (10 fixed, 1 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `name` | TEXT | `name` | as reported | Cyclone name | Name of the tropical cyclone |
+
+#### `iwxxm_v_sandstorms`
+
+SIGWX sandstorm positions (points). Selects `SANDSTORM` from `iwxxm_points`; 11 columns (10 fixed, 0 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+
+#### `iwxxm_v_radiation_incidents`
+
+SIGWX radiation incident positions (points). Selects `RADIATION_INCIDENT` from `iwxxm_points`; 12 columns (10 fixed, 1 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `site_name` | TEXT | `siteName` | as reported | Site name | Name of the site of the incident |
+
+#### `iwxxm_v_sigmet_volumes`
+
+SIGMET phenomenon volumes, evolving and forecast (polygons). Selects `SIGMET_EVOLVING_VOLUME`, `SIGMET_FORECAST_VOLUME` from `iwxxm_polygons`; 39 columns (10 fixed, 28 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fir_designator` | TEXT | `firDesignator` | as reported | FIR | Designator of the flight information region the report is issued for |
+| `sequence_number` | TEXT | `sequenceNumber` | as reported | Sequence number | Sequence number of the report |
+| `phenomenon_uri` | TEXT | `phenomenonUri` | as reported | Phenomenon URI | Code list URI of the phenomenon, for example a SIGMET phenomenon |
+| `time_indicator` | TEXT | `timeIndicator` | as reported | Time indicator | OBSERVATION or FORECAST |
+| `phenomenon_time_utc` | TEXT | `phenomenonTimeUtc` | UTC text as in issue_time_utc | Phenomenon time | Time the volume is observed or forecast for (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+| `lower_limit` | REAL | `lowerLimit` | as reported | Lower limit | Lower limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_limit_uom` | TEXT | `lowerLimitUom` | as reported | Lower limit unit | Unit of lower limit as reported (FL, FT, M, km or SM) |
+| `lower_limit_reference` | TEXT | `lowerLimitReference` | as reported | Lower limit reference | Vertical reference of lower limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_limit_special_value` | TEXT | `lowerLimitSpecialValue` | as reported | Lower limit special | Special value of lower limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_limit_nil_reason` | TEXT | `lowerLimitNilReason` | as reported | Lower limit nil reason | Nil reason of lower limit when the report states it as nil; NULL otherwise |
+| `lower_limit_fl` | REAL | `lowerLimit`, `lowerLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower limit (FL) | Lower limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_limit_m` | REAL | `lowerLimit`, `lowerLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower limit (m) | Lower limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_limit` | REAL | `upperLimit` | as reported | Upper limit | Upper limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_limit_uom` | TEXT | `upperLimitUom` | as reported | Upper limit unit | Unit of upper limit as reported (FL, FT, M, km or SM) |
+| `upper_limit_reference` | TEXT | `upperLimitReference` | as reported | Upper limit reference | Vertical reference of upper limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_limit_special_value` | TEXT | `upperLimitSpecialValue` | as reported | Upper limit special | Special value of upper limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_limit_nil_reason` | TEXT | `upperLimitNilReason` | as reported | Upper limit nil reason | Nil reason of upper limit when the report states it as nil; NULL otherwise |
+| `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `intensity_change` | TEXT | `intensityChange` | as reported | Intensity change | NO_CHANGE, WEAKEN or INTENSIFY |
+| `direction_of_motion_degrees` | REAL | `directionOfMotionDegrees` | as reported | Motion direction | Direction the phenomenon moves in, in degrees |
+| `speed_of_motion` | REAL | `speedOfMotion` | as reported | Motion speed | Motion speed, value as reported (read it with the unit column) |
+| `speed_of_motion_uom` | TEXT | `speedOfMotionUom` | as reported | Motion speed unit | Unit of motion speed as reported: [kn_i], m/s or km/h |
+| `speed_of_motion_kt` | REAL | `speedOfMotion`, `speedOfMotionUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Motion speed (kt) | Motion speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `circleSegments`, `droppedInteriorRings`.
+
+#### `iwxxm_v_airmet_volumes`
+
+AIRMET phenomenon volumes (polygons). Selects `AIRMET_EVOLVING_VOLUME` from `iwxxm_polygons`; 62 columns (10 fixed, 51 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fir_designator` | TEXT | `firDesignator` | as reported | FIR | Designator of the flight information region the report is issued for |
+| `sequence_number` | TEXT | `sequenceNumber` | as reported | Sequence number | Sequence number of the report |
+| `phenomenon_uri` | TEXT | `phenomenonUri` | as reported | Phenomenon URI | Code list URI of the phenomenon, for example a SIGMET phenomenon |
+| `time_indicator` | TEXT | `timeIndicator` | as reported | Time indicator | OBSERVATION or FORECAST |
+| `phenomenon_time_utc` | TEXT | `phenomenonTimeUtc` | UTC text as in issue_time_utc | Phenomenon time | Time the volume is observed or forecast for (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+| `lower_limit` | REAL | `lowerLimit` | as reported | Lower limit | Lower limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_limit_uom` | TEXT | `lowerLimitUom` | as reported | Lower limit unit | Unit of lower limit as reported (FL, FT, M, km or SM) |
+| `lower_limit_reference` | TEXT | `lowerLimitReference` | as reported | Lower limit reference | Vertical reference of lower limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_limit_special_value` | TEXT | `lowerLimitSpecialValue` | as reported | Lower limit special | Special value of lower limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_limit_nil_reason` | TEXT | `lowerLimitNilReason` | as reported | Lower limit nil reason | Nil reason of lower limit when the report states it as nil; NULL otherwise |
+| `lower_limit_fl` | REAL | `lowerLimit`, `lowerLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower limit (FL) | Lower limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_limit_m` | REAL | `lowerLimit`, `lowerLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower limit (m) | Lower limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_limit` | REAL | `upperLimit` | as reported | Upper limit | Upper limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_limit_uom` | TEXT | `upperLimitUom` | as reported | Upper limit unit | Unit of upper limit as reported (FL, FT, M, km or SM) |
+| `upper_limit_reference` | TEXT | `upperLimitReference` | as reported | Upper limit reference | Vertical reference of upper limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_limit_special_value` | TEXT | `upperLimitSpecialValue` | as reported | Upper limit special | Special value of upper limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_limit_nil_reason` | TEXT | `upperLimitNilReason` | as reported | Upper limit nil reason | Nil reason of upper limit when the report states it as nil; NULL otherwise |
+| `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `intensity_change` | TEXT | `intensityChange` | as reported | Intensity change | NO_CHANGE, WEAKEN or INTENSIFY |
+| `direction_of_motion_degrees` | REAL | `directionOfMotionDegrees` | as reported | Motion direction | Direction the phenomenon moves in, in degrees |
+| `speed_of_motion` | REAL | `speedOfMotion` | as reported | Motion speed | Motion speed, value as reported (read it with the unit column) |
+| `speed_of_motion_uom` | TEXT | `speedOfMotionUom` | as reported | Motion speed unit | Unit of motion speed as reported: [kn_i], m/s or km/h |
+| `speed_of_motion_kt` | REAL | `speedOfMotion`, `speedOfMotionUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Motion speed (kt) | Motion speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `cloud_base` | REAL | `cloudBase` | as reported | Cloud base | Cloud base, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `cloud_base_uom` | TEXT | `cloudBaseUom` | as reported | Cloud base unit | Unit of cloud base as reported (FL, FT, M, km or SM) |
+| `cloud_base_reference` | TEXT | `cloudBaseReference` | as reported | Cloud base reference | Vertical reference of cloud base as reported (SFC, MSL, W84, STD or OTHER) |
+| `cloud_base_special_value` | TEXT | `cloudBaseSpecialValue` | as reported | Cloud base special | Special value of cloud base when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `cloud_base_nil_reason` | TEXT | `cloudBaseNilReason` | as reported | Cloud base nil reason | Nil reason of cloud base when the report states it as nil; NULL otherwise |
+| `cloud_base_fl` | REAL | `cloudBase`, `cloudBaseUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Cloud base (FL) | Cloud base as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `cloud_base_m` | REAL | `cloudBase`, `cloudBaseUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Cloud base (m) | Cloud base in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `cloud_top` | REAL | `cloudTop` | as reported | Cloud top | Cloud top, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `cloud_top_uom` | TEXT | `cloudTopUom` | as reported | Cloud top unit | Unit of cloud top as reported (FL, FT, M, km or SM) |
+| `cloud_top_reference` | TEXT | `cloudTopReference` | as reported | Cloud top reference | Vertical reference of cloud top as reported (SFC, MSL, W84, STD or OTHER) |
+| `cloud_top_special_value` | TEXT | `cloudTopSpecialValue` | as reported | Cloud top special | Special value of cloud top when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `cloud_top_nil_reason` | TEXT | `cloudTopNilReason` | as reported | Cloud top nil reason | Nil reason of cloud top when the report states it as nil; NULL otherwise |
+| `cloud_top_fl` | REAL | `cloudTop`, `cloudTopUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Cloud top (FL) | Cloud top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `cloud_top_m` | REAL | `cloudTop`, `cloudTopUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Cloud top (m) | Cloud top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `cloud_top_above` | INTEGER | `cloudTopAbove` | boolean as 1 or 0 | Cloud top above | Whether the cloud top is above the stated level; 1 is true, 0 is false |
+| `surface_visibility` | REAL | `surfaceVisibility` | as reported | Surface visibility | Surface visibility, value as reported (read it with the unit column) |
+| `surface_visibility_uom` | TEXT | `surfaceVisibilityUom` | as reported | Surface visibility unit | Unit of surface visibility as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `surface_visibility_m` | REAL | `surfaceVisibility`, `surfaceVisibilityUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Surface visibility (m) | Surface visibility in metres, converted exactly from the reported unit |
+| `surface_visibility_cause_uris` | TEXT | `surfaceVisibilityCauseUris` | JSON fragment kept as text | Visibility causes | Code list URIs of the causes of the reduced surface visibility (a JSON array as text) |
+| `surface_wind_direction_degrees` | REAL | `surfaceWindDirectionDegrees` | as reported | Surface wind direction | Direction of the surface wind in degrees |
+| `surface_wind_speed` | REAL | `surfaceWindSpeed` | as reported | Surface wind speed | Surface wind speed, value as reported (read it with the unit column) |
+| `surface_wind_speed_uom` | TEXT | `surfaceWindSpeedUom` | as reported | Surface wind speed unit | Unit of surface wind speed as reported: [kn_i], m/s or km/h |
+| `surface_wind_kt` | REAL | `surfaceWindSpeed`, `surfaceWindSpeedUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Surface wind speed (kt) | Surface wind speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `cloudBaseFlightLevel`, `cloudTopFlightLevel`, `circleSegments`, `droppedInteriorRings`.
+
+#### `iwxxm_v_erupting_volcanoes`
+
+Erupting volcano of a SIGMET (points). Selects `ERUPTING_VOLCANO` from `iwxxm_points`; 15 columns (10 fixed, 4 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `name` | TEXT | `name` | as reported | Volcano name | Name of the volcano |
+| `iavcei_number` | TEXT | `iavceiNumber` | as reported | IAVCEI number | IAVCEI number of the volcano, as text |
+| `fir_designator` | TEXT | `firDesignator` | as reported | FIR | Designator of the flight information region the SIGMET is issued for |
+| `sequence_number` | TEXT | `sequenceNumber` | as reported | Sequence number | Sequence number of the SIGMET |
+
+#### `iwxxm_v_tropical_cyclone_centres`
+
+Tropical cyclone centres of SIGMET and AIRMET volumes (points). Selects `TROPICAL_CYCLONE_CENTRE` from `iwxxm_points`; 14 columns (10 fixed, 3 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fir_designator` | TEXT | `firDesignator` | as reported | FIR | Designator of the flight information region the report is issued for |
+| `sequence_number` | TEXT | `sequenceNumber` | as reported | Sequence number | Sequence number of the report |
+| `phenomenon_uri` | TEXT | `phenomenonUri` | as reported | Phenomenon URI | Code list URI of the phenomenon |
+
+#### `iwxxm_v_vona_volcanoes`
+
+VONA volcano positions (points). Selects `VONA_VOLCANO` from `iwxxm_points`; 31 columns (10 fixed, 20 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `name` | TEXT | `name` | as reported | Volcano name | Name of the volcano |
+| `iavcei_number` | TEXT | `iavceiNumber` | as reported | IAVCEI number | IAVCEI number of the volcano, as text |
+| `activity_status` | TEXT | `activityStatus` | as reported | Activity status | Activity status of the volcano, for example Erupting |
+| `source_elevation` | REAL | `sourceElevation` | as reported | Elevation | Elevation, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `source_elevation_uom` | TEXT | `sourceElevationUom` | as reported | Elevation unit | Unit of elevation as reported (FL, FT, M, km or SM) |
+| `source_elevation_reference` | TEXT | `sourceElevationReference` | as reported | Elevation reference | Vertical reference of elevation as reported (SFC, MSL, W84, STD or OTHER) |
+| `source_elevation_special_value` | TEXT | `sourceElevationSpecialValue` | as reported | Elevation special | Special value of elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `source_elevation_nil_reason` | TEXT | `sourceElevationNilReason` | as reported | Elevation nil reason | Nil reason of elevation when the report states it as nil; NULL otherwise |
+| `source_elevation_fl` | REAL | `sourceElevation`, `sourceElevationUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Elevation (FL) | Elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `source_elevation_m` | REAL | `sourceElevation`, `sourceElevationUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Elevation (m) | Elevation in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `notice_number` | TEXT | `noticeNumber` | as reported | Notice number | Number of the notice |
+| `current_colour_code_uri` | TEXT | `currentColourCodeUri` | as reported | Colour code URI | Code list URI of the current aviation colour code |
+| `previous_colour_code_uri` | TEXT | `previousColourCodeUri` | as reported | Previous colour URI | Code list URI of the previous aviation colour code |
+| `ash_cloud_elevation` | REAL | `ashCloudElevation` | as reported | Ash elevation | Ash elevation, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `ash_cloud_elevation_uom` | TEXT | `ashCloudElevationUom` | as reported | Ash elevation unit | Unit of ash elevation as reported (FL, FT, M, km or SM) |
+| `ash_cloud_elevation_reference` | TEXT | `ashCloudElevationReference` | as reported | Ash elevation reference | Vertical reference of ash elevation as reported (SFC, MSL, W84, STD or OTHER) |
+| `ash_cloud_elevation_special_value` | TEXT | `ashCloudElevationSpecialValue` | as reported | Ash elevation special | Special value of ash elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `ash_cloud_elevation_nil_reason` | TEXT | `ashCloudElevationNilReason` | as reported | Ash elevation nil reason | Nil reason of ash elevation when the report states it as nil; NULL otherwise |
+| `ash_cloud_elevation_fl` | REAL | `ashCloudElevation`, `ashCloudElevationUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Ash elevation (FL) | Ash elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `ash_cloud_elevation_m` | REAL | `ashCloudElevation`, `ashCloudElevationUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Ash elevation (m) | Ash elevation in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+
+Not promoted: `sourceElevationFlightLevel`, `ashCloudElevationFlightLevel`.
+
+#### `iwxxm_v_ash_concentration_clouds`
+
+QVACI volcanic ash concentration clouds (polygons). Selects `ASH_CONCENTRATION_CLOUD` from `iwxxm_polygons`; 28 columns (10 fixed, 17 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `ash_density_equals_or_exceeds_mg_per_m3` | REAL | `ashDensityEqualsOrExceedsMgPerM3` | as reported | Ash density (mg/m3) | Ash density, in mg/m3, that the concentration equals or exceeds |
+| `lower_limit` | REAL | `lowerLimit` | as reported | Lower limit | Lower limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_limit_uom` | TEXT | `lowerLimitUom` | as reported | Lower limit unit | Unit of lower limit as reported (FL, FT, M, km or SM) |
+| `lower_limit_reference` | TEXT | `lowerLimitReference` | as reported | Lower limit reference | Vertical reference of lower limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_limit_special_value` | TEXT | `lowerLimitSpecialValue` | as reported | Lower limit special | Special value of lower limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_limit_nil_reason` | TEXT | `lowerLimitNilReason` | as reported | Lower limit nil reason | Nil reason of lower limit when the report states it as nil; NULL otherwise |
+| `lower_limit_fl` | REAL | `lowerLimit`, `lowerLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower limit (FL) | Lower limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_limit_m` | REAL | `lowerLimit`, `lowerLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower limit (m) | Lower limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_limit` | REAL | `upperLimit` | as reported | Upper limit | Upper limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_limit_uom` | TEXT | `upperLimitUom` | as reported | Upper limit unit | Unit of upper limit as reported (FL, FT, M, km or SM) |
+| `upper_limit_reference` | TEXT | `upperLimitReference` | as reported | Upper limit reference | Vertical reference of upper limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_limit_special_value` | TEXT | `upperLimitSpecialValue` | as reported | Upper limit special | Special value of upper limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_limit_nil_reason` | TEXT | `upperLimitNilReason` | as reported | Upper limit nil reason | Nil reason of upper limit when the report states it as nil; NULL otherwise |
+| `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `interior_hole_count` | INTEGER | `interiorHoleCount` | as reported | Interior holes | Number of interior rings (holes) of the area |
+| `phenomenon_time_utc` | TEXT | `phenomenonTimeUtc` | UTC text as in issue_time_utc | Phenomenon time | Time the phenomenon is observed or forecast for (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+
+Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `droppedInteriorRings`.
+
+#### `iwxxm_v_vaa_ash_clouds`
+
+Volcanic ash advisory observed and forecast ash clouds (polygons). Selects `OBSERVED_ASH_CLOUD`, `FORECAST_ASH_CLOUD` from `iwxxm_polygons`; 36 columns (10 fixed, 25 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `advisory_number` | TEXT | `advisoryNumber` | as reported | Advisory number | Number of the advisory |
+| `phenomenon_time_utc` | TEXT | `phenomenonTimeUtc` | UTC text as in issue_time_utc | Phenomenon time | Time the ash cloud is observed or forecast for (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+| `status` | TEXT | `status` | as reported | Ash status | Status of the ash conditions, for example PROVIDED |
+| `lower_limit` | REAL | `lowerLimit` | as reported | Lower limit | Lower limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_limit_uom` | TEXT | `lowerLimitUom` | as reported | Lower limit unit | Unit of lower limit as reported (FL, FT, M, km or SM) |
+| `lower_limit_reference` | TEXT | `lowerLimitReference` | as reported | Lower limit reference | Vertical reference of lower limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_limit_special_value` | TEXT | `lowerLimitSpecialValue` | as reported | Lower limit special | Special value of lower limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_limit_nil_reason` | TEXT | `lowerLimitNilReason` | as reported | Lower limit nil reason | Nil reason of lower limit when the report states it as nil; NULL otherwise |
+| `lower_limit_fl` | REAL | `lowerLimit`, `lowerLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower limit (FL) | Lower limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_limit_m` | REAL | `lowerLimit`, `lowerLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower limit (m) | Lower limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_limit` | REAL | `upperLimit` | as reported | Upper limit | Upper limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_limit_uom` | TEXT | `upperLimitUom` | as reported | Upper limit unit | Unit of upper limit as reported (FL, FT, M, km or SM) |
+| `upper_limit_reference` | TEXT | `upperLimitReference` | as reported | Upper limit reference | Vertical reference of upper limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_limit_special_value` | TEXT | `upperLimitSpecialValue` | as reported | Upper limit special | Special value of upper limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_limit_nil_reason` | TEXT | `upperLimitNilReason` | as reported | Upper limit nil reason | Nil reason of upper limit when the report states it as nil; NULL otherwise |
+| `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `direction_of_motion_degrees` | REAL | `directionOfMotionDegrees` | as reported | Motion direction | Direction the ash cloud moves in, in degrees |
+| `speed_of_motion` | REAL | `speedOfMotion` | as reported | Motion speed | Motion speed, value as reported (read it with the unit column) |
+| `speed_of_motion_uom` | TEXT | `speedOfMotionUom` | as reported | Motion speed unit | Unit of motion speed as reported: [kn_i], m/s or km/h |
+| `speed_of_motion_kt` | REAL | `speedOfMotion`, `speedOfMotionUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Motion speed (kt) | Motion speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `circleSegments`, `droppedInteriorRings`.
+
+#### `iwxxm_v_tca_positions`
+
+Tropical cyclone advisory observed and forecast centres (points). Selects `TC_OBSERVATION`, `TC_FORECAST` from `iwxxm_points`; 18 columns (10 fixed, 7 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `cyclone_name` | TEXT | `cycloneName` | as reported | Cyclone name | Name of the tropical cyclone |
+| `advisory_number` | TEXT | `advisoryNumber` | as reported | Advisory number | Number of the advisory |
+| `phenomenon_time_utc` | TEXT | `phenomenonTimeUtc` | UTC text as in issue_time_utc | Phenomenon time | Time the centre is observed or forecast for (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+| `max_surface_wind_speed` | REAL | `maxSurfaceWindSpeed` | as reported | Max surface wind | Max surface wind, value as reported (read it with the unit column) |
+| `max_surface_wind_speed_uom` | TEXT | `maxSurfaceWindSpeedUom` | as reported | Max surface wind unit | Unit of max surface wind as reported: [kn_i], m/s or km/h |
+| `max_surface_wind_kt` | REAL | `maxSurfaceWindSpeed`, `maxSurfaceWindSpeedUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Max surface wind (kt) | Max surface wind in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `central_pressure_hpa` | REAL | `centralPressureHpa` | as reported | Central pressure (hPa) | Central pressure in hPa; observations only |
+
+#### `iwxxm_v_tca_cumulonimbus_clouds`
+
+Tropical cyclone advisory cumulonimbus areas (polygons). Selects `TC_CUMULONIMBUS_CLOUD` from `iwxxm_polygons`; 31 columns (10 fixed, 20 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `cyclone_name` | TEXT | `cycloneName` | as reported | Cyclone name | Name of the tropical cyclone |
+| `advisory_number` | TEXT | `advisoryNumber` | as reported | Advisory number | Number of the advisory |
+| `lower_limit` | REAL | `lowerLimit` | as reported | Lower limit | Lower limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_limit_uom` | TEXT | `lowerLimitUom` | as reported | Lower limit unit | Unit of lower limit as reported (FL, FT, M, km or SM) |
+| `lower_limit_reference` | TEXT | `lowerLimitReference` | as reported | Lower limit reference | Vertical reference of lower limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_limit_special_value` | TEXT | `lowerLimitSpecialValue` | as reported | Lower limit special | Special value of lower limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_limit_nil_reason` | TEXT | `lowerLimitNilReason` | as reported | Lower limit nil reason | Nil reason of lower limit when the report states it as nil; NULL otherwise |
+| `lower_limit_fl` | REAL | `lowerLimit`, `lowerLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower limit (FL) | Lower limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_limit_m` | REAL | `lowerLimit`, `lowerLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower limit (m) | Lower limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_limit` | REAL | `upperLimit` | as reported | Upper limit | Upper limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_limit_uom` | TEXT | `upperLimitUom` | as reported | Upper limit unit | Unit of upper limit as reported (FL, FT, M, km or SM) |
+| `upper_limit_reference` | TEXT | `upperLimitReference` | as reported | Upper limit reference | Vertical reference of upper limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_limit_special_value` | TEXT | `upperLimitSpecialValue` | as reported | Upper limit special | Special value of upper limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_limit_nil_reason` | TEXT | `upperLimitNilReason` | as reported | Upper limit nil reason | Nil reason of upper limit when the report states it as nil; NULL otherwise |
+| `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `circleSegments`, `droppedInteriorRings`.
+
+#### `iwxxm_v_tca_tracks`
+
+Tropical cyclone advisory tracks through the observed and forecast centres (lines). Selects `TC_TRACK` from `iwxxm_lines`; 13 columns (10 fixed, 2 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `cyclone_name` | TEXT | `cycloneName` | as reported | Cyclone name | Name of the tropical cyclone |
+| `advisory_number` | TEXT | `advisoryNumber` | as reported | Advisory number | Number of the advisory |
+
+#### `iwxxm_v_space_weather_regions`
+
+Space weather advisory regions (polygons). Selects `SPACE_WEATHER_REGION` from `iwxxm_polygons`; 35 columns (10 fixed, 24 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `issuing_swxc_name` | TEXT | `issuingSwxcName` | as reported | Issuing centre | Name of the issuing space weather centre |
+| `advisory_number` | TEXT | `advisoryNumber` | as reported | Advisory number | Number of the advisory |
+| `time_indicator` | TEXT | `timeIndicator` | as reported | Time indicator | OBSERVATION or FORECAST |
+| `phenomenon_time_utc` | TEXT | `phenomenonTimeUtc` | UTC text as in issue_time_utc | Phenomenon time | Time the analysis is observed or forecast for (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+| `intensity` | TEXT | `intensity` | as reported | Space weather intensity | Intensity of the phenomenon, for example MOD or SEV |
+| `location_indicator_uris` | TEXT | `locationIndicatorUris` | JSON fragment kept as text | Locations | Code list URIs of the location indicators of the region (a JSON array as text) |
+| `lower_limit` | REAL | `lowerLimit` | as reported | Lower limit | Lower limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `lower_limit_uom` | TEXT | `lowerLimitUom` | as reported | Lower limit unit | Unit of lower limit as reported (FL, FT, M, km or SM) |
+| `lower_limit_reference` | TEXT | `lowerLimitReference` | as reported | Lower limit reference | Vertical reference of lower limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `lower_limit_special_value` | TEXT | `lowerLimitSpecialValue` | as reported | Lower limit special | Special value of lower limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `lower_limit_nil_reason` | TEXT | `lowerLimitNilReason` | as reported | Lower limit nil reason | Nil reason of lower limit when the report states it as nil; NULL otherwise |
+| `lower_limit_fl` | REAL | `lowerLimit`, `lowerLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Lower limit (FL) | Lower limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_limit_m` | REAL | `lowerLimit`, `lowerLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Lower limit (m) | Lower limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `upper_limit` | REAL | `upperLimit` | as reported | Upper limit | Upper limit, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit |
+| `upper_limit_uom` | TEXT | `upperLimitUom` | as reported | Upper limit unit | Unit of upper limit as reported (FL, FT, M, km or SM) |
+| `upper_limit_reference` | TEXT | `upperLimitReference` | as reported | Upper limit reference | Vertical reference of upper limit as reported (SFC, MSL, W84, STD or OTHER) |
+| `upper_limit_special_value` | TEXT | `upperLimitSpecialValue` | as reported | Upper limit special | Special value of upper limit when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
+| `upper_limit_nil_reason` | TEXT | `upperLimitNilReason` | as reported | Upper limit nil reason | Nil reason of upper limit when the report states it as nil; NULL otherwise |
+| `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
+| `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
+| `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
+| `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
+
+Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `circleSegments`, `droppedInteriorRings`.
+
+#### `iwxxm_v_aerodrome_observations`
+
+METAR and SPECI observations at an aerodrome position (points). Selects `METAR_OBSERVATION`, `SPECI_OBSERVATION` from `iwxxm_points`; 29 columns (10 fixed, 18 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `aerodrome_designator` | TEXT | `aerodromeDesignator` | as reported | Aerodrome | ICAO designator of the aerodrome |
+| `aerodrome_name` | TEXT | `aerodromeName` | as reported | Aerodrome name | Name of the aerodrome |
+| `observation_time_utc` | TEXT | `observationTimeUtc` | UTC text as in issue_time_utc | Observation time | Time of the observation (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc) |
+| `is_automated_station` | INTEGER | `isAutomatedStation` | boolean as 1 or 0 | Automated station | Whether the observation comes from an automated station; 1 is true, 0 is false |
+| `is_nil_observation` | INTEGER | `isNilObservation` | boolean as 1 or 0 | Nil observation | Whether the report is a nil observation; 1 is true, 0 is false |
+| `cloud_and_visibility_ok` | INTEGER | `cloudAndVisibilityOk` | boolean as 1 or 0 | CAVOK | Whether cloud and visibility are OK (CAVOK); 1 is true, 0 is false |
+| `air_temperature_celsius` | REAL | `airTemperatureCelsius` | as reported | Air temperature (C) | Air temperature in degrees Celsius |
+| `dewpoint_temperature_celsius` | REAL | `dewpointTemperatureCelsius` | as reported | Dewpoint (C) | Dewpoint temperature in degrees Celsius |
+| `qnh_hpa` | REAL | `qnhHpa` | as reported | QNH (hPa) | Altimeter setting (QNH) in hPa |
+| `prevailing_visibility_meters` | REAL | `prevailingVisibilityMeters` | as reported | Visibility (m) | Prevailing visibility in metres |
+| `wind_direction_degrees` | REAL | `windDirectionDegrees` | as reported | Wind direction | Mean wind direction in degrees |
+| `wind_speed` | REAL | `windSpeed` | as reported | Wind speed | Wind speed, value as reported (read it with the unit column) |
+| `wind_speed_uom` | TEXT | `windSpeedUom` | as reported | Wind speed unit | Unit of wind speed as reported: [kn_i], m/s or km/h |
+| `wind_kt` | REAL | `windSpeed`, `windSpeedUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Wind speed (kt) | Wind speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `wind_gust` | REAL | `windGust` | as reported | Wind gust | Wind gust, value as reported (read it with the unit column) |
+| `wind_gust_uom` | TEXT | `windGustUom` | as reported | Wind gust unit | Unit of wind gust as reported: [kn_i], m/s or km/h |
+| `wind_gust_kt` | REAL | `windGust`, `windGustUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Wind gust (kt) | Wind gust in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
+| `present_weather_uris` | TEXT | `presentWeatherUris` | JSON fragment kept as text | Present weather | Code list URIs of the present weather (a JSON array as text) |
+
+#### `iwxxm_v_taf_forecasts`
+
+Aerodrome forecasts (TAF) at an aerodrome position (points). Selects `TAF_FORECAST` from `iwxxm_points`; 16 columns (10 fixed, 5 typed, `properties`).
+
+| Column | Type | Origin | Conversion | Alias | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `aerodrome_designator` | TEXT | `aerodromeDesignator` | as reported | Aerodrome | ICAO designator of the aerodrome |
+| `aerodrome_name` | TEXT | `aerodromeName` | as reported | Aerodrome name | Name of the aerodrome |
+| `is_cancel_report` | INTEGER | `isCancelReport` | boolean as 1 or 0 | Cancellation | Whether the report cancels an earlier forecast; 1 is true, 0 is false |
+| `is_nil_forecast` | INTEGER | `isNilForecast` | boolean as 1 or 0 | Nil forecast | Whether the report is a nil forecast; 1 is true, 0 is false |
+| `change_forecast_count` | INTEGER | `changeForecastCount` | as reported | Change groups | Number of change forecast groups |
+
 ### The schema extension (`gpkg_schema`)
 
-With the default options (`GeoPackageContent.SchemaExtension`) the file has the `gpkg_schema` extension of the GeoPackage standard (1.4, Annex F). With `GeoPackageContent.None` none of the three tables below exists and nothing else changes: the tables above are the same, row for row, with and without it.
+With `GeoPackageContent.SchemaExtension`, on by default, the file has the `gpkg_schema` extension of the GeoPackage standard (1.4, Annex F). Without it (`GeoPackageContent.None` or `GeoPackageContent.TypedViews` alone) none of the three tables below exists and nothing else changes: the tables above are the same, row for row, with and without it.
 
 | Table | Content |
 | :--- | :--- |
 | `gpkg_extensions` | Created with the standard definition. Two rows, in this order: `gpkg_data_columns` and `gpkg_data_column_constraints`, both with `column_name` `NULL`, `extension_name` `gpkg_schema`, `definition` `http://www.geopackage.org/spec121/#extension_schema` and `scope` `read-write`. |
-| `gpkg_data_columns` | One row for every column of every data table the file has (`fid` and `geom` included), table by table in the order `iwxxm_points`, `iwxxm_lines`, `iwxxm_polygons`, `iwxxm_attributes`, `iwxxm_reports`, `iwxxm_metadata`, and column by column in table order. `constraint_name` is `NULL` everywhere and `mime_type` is `NULL` except for `properties`, which has `application/json`. |
+| `gpkg_data_columns` | One row for every column of every data table and every typed view the file has (`fid` and `geom` included), table by table in the order `iwxxm_points`, `iwxxm_lines`, `iwxxm_polygons`, `iwxxm_attributes`, `iwxxm_reports`, `iwxxm_metadata`, then the views in the order of the table of views, and column by column in table order. `constraint_name` is `NULL` everywhere and `mime_type` is `NULL` except for `properties`, which has `application/json`. |
 | `gpkg_data_column_constraints` | Created empty (Requirement 141 asks for both tables); no column has an enumerated or ranged constraint. |
 
 How the readers use the columns of `gpkg_data_columns`, as observed with GDAL 3.13 and QGIS 4.5:
@@ -565,9 +1178,9 @@ How the readers use the columns of `gpkg_data_columns`, as observed with GDAL 3.
 | `title` | Not read | Not read |
 | `mime_type` `application/json` | The field is a string with the JSON subtype | The field is a JSON field |
 
-**The JSON type is a convention of GDAL and QGIS, not of the GeoPackage standard.** The standard lists `mime_type` as a free MIME type of the column and does not say what a reader does with `application/json`; a reader that does not know the convention shows `properties` as text. The SQL type of `properties` stays `TEXT` on purpose: declaring a column `JSON` is not recognised by GDAL, which then ignores the column. **`gpkg_schema` has the scope `read-write` in the standard**, which means that software that does not implement it should neither read nor write what it covers (the two `gpkg_data_*` tables). A strict reader or validator may therefore refuse the file: write it with `GeoPackageContent.None` for such a reader (`new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.None)`).
+**The JSON type is a convention of GDAL and QGIS, not of the GeoPackage standard.** The standard lists `mime_type` as a free MIME type of the column and does not say what a reader does with `application/json`; a reader that does not know the convention shows `properties` as text. The SQL type of `properties` stays `TEXT` on purpose: declaring a column `JSON` is not recognised by GDAL, which then ignores the column. **`gpkg_schema` has the scope `read-write` in the standard**, which means that software that does not implement it should neither read nor write what it covers (the two `gpkg_data_*` tables). A strict reader or validator may therefore refuse the file: write it without `GeoPackageContent.SchemaExtension` for such a reader (`new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.TypedViews)`, or `GeoPackageContent.None` to leave the views out as well).
 
-The text of every row is kept in one place in the code and a test checks that every column of every data table has exactly one row and that no row describes a column that does not exist. These are the rows (`title` is the label, `description` the comment):
+The text of every row is kept in one place in the code and a test checks that every column of every data table and every typed view has exactly one row and that no row describes a column that does not exist. The rows of the typed views are the fixed columns below (`fid` has the description "Row identifier: the fid of the same feature in" and the name of the base table), the typed columns of the [views](#typed-views-iwxxm_v_) and `properties`. These are the rows of the data tables (`title` is the label, `description` the comment):
 
 **`iwxxm_points`, `iwxxm_lines`, `iwxxm_polygons` and `iwxxm_attributes`** (`iwxxm_attributes` has no `geom`):
 
@@ -619,7 +1232,7 @@ The failure message of `GEOPACKAGE-EXPORT-ERROR` can contain host paths, library
 
 ### Compatibility checks
 
-Files written by the package were opened with GDAL (`ogrinfo -al`) and checked with GDAL's GeoPackage validator (`validate_gpkg.py --extra --warning-as-error`), with `PRAGMA integrity_check` and `foreign_key_check`; for the files with the schema extension also that GDAL reports the JSON subtype of `properties` and a non-empty alias and comment on every GDAL field (the exact alias is compared only for the three time columns; `fid` and the geometry column are not GDAL fields and are checked only through their `gpkg_data_columns` rows), and three files written with `GeoPackageContent.None` must be part of the run and are checked without those field checks. The repository keeps those checks as `tools/validate-geopackage-file.sh` (every sample, through a pinned GDAL container image) and `tools/validate-geopackage-geometry.sh` (the geometry blobs against GDAL's reading of them); they are not part of the unit tests and need podman.
+Files written by the package were opened with GDAL (`ogrinfo -al`) and checked with GDAL's GeoPackage validator (`validate_gpkg.py --extra --warning-as-error`), with `PRAGMA integrity_check` and `foreign_key_check`; for the files with the schema extension also that GDAL reports the JSON subtype of `properties` and a non-empty alias and comment on every GDAL field (the exact alias is compared only for the three time columns; `fid` and the geometry column are not GDAL fields and are checked only through their `gpkg_data_columns` rows), three files written with `GeoPackageContent.None`, one with the schema extension only and one with the views only must be part of the run and are checked without the checks of what they leave out; for every view the registration in `gpkg_contents` and `gpkg_geometry_columns`, its layer, geometry type, extent, field types and FIDs in GDAL, every typed value (read again from the properties JSON of the row) and a filter on `wind_kt` and `level_fl` through `ogrinfo -sql` against `json_extract` on the base table are checked, and the validator accepts every view. The repository keeps those checks as `tools/validate-geopackage-file.sh` (every sample, through a pinned GDAL container image) and `tools/validate-geopackage-geometry.sh` (the geometry blobs against GDAL's reading of them); they are not part of the unit tests and need podman.
 
 ---
 

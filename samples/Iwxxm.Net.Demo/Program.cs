@@ -42,6 +42,9 @@ Options:
   --geopackage-no-schema
                        With --geopackage: leave out the gpkg_schema extension (aliases,
                        comments, JSON type), for a reader that does not support it.
+  --geopackage-no-views
+                       With --geopackage: leave out the typed views (iwxxm_v_*), for a
+                       reader whose SQLite has no JSON functions.
   -o, --output <path>  Same as --geojson <path> (use '-' for stdout).
   --pretty             Indent the GeoJSON.
   --no-schematron      Skip the built-in business rules (XSD validation only).
@@ -277,10 +280,18 @@ Exit codes:
             return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
         }
 
-        private static GeoPackageExportOptions ExportOptions(CliOptions options) =>
-            options.GeoPackageWithoutSchema
-                ? new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.None)
-                : GeoPackageExportOptions.Default;
+        private static GeoPackageExportOptions ExportOptions(CliOptions options)
+        {
+            if (!options.GeoPackageWithoutSchema && !options.GeoPackageWithoutViews)
+                return GeoPackageExportOptions.Default;
+
+            GeoPackageContent content = GeoPackageContent.None;
+            if (!options.GeoPackageWithoutSchema)
+                content |= GeoPackageContent.SchemaExtension;
+            if (!options.GeoPackageWithoutViews)
+                content |= GeoPackageContent.TypedViews;
+            return new GeoPackageExportOptions(GeoPackageVersion.Version14, null, content);
+        }
 
         private static int ExportGeoPackage(IwxxmDocument document, CliOptions options, ConsoleReport report)
         {

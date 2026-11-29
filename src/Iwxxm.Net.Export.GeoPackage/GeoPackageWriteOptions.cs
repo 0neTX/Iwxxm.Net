@@ -34,5 +34,8 @@ namespace Iwxxm.Net.Export.GeoPackage
 
         /// <summary><c>true</c> when the <c>gpkg_schema</c> extension is written.</summary>
         public bool WritesSchemaExtension => (Content & GeoPackageContent.SchemaExtension) != 0;
+
+        /// <summary><c>true</c> when the typed views are written.</summary>
+        public bool WritesTypedViews => (Content & GeoPackageContent.TypedViews) != 0;
     }
 }

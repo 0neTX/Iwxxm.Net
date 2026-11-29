@@ -35,6 +35,9 @@ namespace Iwxxm.Net.Demo
         /// <summary>True when the GeoPackage is written without the <c>gpkg_schema</c> extension (<c>--geopackage-no-schema</c>).</summary>
         public bool GeoPackageWithoutSchema { get; private set; }
 
+        /// <summary>True when the GeoPackage is written without the typed views (<c>--geopackage-no-views</c>).</summary>
+        public bool GeoPackageWithoutViews { get; private set; }
+
         public bool NoSchematron { get; private set; }
 
         /// <summary>True when the complete official WMO Schematron (Iwxxm.Net.Validation.Saxon) replaces the built-in subset.</summary>
@@ -75,6 +78,10 @@ namespace Iwxxm.Net.Demo
 
                     case "--geopackage-no-schema":
                         options.GeoPackageWithoutSchema = true;
+                        break;
+
+                    case "--geopackage-no-views":
+                        options.GeoPackageWithoutViews = true;
                         break;
 
                     case "-o":
@@ -139,6 +146,12 @@ namespace Iwxxm.Net.Demo
             if (options.GeoPackageWithoutSchema && !options.ExportGeoPackage)
             {
                 error = "Option '--geopackage-no-schema' needs '--geopackage'.";
+                return false;
+            }
+
+            if (options.GeoPackageWithoutViews && !options.ExportGeoPackage)
+            {
+                error = "Option '--geopackage-no-views' needs '--geopackage'.";
                 return false;
             }
 

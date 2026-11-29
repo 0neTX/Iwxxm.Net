@@ -22,7 +22,12 @@ namespace Iwxxm.Net.Export.GeoPackage
     /// <para><b>The schema extension.</b> By default the file also holds the <c>gpkg_schema</c> extension (a short name, a title
     /// and a description for every column, and the JSON type of <c>properties</c>), which GDAL and QGIS use for field aliases
     /// and comments. It is part of the GeoPackage standard with the scope <c>read-write</c>: a reader that does not support
-    /// it should be given a file written with options that have <see cref="GeoPackageContent.None"/>.</para>
+    /// it should be given a file written with options that do not have <see cref="GeoPackageContent.SchemaExtension"/>.</para>
+    /// <para><b>The typed views.</b> By default the file also holds one SQL view per group of feature types that the document has
+    /// (<see cref="GeoPackageContent.TypedViews"/>), with a typed column for every property, so that a GIS can filter and style on
+    /// numbers, units and levels without JSON expressions. The views read the <c>properties</c> text with SQLite's JSON functions and
+    /// are registered as feature layers; the data tables are the same with and without them. Write the file with options that do not
+    /// have the flag for a reader whose SQLite has no JSON functions.</para>
     /// <para>An export failure is a value, like the CSV export: <see cref="Export"/> returns a <see cref="Result{T}"/> with
     /// <see cref="GeoPackageErrorCodes.ExportError"/> and throws only for a <c>null</c> document. The export cannot be
     /// cancelled, like the rest of the library.</para>

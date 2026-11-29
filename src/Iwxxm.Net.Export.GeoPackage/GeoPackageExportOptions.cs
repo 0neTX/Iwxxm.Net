@@ -18,13 +18,14 @@ namespace Iwxxm.Net.Export.GeoPackage
 
         /// <summary>
         /// The default options: GeoPackage 1.4, a <see cref="LastChangeUtc"/> taken from the document, so that the same
-        /// document always yields the same file, and <see cref="GeoPackageContent.SchemaExtension"/>.
+        /// document always yields the same file, and <see cref="GeoPackageContent.SchemaExtension"/> with
+        /// <see cref="GeoPackageContent.TypedViews"/>.
         /// </summary>
         public static readonly GeoPackageExportOptions Default = new GeoPackageExportOptions();
 
         /// <summary>
-        /// Initializes the default options: <see cref="GeoPackageVersion.Version14"/>, a last change taken from the document and
-        /// <see cref="GeoPackageContent.SchemaExtension"/>.
+        /// Initializes the default options: <see cref="GeoPackageVersion.Version14"/>, a last change taken from the document,
+        /// <see cref="GeoPackageContent.SchemaExtension"/> and <see cref="GeoPackageContent.TypedViews"/>.
         /// </summary>
         public GeoPackageExportOptions()
             : this(GeoPackageVersion.Version14)
@@ -32,8 +33,8 @@ namespace Iwxxm.Net.Export.GeoPackage
         }
 
         /// <summary>
-        /// Initializes options for the given GeoPackage version, with a last change taken from the document and
-        /// <see cref="GeoPackageContent.SchemaExtension"/>.
+        /// Initializes options for the given GeoPackage version, with a last change taken from the document,
+        /// <see cref="GeoPackageContent.SchemaExtension"/> and <see cref="GeoPackageContent.TypedViews"/>.
         /// </summary>
         /// <param name="version">The GeoPackage version the file declares.</param>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined <see cref="GeoPackageVersion"/> (for example <c>default(GeoPackageVersion)</c>).</exception>
@@ -50,7 +51,7 @@ namespace Iwxxm.Net.Export.GeoPackage
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined <see cref="GeoPackageVersion"/> (for example <c>default(GeoPackageVersion)</c>).</exception>
         public GeoPackageExportOptions(GeoPackageVersion version, DateTimeOffset? lastChangeUtc)
-            : this(version, lastChangeUtc, GeoPackageContent.SchemaExtension)
+            : this(version, lastChangeUtc, GeoPackageContentExtensions.Default)
         {
         }
 
@@ -61,9 +62,10 @@ namespace Iwxxm.Net.Export.GeoPackage
         /// document. The clock is never read: when the document has no usable issue time, <see cref="FallbackLastChangeUtc"/> is used.
         /// </param>
         /// <param name="content">
-        /// The optional parts written next to the data tables: <see cref="GeoPackageContent.SchemaExtension"/> (the default of
-        /// the other constructors) or <see cref="GeoPackageContent.None"/> for a file with only the data tables, for a reader
-        /// that does not support the <c>gpkg_schema</c> extension.
+        /// The optional parts written next to the data tables, combined as flags: <see cref="GeoPackageContent.SchemaExtension"/> and
+        /// <see cref="GeoPackageContent.TypedViews"/> (together the default of the other constructors), either of them alone, or
+        /// <see cref="GeoPackageContent.None"/> for a file with only the data tables, for a reader that does not support the
+        /// <c>gpkg_schema</c> extension or whose SQLite lacks the JSON functions the views use.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined <see cref="GeoPackageVersion"/>, or <paramref name="content"/> sets a bit that is not a defined <see cref="GeoPackageContent"/> flag.</exception>
         public GeoPackageExportOptions(GeoPackageVersion version, DateTimeOffset? lastChangeUtc, GeoPackageContent content)
@@ -88,8 +90,9 @@ namespace Iwxxm.Net.Export.GeoPackage
         public DateTimeOffset? LastChangeUtc { get; }
 
         /// <summary>
-        /// Gets the optional parts written next to the data tables: <see cref="GeoPackageContent.SchemaExtension"/> unless the
-        /// options were created with another value. The data tables are always written.
+        /// Gets the optional parts written next to the data tables: <see cref="GeoPackageContent.SchemaExtension"/> and
+        /// <see cref="GeoPackageContent.TypedViews"/> unless the options were created with another value. The data tables are always
+        /// written, and are the same whatever this is.
         /// </summary>
         public GeoPackageContent Content { get; }
 
