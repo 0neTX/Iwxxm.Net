@@ -2,9 +2,10 @@
 
 Runs inside the GDAL container started by validate-geopackage-file.sh (python3 -I). Input: a directory with the .gpkg files,
 expected.tsv (file, table, row count, extent) and views.tsv (file, view, base table, geometry type, feature types, row count,
-extent, typed columns as name:kind:key), written by the GeoPackageFilesExport test. The file name says what the file was written
-with: *.plain.gpkg has neither the gpkg_schema extension nor views (GeoPackageContent.None), *.schema.gpkg has the extension and
-no views, *.views.gpkg has the views and no extension, every other file has both. For every file:
+extent, typed columns as name:kind:key; a normalised column has the keys of its value and its unit, joined with |), written by
+the GeoPackageFilesExport test. The file name says what the file was written with: *.plain.gpkg has neither the gpkg_schema
+extension nor views (GeoPackageContent.None), *.schema.gpkg has the extension and no views, *.views.gpkg has the views and no
+extension, every other file has both; *.v13.gpkg is a GeoPackage 1.3 file (user_version 10300) with both. For every file:
 
 1. SQLite's own checks: integrity_check, foreign_key_check, application_id "GPKG" and the user_version of the file
    (10400, or 10300 for a file named *.v13.gpkg); for a file with the gpkg_schema extension: exactly the two gpkg_schema rows
@@ -24,17 +25,20 @@ no views, *.views.gpkg has the views and no extension, every other file has both
    valid_from_utc, valid_until_utc). `fid` and the geometry column are not GDAL fields: their rows in gpkg_data_columns are
    checked only through the SQLite checks above. For a view also: the FID column is fid, the fields are the fixed columns, the typed
    columns of views.tsv and properties, in that order, each with the OGR type of its kind (real, integer, string, date-time), the FIDs are
-   those of the base table, and every typed value is the one read again from the properties JSON of the row (a value as reported, or
-   a speed in knots, a flight level only from FL, metres from a length unit: computed here a third time);
+   those of the base table, the geometry type is that of the base table in the file, the fixed columns and the geometry of every row are
+   those of the base row with the same fid, and every typed value is the one read again from the properties JSON of the row (a value as
+   reported, or a speed in knots, a flight level only from FL, metres from a length unit: computed here a third time);
 4. the views, through SQL on a view (`ogrinfo -sql` and an attribute filter of the bindings) on the jet stream symbol view: a filter on
-   wind_kt and level_fl selects the same number of features as the json_extract expression on the base table (for a file whose symbols
-   are all in [kn_i] and FL; the numbers are printed);
+   wind_kt and level_fl selects the same number of features as the json_extract expression on the base table, for a file whose symbols
+   are all in [kn_i] and FL (the numbers are printed); for the required file (CROSS_CHECK_FILE) the counts must also be the ones of
+   CROSS_CHECK_EXPECTED, and symbols in another unit are a failure, not a skip;
 5. GDAL's own conformance validator, validate_gpkg.py, with --extra --warning-as-error.
 
-Exit status 0 only when every check of every file passes, there is at least one file with the schema extension and views, and the
-files that the export test writes with other content (REQUIRED_PLAIN_FILES, REQUIRED_SCHEMA_ONLY_FILES, REQUIRED_VIEWS_ONLY_FILES) are
-listed in expected.tsv and present: a run that lost them would otherwise check the extension and the views on every file and never
-the files without them. Nothing here is part of the unit tests or a dependency of the projects.
+Exit status 0 only when every check of every file passes, and the run has: at least one file with the schema extension and views; the
+files that the export test writes with other content (REQUIRED_PLAIN_FILES, REQUIRED_SCHEMA_ONLY_FILES, REQUIRED_VIEWS_ONLY_FILES),
+listed in expected.tsv and present (a run that lost them would otherwise check the extension and the views on every file and never the
+files without them); and CROSS_CHECK_FILE, in expected.tsv with CROSS_CHECK_VIEW in views.tsv (without it the typed filter would never
+be compared with json_extract). Nothing here is part of the unit tests or a dependency of the projects.
 """
 import collections
 import datetime
@@ -70,11 +74,18 @@ EXPECTED_ALIASES = {"issue_time_utc": "Issue time", "valid_from_utc": "Valid fro
 REQUIRED_PLAIN_FILES = ("metar-NIL-collect.plain.gpkg", "sigmet-A6-2-TC.plain.gpkg", "sigwx-swh-2025-2.plain.gpkg")
 REQUIRED_SCHEMA_ONLY_FILES = ("sigwx-swh-2025-2.schema.gpkg",)
 REQUIRED_VIEWS_ONLY_FILES = ("sigmet-A6-2-TC.views.gpkg",)
-# The file the audit counts were measured on, and the view they were measured in: a run without it fails.
+# The cross check of the typed filter: the file it must run on (a run without it fails) and the view it filters.
 CROSS_CHECK_FILE = "example-iwxxm-2025-2-sigwx-non-operational.gpkg"
 CROSS_CHECK_VIEW = VIEW_PREFIX + "jetstream_symbols"
-# The filters of the cross check: wind in knots at least (the first two), flight levels from 300 to 400.
+# The filters: wind_kt at least each of these speeds, level_fl from CROSS_CHECK_LEVELS[0] to CROSS_CHECK_LEVELS[1], and the units that the
+# json_extract query asks for (the typed columns are NULL for any other unit, so the two sides agree only when every symbol is in them).
 CROSS_CHECK_WIND_KT = (100, 150)
+CROSS_CHECK_LEVELS = (300, 400)
+CROSS_CHECK_WIND_UNIT = "[kn_i]"
+CROSS_CHECK_LEVEL_UNIT = "FL"
+# The number of symbols of CROSS_CHECK_FILE (15 charts) that each wind filter selects, as GDAL 3.13.3 counts them; the file is a fixed
+# sample of the repository, so a different number is a defect of the views or of the sample.
+CROSS_CHECK_EXPECTED = {100: 1154, 150: 127}
 SCHEMA_TABLES = {"gpkg_extensions", "gpkg_data_columns", "gpkg_data_column_constraints"}
 GEOMETRY_TYPES = {
     "iwxxm_points": ogr.wkbPoint,
@@ -87,11 +98,19 @@ GEOMETRY_TYPE_NAMES = {
     "MULTIPOLYGON": ogr.wkbMultiPolygon,
 }
 # The fixed columns of a view after fid and geom, with the OGR type of each; the typed columns follow, then properties.
+FIXED_COLUMNS = (
+    "geom", "feature_id", "feature_type", "report_id", "report_type", "bulletin_identifier", "issue_time_utc", "valid_from_utc",
+    "valid_until_utc", "properties",
+)
+# The fixed columns of a view that are compared with the base table through GDAL (the instants are compared in SQLite).
+BASE_TEXT_COLUMNS = ("feature_id", "feature_type", "report_id", "report_type", "bulletin_identifier")
 VIEW_FIXED_FIELDS = [
     ("feature_id", ogr.OFTString), ("feature_type", ogr.OFTString), ("report_id", ogr.OFTString), ("report_type", ogr.OFTString),
     ("bulletin_identifier", ogr.OFTString), ("issue_time_utc", ogr.OFTDateTime), ("valid_from_utc", ogr.OFTDateTime),
     ("valid_until_utc", ogr.OFTDateTime),
 ]
+# The kinds of the typed columns that are computed from a value and its unit.
+NORMALISED = ("kt", "fl", "m")
 # The OGR types of a typed column by its kind (the INTEGER of a view is an Integer64 in GDAL).
 KIND_TYPES = {
     "text": (ogr.OFTString,), "json": (ogr.OFTString,), "instant": (ogr.OFTString,),
@@ -125,7 +144,8 @@ def read_views(path):
             parsed = []
             for column in columns.split(";") if columns else []:
                 column_name, kind, key = column.split(":")
-                parsed.append((column_name, kind, None if key == "-" else key))
+                # A normalised column (kt, fl, m) has the key of its value and the key of its unit: (value key, unit key).
+                parsed.append((column_name, kind, None if key == "-" else tuple(key.split("|")) if kind in NORMALISED else key))
             views.setdefault(name, collections.OrderedDict())[view] = {
                 "base": base, "geometry": geometry, "types": types.split(","), "count": int(count),
                 "extent": tuple(float(v) for v in extent.split(" ")), "columns": parsed,
@@ -200,10 +220,13 @@ def view_registration_problems(db, name, views):
             "SELECT data_type, identifier, srs_id, min_x, max_x, min_y, max_y FROM gpkg_contents WHERE table_name = ?", (view_name,)).fetchone()
         if row is None or row[:3] != ("features", view_name, 4326) or tuple(row[3:]) != view["extent"]:
             problems.append("%s: gpkg_contents row %r, expected features/%s/4326 with the extent %r" % (view_name, row, view_name, view["extent"]))
+        # The geometry type is the one of the base table as the file registers it, not only the one views.tsv says.
+        base_type = db.execute("SELECT geometry_type_name FROM gpkg_geometry_columns WHERE table_name = ?", (view["base"],)).fetchone()
         geometry = db.execute(
             "SELECT column_name, geometry_type_name, srs_id, z, m FROM gpkg_geometry_columns WHERE table_name = ?", (view_name,)).fetchall()
-        if geometry != [("geom", view["geometry"], 4326, 0, 0)]:
-            problems.append("%s: gpkg_geometry_columns rows %r" % (view_name, geometry))
+        if base_type is None or geometry != [("geom", base_type[0], 4326, 0, 0)] or base_type[0] != view["geometry"]:
+            problems.append("%s: gpkg_geometry_columns rows %r, the base table %s has %r, views.tsv says %s" % (
+                view_name, geometry, view["base"], base_type, view["geometry"]))
         first = db.execute("SELECT name, type FROM pragma_table_info(?) WHERE cid = 0", (view_name,)).fetchone()
         if first != ("fid", "INTEGER"):
             problems.append("%s: the first column is %r, not an INTEGER fid" % (view_name, first))
@@ -217,6 +240,12 @@ def view_registration_problems(db, name, views):
             "SELECT count(*) FROM \"%s\" WHERE fid NOT IN (SELECT fid %s)" % (view_name, base_filter(view))).fetchone()[0]
         if missing:
             problems.append("%s: %d rows are not rows of %s for its feature types" % (view_name, missing, view["base"]))
+        # Row by row, by fid: the fixed columns, the geometry and the properties are those of the base row (NULL equals NULL).
+        differing = db.execute(
+            "SELECT count(*) FROM \"%s\" v JOIN \"%s\" b ON b.fid = v.fid WHERE " % (view_name, view["base"]) +
+            " OR ".join("v.%s IS NOT b.%s" % (c, c) for c in FIXED_COLUMNS)).fetchone()[0]
+        if differing:
+            problems.append("%s: %d rows differ from the base row with the same fid in a fixed column, the geometry or properties" % (view_name, differing))
     return problems
 
 
@@ -302,12 +331,11 @@ KNOTS = {"[kn_i]": 1.0, "m/s": 3600.0 / 1852.0, "km/h": 1000.0 / 1852.0}
 METRES = {"M": 1.0, "m": 1.0, "FT": 0.3048, "[ft_i]": 0.3048, "km": 1000.0, "[nmi_i]": 1852.0, "[mi_i]": 1609.344}
 
 
-def expected_value(properties, kind, column, key):
+def expected_value(properties, kind, key):
     """The value a typed column must hold for the properties of a row: None for NULL."""
-    if kind in ("kt", "fl", "m"):
-        stem = key_stem(column, kind)
-        value = properties.get(stem)
-        unit = properties.get(stem + "Uom")
+    if kind in NORMALISED:
+        value = properties.get(key[0])
+        unit = properties.get(key[1])
         if value is None or unit is None:
             return None
         if kind == "kt":
@@ -327,28 +355,6 @@ def expected_value(properties, kind, column, key):
     return value
 
 
-def key_stem(column, kind):
-    """The properties key a normalised column is computed from: the value's key, from the origin column the same view lists."""
-    return STEMS[(column, kind)]
-
-
-STEMS = {}
-
-
-def register_stems(columns):
-    """A normalised column <name>_kt/_fl/_m reads the key of the column <name without the suffix> (or <name>_speed for knots)."""
-    by_name = {name: key for name, kind, key in columns if key is not None}
-    for name, kind, key in columns:
-        if kind not in ("kt", "fl", "m"):
-            continue
-        base = name[: -(len(kind) + 1)]
-        candidates = [base, base + "_speed"]
-        stem = next((by_name[c] for c in candidates if c in by_name), None)
-        if stem is None:
-            raise ValueError("no source column for %s" % name)
-        STEMS[(name, kind)] = stem
-
-
 def same(actual, expected, kind):
     if expected is None or actual is None:
         return expected is None and actual is None
@@ -365,11 +371,15 @@ def view_layer_problems(source, db, name, view_name, view):
     layer = source.GetLayerByName(view_name)
     if layer is None:
         return ["%s: GDAL has no such layer" % view_name]
-    register_stems(view["columns"])
     if layer.GetFIDColumn() != "fid":
         problems.append("%s: the FID column is %r" % (view_name, layer.GetFIDColumn()))
-    if layer.GetGeomType() != GEOMETRY_TYPE_NAMES[view["geometry"]]:
-        problems.append("%s: geometry type %s" % (view_name, ogr.GeometryTypeToName(layer.GetGeomType())))
+    # The geometry type of the base table in the file, as GDAL reads it, not only the one views.tsv says.
+    base_layer = source.GetLayerByName(view["base"])
+    if base_layer is None:
+        return ["%s: GDAL has no layer for its base table %s" % (view_name, view["base"])]
+    if layer.GetGeomType() != base_layer.GetGeomType() or layer.GetGeomType() != GEOMETRY_TYPE_NAMES[view["geometry"]]:
+        problems.append("%s: geometry type %s, the base table %s has %s, views.tsv says %s" % (
+            view_name, ogr.GeometryTypeToName(layer.GetGeomType()), view["base"], ogr.GeometryTypeToName(base_layer.GetGeomType()), view["geometry"]))
     if layer.GetFeatureCount() != view["count"]:
         problems.append("%s: feature count %d, expected %d" % (view_name, layer.GetFeatureCount(), view["count"]))
     if layer.GetExtent() != view["extent"]:
@@ -398,14 +408,25 @@ def view_layer_problems(source, db, name, view_name, view):
         if geometry is None or geometry.IsEmpty():
             problems.append("%s: feature %d has no geometry" % (view_name, feature.GetFID()))
             break
+        # The same row of the base table, read by GDAL: the same geometry and the same text columns.
+        base = base_layer.GetFeature(feature.GetFID())
+        if base is None or base.GetGeometryRef().ExportToWkb() != geometry.ExportToWkb():
+            problems.append("%s: feature %d has not the geometry of the row of %s" % (view_name, feature.GetFID(), view["base"]))
+            break
+        for column in BASE_TEXT_COLUMNS:
+            if feature.GetField(column) != base.GetField(column):
+                wrong[column] += 1
+                if wrong[column] == 1:
+                    problems.append("%s: feature %d: %s is %r, the row of %s has %r" % (
+                        view_name, feature.GetFID(), column, feature.GetField(column), view["base"], base.GetField(column)))
         properties = json.loads(feature.GetField("properties"))
         for column, kind, key in view["columns"]:
             actual = feature.GetField(column) if feature.IsFieldSetAndNotNull(column) else None
-            if not same(actual, expected_value(properties, kind, column, key), kind):
+            if not same(actual, expected_value(properties, kind, key), kind):
                 wrong[column] += 1
                 if wrong[column] == 1:
                     problems.append("%s: feature %d: %s is %r, expected %r" % (
-                        view_name, feature.GetFID(), column, actual, expected_value(properties, kind, column, key)))
+                        view_name, feature.GetFID(), column, actual, expected_value(properties, kind, key)))
     if sorted(seen) != base_fids:
         problems.append("%s: the FIDs are not the fids of the base table rows for its feature types" % view_name)
     return problems
@@ -492,26 +513,33 @@ def cross_check(path, name, views, report):
     view = views.get(CROSS_CHECK_VIEW)
     if view is None:
         return []
+    required = name == CROSS_CHECK_FILE
     db = sqlite3.connect(path)
     try:
         other_units = db.execute(
-            "SELECT count(*) FROM \"%s\" WHERE wind_speed_uom IS NOT '[kn_i]' OR level_uom IS NOT 'FL'" % CROSS_CHECK_VIEW).fetchone()[0]
+            "SELECT count(*) FROM \"%s\" WHERE wind_speed_uom IS NOT ? OR level_uom IS NOT ?" % CROSS_CHECK_VIEW,
+            (CROSS_CHECK_WIND_UNIT, CROSS_CHECK_LEVEL_UNIT)).fetchone()[0]
     finally:
         db.close()
     if other_units:
-        report.append("%s: %s has symbols that are not in [kn_i] and FL: no cross check" % (name, CROSS_CHECK_VIEW))
+        if required:
+            return ["cross check: %d symbols of %s are not in %s and %s" % (other_units, CROSS_CHECK_VIEW, CROSS_CHECK_WIND_UNIT, CROSS_CHECK_LEVEL_UNIT)]
+        report.append("%s: %s has symbols that are not in %s and %s: no cross check" % (name, CROSS_CHECK_VIEW, CROSS_CHECK_WIND_UNIT, CROSS_CHECK_LEVEL_UNIT))
         return []
     problems = []
     source = ogr.Open(path)
     layer = source.GetLayerByName(CROSS_CHECK_VIEW)
+    if layer is None:
+        return ["cross check: GDAL has no layer %s" % CROSS_CHECK_VIEW]
+    low, high = CROSS_CHECK_LEVELS
     for knots in CROSS_CHECK_WIND_KT:
-        typed = "wind_kt >= %d AND level_fl BETWEEN 300 AND 400" % knots
+        typed = "wind_kt >= %d AND level_fl BETWEEN %d AND %d" % (knots, low, high)
         sql_typed = ogrinfo_count(path, "SELECT count(*) AS n FROM %s WHERE %s" % (CROSS_CHECK_VIEW, typed))
         sql_json = ogrinfo_count(
             path,
             "SELECT count(*) AS n FROM %s WHERE feature_type = 'JETSTREAM_CORE_POINT' AND json_extract(properties, '$.windSpeed') >= %d "
-            "AND json_extract(properties, '$.level') BETWEEN 300 AND 400 AND json_extract(properties, '$.windSpeedUom') = '[kn_i]' "
-            "AND json_extract(properties, '$.levelUom') = 'FL'" % (view["base"], knots))
+            "AND json_extract(properties, '$.level') BETWEEN %d AND %d AND json_extract(properties, '$.windSpeedUom') = '%s' "
+            "AND json_extract(properties, '$.levelUom') = '%s'" % (view["base"], knots, low, high, CROSS_CHECK_WIND_UNIT, CROSS_CHECK_LEVEL_UNIT))
         layer.SetAttributeFilter(typed)
         bound = layer.GetFeatureCount()
         layer.SetAttributeFilter(None)
@@ -520,6 +548,8 @@ def cross_check(path, name, views, report):
         if not (sql_typed == bound == sql_json):
             problems.append("cross check: %s selects %d (ogrinfo -sql) and %d (attribute filter), json_extract selects %d" % (
                 typed, sql_typed, bound, sql_json))
+        if required and sql_typed != CROSS_CHECK_EXPECTED[knots]:
+            problems.append("cross check: %s selects %d features, expected %d" % (typed, sql_typed, CROSS_CHECK_EXPECTED[knots]))
     return problems
 
 
@@ -544,7 +574,8 @@ def file_problems(path, name, tables, views, report):
         try:
             problems += check()
         except (sqlite3.Error, RuntimeError, OSError, ValueError, KeyError) as error:
-            # sqlite3.DatabaseError for a file that is not a database, RuntimeError from GDAL under UseExceptions.
+            # sqlite3.DatabaseError for a file that is not a database, RuntimeError from GDAL under UseExceptions, KeyError for a kind or a
+            # geometry name of views.tsv that this script does not know (a problem of the file being read, not the end of the run).
             problems.append("%s could not read the file: %s: %s" % (label, type(error).__name__, str(error)[:200]))
     return problems
 

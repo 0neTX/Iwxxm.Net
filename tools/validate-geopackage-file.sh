@@ -5,17 +5,17 @@
 # What it does:
 #   1. runs one test of the GeoPackage test project, inside the image built by `podman build --target test`, that writes a
 #      real .gpkg file for every sample (the WMO examples and the SIGWX samples, with the default content: the gpkg_schema
-#      extension and the typed views), two GeoPackage 1.3 files, three *.plain.gpkg files written without the extension and
-#      without views, one *.schema.gpkg file with the extension only and one *.views.gpkg file with the views only (the
-#      validation fails without them), expected.tsv with the row count and extent of every table and views.tsv with the same
+#      extension and the typed views), two GeoPackage 1.3 files (*.v13.gpkg, user_version 10300, one of them with views), three
+#      *.plain.gpkg files written without the extension and without views, one *.schema.gpkg file with the extension only and
+#      one *.views.gpkg file with the views only (the validation fails without the last three kinds), expected.tsv with the row count and extent of every table and views.tsv with the same
 #      for every view and its typed columns;
 #   2. in the pinned GDAL image, for every file: SQLite's integrity_check and foreign_key_check, the registration of the views,
 #      `ogrinfo -al -so`, the GDAL Python bindings (layers, feature counts, extents, geometry types, properties JSON, the JSON
 #      subtype of properties and a non-empty alias and comment on every field for the files with the extension, and for every
-#      view the field types, the FIDs and every typed value read again from the JSON), SQL on the jet stream symbol view
+#      view the field types, the FIDs, the rows against the base table and every typed value read again from the JSON), SQL on the jet stream symbol view
 #      (`ogrinfo -sql` and an attribute filter on wind_kt and level_fl against json_extract on the base table, the counts are
-#      printed) and GDAL's own conformance validator, validate_gpkg.py --extra --warning-as-error (see
-#      validate-geopackage-file.py).
+#      printed, and the counts of the Met Office sample must be the expected ones) and GDAL's own conformance validator,
+#      validate_gpkg.py --extra --warning-as-error (see validate-geopackage-file.py).
 #
 # Usage: tools/validate-geopackage-file.sh [work-dir]      (default: a new temporary directory)
 # Needs the test image first:  podman build --target test -t iwxxm-net-test .

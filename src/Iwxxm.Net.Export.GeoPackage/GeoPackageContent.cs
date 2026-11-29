@@ -29,8 +29,8 @@ namespace Iwxxm.Net.Export.GeoPackage
         /// <c>iwxxm_v_jetstream_symbols</c> or <c>iwxxm_v_sigmet_volumes</c>), registered as a feature layer, with a typed column for
         /// every property of the GeoJSON export (numbers as <c>REAL</c> or <c>INTEGER</c>, text, the unit as reported and, where the
         /// conversion is exact, a normalised value such as <c>wind_kt</c> or <c>level_fl</c>) and the complete <c>properties</c> JSON.
-        /// The views read the JSON with SQLite's JSON functions: a reader whose SQLite lacks them cannot read the views (the tables stay
-        /// readable). The data tables are the same with and without this flag.
+        /// The views read the JSON with SQLite's JSON functions: a reader whose SQLite lacks them cannot read the views and may refuse
+        /// the whole file (not tested). The data tables are the same with and without this flag.
         /// </summary>
         TypedViews = 2,
     }

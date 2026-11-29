@@ -30,28 +30,6 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             "PROVIDED", "NOT_PROVIDED", "NOT_AVAILABLE", "NOT_IDENTIFIABLE", "NO_VOLCANIC_ASH_EXPECTED",
         };
 
-        /// <summary>
-        /// Entries of the registry that a builder writes but that no sample document exercises: view short name, then the stem of the
-        /// entry. A sample that starts to exercise one makes <see cref="TheBuilderOnlyList_HoldsOnlyWhatNoSampleExercises"/> fail, so the list
-        /// shrinks as the samples grow. Each stem is also searched for in the source of the builders.
-        /// </summary>
-        private static readonly Dictionary<string, string[]> BuilderOnly = new Dictionary<string, string[]>(StringComparer.Ordinal)
-        {
-            ["airmet_volumes"] = new[] { "center", "circleSegments", "cloudBase", "cloudTop", "cloudTopAbove", "directionOfMotionDegrees", "droppedInteriorRings", "lowerLimit", "phenomenonTimeUtc", "radius", "speedOfMotion", "surfaceVisibility", "surfaceVisibilityCauseUris", "surfaceWindDirectionDegrees", "surfaceWindSpeed" },
-            ["ash_concentration_clouds"] = new[] { "droppedInteriorRings" },
-            ["clouds"] = new[] { "center", "circleSegments", "droppedInteriorRings", "patchCount", "radius" },
-            ["erupting_volcanoes"] = new[] { "iavceiNumber" },
-            ["icing"] = new[] { "center", "circleSegments", "droppedInteriorRings", "patchCount", "radius" },
-            ["radiation_incidents"] = new[] { "siteName" },
-            ["sigmet_volumes"] = new[] { "droppedInteriorRings" },
-            ["space_weather_regions"] = new[] { "droppedInteriorRings" },
-            ["tca_cumulonimbus_clouds"] = new[] { "droppedInteriorRings", "lowerLimit" },
-            ["tropopause_contours"] = new[] { "droppedInteriorRings", "levelModification" },
-            ["turbulence"] = new[] { "center", "circleSegments", "droppedInteriorRings", "patchCount", "radius" },
-            ["vaa_ash_clouds"] = new[] { "center", "circleSegments", "droppedInteriorRings", "radius" },
-            ["volcanoes"] = new[] { "activityStatus" },
-        };
-
         // The feature records of every sample, read once: feature type, geometry table and the properties JSON as the file holds it.
         private sealed class Record
         {
@@ -97,13 +75,6 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             using (System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(record.Json))
                 return document.RootElement.EnumerateObject().Select(p => p.Name).ToList();
-        }
-
-        private static string SourceOfTheBuilders()
-        {
-            string root = RepositoryRoot();
-            string directory = Path.Combine(root, "src", "Iwxxm.Net", "Infrastructure", "GeoJson");
-            return string.Concat(Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Select(File.ReadAllText));
         }
 
         private static string RepositoryRoot()
@@ -209,77 +180,66 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             }
         }
 
-        // The other direction: the registry names no key that the builders do not write. A key counts when a sample exercises it, or
-        // when it is listed as builder-only and the builder source has it as a literal.
+        // The builders' source, not the samples, is the account of what a builder can write: a key in a branch that no sample reaches counts too.
         [Fact]
-        public void TheRegistry_NamesNoKeyThatNoBuilderEmits()
+        public void EveryKeyTheBuilderSourcesWrite_IsAColumn_OrNotPromotedWithAReason()
         {
-            string source = SourceOfTheBuilders();
             var problems = new SortedSet<string>(StringComparer.Ordinal);
-
             foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
             {
-                string shortName = view.Name.Substring(GeoPackageViewDefinition.NamePrefix.Length);
-                HashSet<string> declared = new HashSet<string>(BuilderOnly.TryGetValue(shortName, out string[]? stems) ? stems : Array.Empty<string>(), StringComparer.Ordinal);
-                HashSet<string> observed = ObservedKeys(view);
-
-                foreach (GeoPackageViewKeyGroup group in view.KeyGroups)
-                {
-                    bool exercised = group.Keys.Any(observed.Contains);
-                    if (!exercised && !declared.Contains(group.Stem))
-                        problems.Add(view.Name + ": '" + group.Stem + "' is not emitted by any sample and is not declared as builder-only");
-
-                    if (!source.Contains("\"" + group.Stem + "\""))
-                        problems.Add(view.Name + ": no builder has the key '" + group.Stem + "'");
-                }
-
-                foreach (string stem in declared)
-                {
-                    if (!view.KeyGroups.Any(g => g.Stem == stem))
-                        problems.Add(view.Name + ": builder-only stem '" + stem + "' is not in the registry");
-                }
-
+                HashSet<string> classified = view.ClassifiedKeys;
                 foreach (string type in view.FeatureTypes)
                 {
-                    if (!source.Contains("\"" + type + "\""))
-                        problems.Add(view.Name + ": no builder has the feature type '" + type + "'");
+                    (HashSet<string> keys, int blocks) = GeoPackageBuilderSourceScan.KeysOf(type);
+                    if (blocks == 0)
+                        problems.Add(view.Name + ": no builder writes the feature type '" + type + "'");
+                    foreach (string key in keys.Where(k => !classified.Contains(k)))
+                        problems.Add(view.Name + ": the builder of " + type + " writes the key '" + key + "', which is neither a column nor classified as not promoted");
                 }
             }
 
             AssertNone(problems);
         }
 
+        // The other direction, per view: every key of every entry of the registry is written by the builder of one of the feature types of the view.
         [Fact]
-        public void TheBuilderOnlyList_HoldsOnlyWhatNoSampleExercises()
+        public void TheRegistry_NamesNoKeyThatTheBuildersOfItsFeatureTypesDoNotWrite()
         {
             var problems = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (KeyValuePair<string, string[]> entry in BuilderOnly)
+            foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
             {
-                GeoPackageViewDefinition? view = GeoPackageViewRegistry.Views.FirstOrDefault(v => v.Name == GeoPackageViewDefinition.NamePrefix + entry.Key);
-                if (view == null)
+                var written = new HashSet<string>(view.FeatureTypes.SelectMany(t => GeoPackageBuilderSourceScan.KeysOf(t).Keys), StringComparer.Ordinal);
+                foreach (GeoPackageViewKeyGroup group in view.KeyGroups)
                 {
-                    problems.Add(entry.Key + " is not a view");
-                    continue;
+                    foreach (string key in group.Keys.Where(k => !written.Contains(k)))
+                        problems.Add(view.Name + ": no builder of " + string.Join("/", view.FeatureTypes) + " writes the key '" + key + "' (entry '" + group.Stem + "')");
                 }
 
-                HashSet<string> observed = ObservedKeys(view);
-                foreach (string stem in entry.Value)
-                {
-                    GeoPackageViewKeyGroup? group = view.KeyGroups.FirstOrDefault(g => g.Stem == stem);
-                    if (group != null && group.Keys.Any(observed.Contains))
-                        problems.Add(view.Name + ": '" + stem + "' is exercised by a sample now; remove it from the builder-only list");
-                }
+                foreach (string key in view.Columns.SelectMany(c => c.Keys).Where(k => !written.Contains(k)))
+                    problems.Add(view.Name + ": a column reads the key '" + key + "', which no builder of its feature types writes");
             }
 
             AssertNone(problems);
         }
 
         [Fact]
-        public void TheMeasureSuffixes_AreTheOnesTheGeoJsonPropertiesWrite()
+        public void TheSourceScan_FindsTheKeysOfKnownTypes_AndTheKeysOfTheMeasureHelpers()
         {
-            string properties = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Iwxxm.Net", "Infrastructure", "GeoJson", "GeoJsonProperties.cs"));
-            foreach (string suffix in new[] { "Uom", "Reference", "SpecialValue", "NilReason", "FlightLevel" })
-                Assert.Contains("name + \"" + suffix + "\"", properties);
+            Assert.Equal(new[] { "FlightLevel", "NilReason", "Reference", "SpecialValue", "Uom" }, GeoPackageBuilderSourceScan.Suffixes("AddVerticalLimit").OrderBy(k => k, StringComparer.Ordinal));
+            Assert.Equal(new[] { "Uom" }, GeoPackageBuilderSourceScan.Suffixes("AddSpeed"));
+            Assert.Equal(new[] { "Uom" }, GeoPackageBuilderSourceScan.Suffixes("AddLength"));
+
+            HashSet<string> sigmet = GeoPackageBuilderSourceScan.KeysOf("SIGMET_EVOLVING_VOLUME").Keys;
+            HashSet<string> airmet = GeoPackageBuilderSourceScan.KeysOf("AIRMET_EVOLVING_VOLUME").Keys;
+            Assert.Subset(sigmet, new HashSet<string> { "firDesignator", "lowerLimitSpecialValue", "speedOfMotionUom", "center", "radiusUom", "circleSegments", "droppedInteriorRings" });
+            Assert.DoesNotContain("patchCount", sigmet);
+            Assert.DoesNotContain("cloudTopAbove", sigmet);
+            Assert.Subset(airmet, new HashSet<string> { "cloudTopAbove", "cloudBaseFlightLevel", "surfaceVisibilityUom", "surfaceWindSpeedUom", "surfaceVisibilityCauseUris" });
+            Assert.Contains("patchCount", GeoPackageBuilderSourceScan.KeysOf("CLOUD").Keys);
+            Assert.Subset(GeoPackageBuilderSourceScan.KeysOf("SPACE_WEATHER_REGION").Keys, new HashSet<string> { "issuingSwxcName", "intensity", "locationIndicatorUris", "center", "upperLimitNilReason" });
+            Assert.Subset(GeoPackageBuilderSourceScan.KeysOf("VOLCANO").Keys, new HashSet<string> { "issuingVaacName", "originatingCentreName", "sourceElevationReference", "activityStatus", "iavceiNumber" });
+            Assert.Equal(new[] { "droppedInteriorRings", "level", "levelFlightLevel", "levelModification", "levelNilReason", "levelReference", "levelSpecialValue", "levelUom" }, GeoPackageBuilderSourceScan.KeysOf("TROPOPAUSE_CONTOUR").Keys.OrderBy(k => k, StringComparer.Ordinal));
+            Assert.DoesNotContain("center", GeoPackageBuilderSourceScan.KeysOf("JETSTREAM_CORE_POINT").Keys);
         }
 
         // A feature type that a builder emits and nobody classified (neither a view nor "no geometry") is a failure.
@@ -357,14 +317,6 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.True(list.Length == 0, Environment.NewLine + string.Join(Environment.NewLine, list));
         }
 
-        private static HashSet<string> ObservedKeys(GeoPackageViewDefinition view)
-        {
-            var keys = new HashSet<string>(StringComparer.Ordinal);
-            foreach (Record record in Records.Value.Where(r => r.Table == view.BaseTable && view.FeatureTypes.Contains(r.FeatureType)))
-                keys.UnionWith(KeysOf(record));
-            return keys;
-        }
-
         // The DDL of every view runs on the bundled SQLite (which needs the JSON functions) against a table with the columns of the base tables.
         [Fact]
         public void TheDdlOfEveryView_RunsOnTheBundledSqlite_AndTheTypesAreTheDeclaredOnes()
@@ -408,6 +360,18 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.False(string.IsNullOrWhiteSpace(column.Description));
                 Assert.True(column.Alias.Length <= 24, "the alias is a column header and must stay short: " + column.Name);
                 Assert.NotEqual(column.Name, column.Alias, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        [Fact]
+        public void TheAliases_AreUniqueWithinAView_WithTheFixedOnesIncluded()
+        {
+            foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
+            {
+                // The names of gpkg_data_columns, the fixed columns and properties included: (table_name, name) is unique in the standard.
+                List<string> aliases = GeoPackageSchemaExtension.ColumnsOf(view.Name).Select(e => e.Name).ToList();
+                Assert.Equal(view.ColumnNames.Count, aliases.Count);
+                Assert.Equal(aliases.Count, aliases.Distinct(StringComparer.OrdinalIgnoreCase).Count());
             }
         }
 
@@ -499,6 +463,88 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.Null(Evaluate("jetstream_symbols", "level_m", "{\"level\":100,\"levelUom\":\"yd\"}"));
         }
 
+        // The factors below are written again here, from the definitions of the units (1 ft = 0.3048 m, 1 NM = 1852 m, 1 mile = 1609.344 m).
+        private static readonly (string Unit, double Factor)[] LengthUnits =
+            { ("m", 1.0), ("[ft_i]", 0.3048), ("km", 1000.0), ("[nmi_i]", 1852.0), ("[mi_i]", 1609.344) };
+
+        private static readonly (string Unit, double Factor)[] VerticalUnits = { ("M", 1.0), ("FT", 0.3048), ("km", 1000.0) };
+
+        private static readonly (string Unit, double Factor)[] SpeedUnits = { ("[kn_i]", 1.0), ("m/s", 3600.0 / 1852.0), ("km/h", 1000.0 / 1852.0) };
+
+        private static string ValueJson(GeoPackageViewColumn column, double value, string unit) =>
+            "{\"" + column.Keys[0] + "\":" + value.ToString("R", CultureInfo.InvariantCulture) + ",\"" + column.Keys[1] + "\":\"" + unit + "\"}";
+
+        private static void AssertConverts(GeoPackageViewDefinition view, string columnName, (string Unit, double Factor)[] known, string[] unknown)
+        {
+            GeoPackageViewColumn column = view.Columns.Single(c => c.Name == columnName);
+            string shortName = view.Name.Substring(GeoPackageViewDefinition.NamePrefix.Length);
+            const double value = 12.5;
+            foreach ((string unit, double factor) in known)
+            {
+                double? actual = Evaluate(shortName, columnName, ValueJson(column, value, unit));
+                Assert.True(actual.HasValue, view.Name + "." + columnName + " is NULL for " + unit);
+                Assert.True(Math.Abs(actual!.Value - value * factor) <= Math.Abs(value * factor) * 1e-12, view.Name + "." + columnName + " for " + unit + ": " + actual.Value.ToString("R", CultureInfo.InvariantCulture));
+            }
+
+            foreach (string unit in unknown)
+                Assert.Null(Evaluate(shortName, columnName, ValueJson(column, value, unit)));
+        }
+
+        private static GeoPackageViewDefinition ViewNamed(string shortName) =>
+            GeoPackageViewRegistry.Views.Single(v => v.Name == GeoPackageViewDefinition.NamePrefix + shortName);
+
+        [Theory]
+        [InlineData("airmet_volumes", "surface_visibility_m")]
+        [InlineData("sigmet_volumes", "radius_m")]
+        public void ALengthInMetres_IsConverted_FromEveryLengthUnit_AndOtherUnitsGiveNull(string view, string column) =>
+            AssertConverts(ViewNamed(view), column, LengthUnits, new[] { "M", "FT", "FL", "SM", "yd", string.Empty });
+
+        [Fact]
+        public void AVerticalLimitInMetres_IsConverted_FromMetresFeetAndKilometresOnly()
+        {
+            AssertConverts(ViewNamed("jetstream_symbols"), "level_m", VerticalUnits, new[] { "FL", "SM", "m", "[ft_i]", "[nmi_i]", "[mi_i]", "yd" });
+            AssertConverts(ViewNamed("vona_volcanoes"), "source_elevation_m", VerticalUnits, new[] { "FL", "SM", "m", "[ft_i]", "[nmi_i]", "[mi_i]" });
+        }
+
+        // An elevation can be a vertical limit (QVACI) or a length (a volcanic ash advisory): the volcano view reads both.
+        [Fact]
+        public void TheVolcanoElevationInMetres_IsConverted_FromTheVerticalAndTheLengthUnits()
+        {
+            AssertConverts(ViewNamed("volcanoes"), "source_elevation_m", VerticalUnits.Concat(LengthUnits).ToArray(), new[] { "FL", "SM", "yd" });
+        }
+
+        [Fact]
+        public void EverySpeedInKnots_OfEveryView_IsConverted_FromTheThreeUnitsOfTheLibrary()
+        {
+            int columns = 0;
+            foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
+            {
+                foreach (GeoPackageViewColumn column in view.Columns.Where(c => c.Keys.Count == 2 && c.Name.EndsWith("_kt", StringComparison.Ordinal)))
+                {
+                    AssertConverts(view, column.Name, SpeedUnits, new[] { "mph", "kt", "m", string.Empty });
+                    columns++;
+                }
+            }
+
+            Assert.True(columns >= 8, "the speed columns were not found");
+        }
+
+        [Fact]
+        public void EveryFlightLevel_OfEveryView_IsReadFromFlOnly()
+        {
+            int columns = 0;
+            foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
+            {
+                foreach (GeoPackageViewColumn column in view.Columns.Where(c => c.Keys.Count == 2 && c.Name.EndsWith("_fl", StringComparison.Ordinal)))
+                {
+                    AssertConverts(view, column.Name, new[] { ("FL", 1.0) }, new[] { "FT", "M", "km", "SM", "m", "[ft_i]", "STD" });
+                    columns++;
+                }
+            }
+
+            Assert.True(columns >= 15, "the flight level columns were not found");
+        }
+
         [Fact]
         public void ASpecialValue_StaysVisible_InItsOwnColumn_AndTheNumberIsNull()
         {
@@ -548,26 +594,40 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             }
         }
 
-        // The reference documents every view and every typed column (it is documentation of a file format: a change is a visible change).
+        // The reference documents every view and every typed column, each in the section of its own view, and nothing else: no section of a
+        // view that does not exist and no row of a column that was removed (it is documentation of a file format: a change is a visible change).
         [Fact]
-        public void TheReference_ListsEveryViewAndEveryTypedColumn()
+        public void TheReference_HasASectionForEveryView_WithExactlyItsTypedColumns()
         {
-            string reference = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "REFERENCE.md"));
+            string reference = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "REFERENCE.md")).Replace("\r\n", "\n");
+            MatchCollection headings = Regex.Matches(reference, "(?m)^#### `(iwxxm_v_\\w+)`[ \\t]*$");
+            Assert.Equal(
+                GeoPackageViewRegistry.Views.Select(v => v.Name).OrderBy(n => n, StringComparer.Ordinal),
+                headings.Cast<Match>().Select(m => m.Groups[1].Value).OrderBy(n => n, StringComparer.Ordinal));
+
             foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
             {
-                Assert.Contains("#### `" + view.Name + "`", reference, StringComparison.Ordinal);
                 Assert.Contains("| [`" + view.Name + "`](#" + view.Name + ") | `" + view.GeometryType + "` (`" + view.BaseTable + "`) | " +
                     string.Join(", ", view.FeatureTypes.Select(t => "`" + t + "`")) + " | " + view.ColumnNames.Count.ToString(CultureInfo.InvariantCulture) + " |", reference, StringComparison.Ordinal);
-                foreach (GeoPackageViewColumn column in view.Columns)
-                {
-                    Assert.Contains(
-                        "| `" + column.Name + "` | " + column.SqlType + " | " + column.Origin + " | " + (column.Normalisation ?? "as reported") + " | " + column.Alias + " | " + column.Description + " |",
-                        reference,
-                        StringComparison.Ordinal);
-                }
 
+                Match heading = headings.Cast<Match>().Single(m => m.Groups[1].Value == view.Name);
+                string rest = reference.Substring(heading.Index + heading.Length);
+                Match next = Regex.Match(rest, "(?m)^(?:#{1,4} |---)");
+                string section = next.Success ? rest.Substring(0, next.Index) : rest;
+
+                Assert.Contains("; " + view.ColumnNames.Count.ToString(CultureInfo.InvariantCulture) + " columns (10 fixed, " + view.Columns.Count.ToString(CultureInfo.InvariantCulture) + " typed, `properties`).", section, StringComparison.Ordinal);
+
+                string[] expected = view.Columns
+                    .Select(c => "| `" + c.Name + "` | " + c.SqlType + " | " + c.Origin + " | " + (c.Normalisation ?? "as reported") + " | " + c.Alias + " | " + c.Description + " |")
+                    .ToArray();
+                string[] actual = section.Split('\n').Where(l => Regex.IsMatch(l, "^\\| `\\w+` \\| (?:REAL|INTEGER|TEXT) \\|")).ToArray();
+                Assert.Equal(expected, actual); // the same rows, in the same order, and no other
+
+                string notPromoted = "Not promoted: " + string.Join(", ", view.NotPromoted.Keys.Select(k => "`" + k + "`")) + ".";
                 if (view.NotPromoted.Count > 0)
-                    Assert.Contains("Not promoted: " + string.Join(", ", view.NotPromoted.Keys.Select(k => "`" + k + "`")) + ".", reference, StringComparison.Ordinal);
+                    Assert.Contains(notPromoted, section, StringComparison.Ordinal);
+                else
+                    Assert.DoesNotContain("Not promoted:", section, StringComparison.Ordinal);
             }
         }
 

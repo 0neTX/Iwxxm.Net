@@ -17,8 +17,8 @@ namespace Iwxxm.Net.Export.GeoPackage
     /// of the extent of the table. The GeoPackage standard lets a feature layer be a view (Requirements 14, 18, 24 and 150 of 1.3.1 and
     /// 1.4: the first column is an <c>INTEGER</c> with unique values, here the <c>fid</c> of the base table); the row in
     /// <c>gpkg_geometry_columns</c> goes beyond what Requirement 22 says (a "data table") and is read by GDAL and QGIS.</para>
-    /// <para>The views use the JSON functions of SQLite (<c>json_extract</c>): a reader whose SQLite lacks them cannot read the views, but
-    /// still reads every table. The text in the SQL is only constants of the registry; the document never reaches it.</para>
+    /// <para>The views use the JSON functions of SQLite (<c>json_extract</c>): a reader whose SQLite lacks them cannot read the views and may
+    /// refuse the whole file (not tested). The text in the SQL is only constants of the registry; the document never reaches it.</para>
     /// </remarks>
     internal static class GeoPackageViews
     {

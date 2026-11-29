@@ -12,14 +12,15 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
     /// <summary>
     /// The input of <c>tools/validate-geopackage-file.sh</c>. It does nothing (and passes) unless the environment variable
     /// <c>IWXXM_GPKG_FILES_DIR</c> names a directory: then it writes one GeoPackage file per sample there, with the default content
-    /// (the schema extension and the typed views), plus a GeoPackage 1.3 file of one sample and files named after what they leave
+    /// (the schema extension and the typed views), plus two GeoPackage 1.3 files (<c>*.v13.gpkg</c>, one with views) and files named after what they leave
     /// out: <c>*.plain.gpkg</c> (three samples, <see cref="GeoPackageContent.None"/>: no schema extension and no views),
     /// <c>*.schema.gpkg</c> (<see cref="GeoPackageContent.SchemaExtension"/> only: no views) and <c>*.views.gpkg</c>
     /// (<see cref="GeoPackageContent.TypedViews"/> only: no schema extension). It also writes <c>expected.tsv</c>, one line
     /// per table with the columns <c>file</c>, <c>table</c>, <c>row count</c> and the extent <c>minx maxx miny maxy</c> (<c>-</c> for a table without extent),
     /// and <c>views.tsv</c>, one line per view with the columns <c>file</c>, <c>view</c>, <c>base table</c>, <c>geometry type</c>,
     /// <c>feature types</c> (comma separated), <c>row count</c>, <c>extent</c> and the typed columns as <c>name:kind:key</c> (semicolon
-    /// separated; the key is the properties key a column reads, <c>-</c> for none). No GDAL is involved here.
+    /// separated; the key is the properties key a column reads, <c>-</c> for none; a normalised column (<c>kt</c>, <c>fl</c>, <c>m</c>) has the key of the value and
+    /// the key of its unit, joined with <c>|</c>). No GDAL is involved here.
     /// </summary>
     public sealed class GeoPackageFilesExport
     {
@@ -96,7 +97,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 GeoPackageEnvelope[] envelopes = rows.Select(f => f.Geometry!.Envelope()!.Value).ToArray();
                 string extent = string.Join(" ", new[] { envelopes.Min(e => e.MinX), envelopes.Max(e => e.MaxX), envelopes.Min(e => e.MinY), envelopes.Max(e => e.MaxY) }
                     .Select(v => v.ToString("R", CultureInfo.InvariantCulture)));
-                string columns = string.Join(";", view.Columns.Select(c => c.Name + ":" + KindOf(c) + ":" + (c.Keys.Count == 1 ? c.Keys[0] : "-")));
+                string columns = string.Join(";", view.Columns.Select(c => c.Name + ":" + KindOf(c) + ":" + (c.Keys.Count == 0 ? "-" : string.Join("|", c.Keys))));
 
                 views.Append(fileName).Append('\t').Append(view.Name).Append('\t').Append(view.BaseTable).Append('\t').Append(view.GeometryType).Append('\t')
                     .Append(string.Join(",", view.FeatureTypes)).Append('\t').Append(rows.Length.ToString(CultureInfo.InvariantCulture)).Append('\t')
