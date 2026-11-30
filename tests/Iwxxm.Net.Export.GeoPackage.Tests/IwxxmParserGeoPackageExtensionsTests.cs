@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using Iwxxm.Net.Reports;
 using Microsoft.Data.Sqlite;
 using Xunit;
 using static Iwxxm.Net.Export.GeoPackage.Tests.GeoPackageTestDatabase;
@@ -71,6 +72,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         [Theory]
         [InlineData(GeoPackageContent.None)]
         [InlineData(GeoPackageContent.SchemaExtension)]
+        [InlineData(GeoPackageContent.TypedViews)]
+        [InlineData(GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews)]
         public void EveryEntryPoint_PassesTheContentOptionOn(GeoPackageContent content)
         {
             const string sample = "metar-A3-1.xml";
@@ -98,17 +101,49 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
                 Assert.Equal(expected, Dump(result.Value));
                 using (SqliteConnection connection = GeoPackageSqlite.Open(result.Value))
-                    Assert.Equal(content == GeoPackageContent.None ? "0" : "3", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('gpkg_extensions', 'gpkg_data_columns', 'gpkg_data_column_constraints')"));
+                {
+                    Assert.Equal((content & GeoPackageContent.SchemaExtension) == 0 ? "0" : "3", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('gpkg_extensions', 'gpkg_data_columns', 'gpkg_data_column_constraints')"));
+                    Assert.Equal((content & GeoPackageContent.TypedViews) == 0 ? "0" : "1", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'view'"));
+                }
             }
         }
 
+        // Every entry point called without options writes the default content: the schema extension and the typed views.
         [Fact]
-        public void ProcessToGeoPackage_WithoutOptions_UsesTheDefaults()
+        public void EveryEntryPoint_WithoutOptions_WritesTheSchemaExtensionAndTheViews()
         {
-            Assert.True(Parser.ProcessToGeoPackage(Xml(), PathOf()).IsSuccess);
+            const string sample = "metar-A3-1.xml";
+            var results = new System.Collections.Generic.List<Result<string>>
+            {
+                Parser.ProcessToGeoPackage(Xml(sample), PathOf("text.gpkg")),
+                Parser.ProcessFileToGeoPackage(SampleFiles.PathOf(sample), PathOf("file.gpkg")),
+                IwxxmParserGeoPackageExtensions.ParseToGeoPackage(Xml(sample), PathOf("static-text.gpkg")),
+                IwxxmParserGeoPackageExtensions.ParseFileToGeoPackage(SampleFiles.PathOf(sample), PathOf("static-file.gpkg")),
+            };
+            using (var input = new MemoryStream(Encoding.UTF8.GetBytes(Xml(sample))))
+                results.Add(Parser.ProcessToGeoPackage(input, PathOf("stream.gpkg")));
+            using (var input = new MemoryStream(Encoding.UTF8.GetBytes(Xml(sample))))
+                results.Add(IwxxmParserGeoPackageExtensions.ParseToGeoPackage(input, PathOf("static-stream.gpkg")));
 
-            using (SqliteConnection connection = GeoPackageSqlite.Open(PathOf()))
-                Assert.Equal("10400", Scalar(connection, "PRAGMA user_version"));
+            IwxxmDocument document = IwxxmParser.ParseFile(SampleFiles.PathOf(sample)).Value;
+            results.Add(IwxxmGeoPackageExporter.Default.Export(document, PathOf("export.gpkg")));
+            results.Add(IwxxmGeoPackageExporter.ToGeoPackage(document, PathOf("shortcut.gpkg")));
+            File.WriteAllBytes(PathOf("bytes.gpkg"), IwxxmGeoPackageExporter.Default.ExportToBytes(document).Value);
+            File.WriteAllBytes(PathOf("shortcut-bytes.gpkg"), IwxxmGeoPackageExporter.ToGeoPackageBytes(document).Value);
+
+            Assert.All(results, r => Assert.True(r.IsSuccess, string.Join(" | ", r.Errors)));
+            string[] files = results.Select(r => r.Value).Concat(new[] { PathOf("bytes.gpkg"), PathOf("shortcut-bytes.gpkg") }).ToArray();
+            Assert.Equal(10, files.Length);
+            foreach (string file in files)
+            {
+                using (SqliteConnection connection = GeoPackageSqlite.Open(file))
+                {
+                    Assert.Equal("10400", Scalar(connection, "PRAGMA user_version"));
+                    Assert.Equal("3", Scalar(connection, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('gpkg_extensions', 'gpkg_data_columns', 'gpkg_data_column_constraints')"));
+                    Assert.Equal("iwxxm_v_aerodrome_observations", Scalar(connection, "SELECT name FROM sqlite_master WHERE type = 'view'"));
+                    Assert.Equal("1", Scalar(connection, "SELECT count(*) FROM iwxxm_v_aerodrome_observations"));
+                }
+            }
         }
 
         [Fact]

@@ -81,6 +81,9 @@ Iwxxm.Net.Demo <file.xml> [options]
   --geopackage-no-schema
                        With --geopackage: leave out the gpkg_schema extension (aliases,
                        comments, JSON type), for a reader that does not support it.
+  --geopackage-no-views
+                       With --geopackage: leave out the typed views (iwxxm_v_*), for a
+                       reader whose SQLite has no JSON functions.
   -o, --output <path>  Same as --geojson <path>.
   --pretty             Indent the GeoJSON.
   --no-schematron      Skip the built-in business rules (XSD validation only).
@@ -120,7 +123,7 @@ Bad input never throws: the library returns a failed `Result<T>`, and the demo m
 
 ## GeoPackage
 
-`--geopackage` writes the file with `IwxxmGeoPackageExporter.Default.Export(document, path)` and prints its size. The file has the `gpkg_schema` extension (aliases, comments and the JSON type of `properties`); `--geopackage-no-schema` writes it with `GeoPackageContent.None` instead, for a strict reader (it needs `--geopackage`, otherwise it is a usage error). The default path is the input path with a `.gpkg` extension; an existing file there is replaced (never the input itself: that is a usage error). To check a result with GDAL, no GDAL installation is needed:
+`--geopackage` writes the file with `IwxxmGeoPackageExporter.Default.Export(document, path)` and prints its size. The file has the `gpkg_schema` extension (aliases, comments and the JSON type of `properties`) and the typed views (`iwxxm_v_*`, one per group of feature types the document has); `--geopackage-no-schema` leaves the extension out, for a strict reader, and `--geopackage-no-views` leaves the views out, for a reader whose SQLite has no JSON functions; both together write `GeoPackageContent.None` (each needs `--geopackage`, otherwise it is a usage error). The default path is the input path with a `.gpkg` extension; an existing file there is replaced (never the input itself: that is a usage error). To check a result with GDAL, no GDAL installation is needed:
 
 ```bash
 podman run --rm -v /tmp/iwxxm-geo:/d:ro ghcr.io/osgeo/gdal:ubuntu-small-3.13.3 ogrinfo -al -so /d/sigmet-A6-2-TC.gpkg

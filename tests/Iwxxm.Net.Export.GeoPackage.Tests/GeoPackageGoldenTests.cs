@@ -15,7 +15,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
 {
     /// <summary>
     /// Golden canonical dumps (see <see cref="GeoPackageCanonicalDump"/>) of a few representative documents, written through
-    /// the public API, are compared against the committed files in <c>Golden/</c>. A GeoPackage file itself is never compared
+    /// the public API with every optional part (the schema extension and the typed views), are compared against the committed files in <c>Golden/</c>. A GeoPackage file itself is never compared
     /// byte for byte: its header carries the SQLite version and change counter.
     /// </summary>
     /// <remarks>
@@ -58,7 +58,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             string path = Path.Combine(_directory, "golden.gpkg");
             Result<string> result = IwxxmParserGeoPackageExtensions.ParseFileToGeoPackage(
-                extra ? SampleFiles.ExtraPathOf(sample) : SampleFiles.PathOf(sample), path, new GeoPackageExportOptions(GeoPackageVersion.Version14, LastChange));
+                extra ? SampleFiles.ExtraPathOf(sample) : SampleFiles.PathOf(sample), path, new GeoPackageExportOptions(GeoPackageVersion.Version14, LastChange, GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews));
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
 
             string dump;

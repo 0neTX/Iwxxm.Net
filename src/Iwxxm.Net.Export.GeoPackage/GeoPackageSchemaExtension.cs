@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Export.GeoPackage
     /// <summary>
     /// The <c>gpkg_schema</c> extension (GeoPackage Annex F, scope <c>read-write</c>): the tables <c>gpkg_data_columns</c> and
     /// <c>gpkg_data_column_constraints</c>, both registered in <c>gpkg_extensions</c>, and one <c>gpkg_data_columns</c> row for
-    /// every column of every data table that exists.
+    /// every column of every data table and of every typed view that exists.
     /// </summary>
     /// <remarks>
     /// <para>The text of every row is in <see cref="ColumnsOf"/>, the only place that holds it. Readers use these columns
@@ -18,7 +18,9 @@ namespace Iwxxm.Net.Export.GeoPackage
     /// standard: they report the field as JSON instead of text.</para>
     /// <para><c>gpkg_data_column_constraints</c> is created empty: Requirement 141 asks for both tables, and no column has an
     /// enumerated or ranged constraint. Every value is bound as a parameter; rows are written in a fixed order (the table order
-    /// of <see cref="Tables"/>, then the column order of the table).</para>
+    /// of <see cref="Tables"/>, then the views in the order of the <see cref="GeoPackageViewRegistry"/>, then the column order of the table or view).
+    /// The entries of a view are the fixed columns of the table it selects from, the typed columns of its definition (alias and description
+    /// from the registry) and <c>properties</c>.</para>
     /// </remarks>
     internal static class GeoPackageSchemaExtension
     {
@@ -121,9 +123,12 @@ namespace Iwxxm.Net.Export.GeoPackage
             GeoPackageDataTables.MetadataTable,
         };
 
+        /// <summary>The typed views that have entries, in the order their rows are written: those of the registry.</summary>
+        internal static IReadOnlyList<string> Views { get; } = GeoPackageViewRegistry.Views.Select(v => v.Name).ToArray();
+
         /// <summary>
-        /// The entries of <paramref name="table"/>, in the column order of the table. A data table that is not in
-        /// <see cref="Tables"/> has none.
+        /// The entries of <paramref name="table"/> (a data table or a typed view), in the column order of the table. A name that is in
+        /// neither <see cref="Tables"/> nor <see cref="Views"/> has none.
         /// </summary>
         internal static IReadOnlyList<ColumnEntry> ColumnsOf(string table) =>
             ByTable.TryGetValue(table, out ColumnEntry[]? entries) ? entries! : Array.Empty<ColumnEntry>();
@@ -139,7 +144,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 return entries.ToArray();
             }
 
-            return new Dictionary<string, ColumnEntry[]>(StringComparer.Ordinal)
+            var byTable = new Dictionary<string, ColumnEntry[]>(StringComparer.Ordinal)
             {
                 [GeoPackageDataTables.PointsTable] = Feature(Geometry("Point geometry, longitude and latitude in decimal degrees (WGS 84, EPSG:4326)")),
                 [GeoPackageDataTables.LinesTable] = Feature(Geometry("Line geometry (MultiLineString), longitude and latitude in decimal degrees (WGS 84, EPSG:4326)")),
@@ -148,14 +153,33 @@ namespace Iwxxm.Net.Export.GeoPackage
                 [GeoPackageDataTables.ReportsTable] = ReportColumns,
                 [GeoPackageDataTables.MetadataTable] = MetadataColumns,
             };
+
+            foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
+                byTable[view.Name] = ForView(view, byTable[view.BaseTable]);
+
+            return byTable;
+        }
+
+        // The columns of the base table (the row identifier, the geometry and the fixed columns, whose text is the base table's), then the
+        // typed columns of the view, then properties.
+        private static ColumnEntry[] ForView(GeoPackageViewDefinition view, ColumnEntry[] baseEntries)
+        {
+            var entries = new List<ColumnEntry>
+            {
+                RowId("Row identifier: the fid of the same feature in " + view.BaseTable),
+            };
+            entries.AddRange(baseEntries.Skip(1).Where(e => e.Column != GeoPackageViewDefinition.PropertiesColumn));
+            entries.AddRange(view.Columns.Select(c => new ColumnEntry(c.Name, c.Alias, c.Alias, c.Description)));
+            entries.Add(baseEntries.Single(e => e.Column == GeoPackageViewDefinition.PropertiesColumn));
+            return entries.ToArray();
         }
 
         /// <summary>
         /// Creates <c>gpkg_extensions</c> (if absent), <c>gpkg_data_columns</c> and <c>gpkg_data_column_constraints</c>,
-        /// registers the extension and writes the rows for the data tables that exist in the database. The data tables must
-        /// already be written and registered in <c>gpkg_contents</c>.
+        /// registers the extension and writes the rows for the data tables and the typed views that exist in the database. The data
+        /// tables and the views must already be written and registered in <c>gpkg_contents</c>.
         /// </summary>
-        /// <exception cref="InvalidOperationException">A data table has a column without an entry, or an entry for a column that it does not have (a defect of this library).</exception>
+        /// <exception cref="InvalidOperationException">A data table or a view has a column without an entry, or an entry for a column that it does not have (a defect of this library).</exception>
         public static void Write(SqliteTransaction transaction)
         {
             if (transaction == null)
@@ -181,7 +205,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 SqliteParameter description = command.Parameters.Add("$description", SqliteType.Text);
                 SqliteParameter mime = command.Parameters.Add("$mime", SqliteType.Text);
 
-                foreach (string dataTable in Tables.Where(existing.Contains))
+                foreach (string dataTable in Tables.Concat(Views).Where(existing.Contains))
                 {
                     IReadOnlyList<ColumnEntry> entries = ColumnsOf(dataTable);
                     RequireSameColumns(transaction, dataTable, entries);
@@ -203,7 +227,7 @@ namespace Iwxxm.Net.Export.GeoPackage
         private static HashSet<string> TableNamesOf(SqliteTransaction transaction)
         {
             var names = new HashSet<string>(StringComparer.Ordinal);
-            using (SqliteCommand command = GeoPackageSqlite.CreateCommand(transaction, "SELECT name FROM sqlite_master WHERE type = 'table'"))
+            using (SqliteCommand command = GeoPackageSqlite.CreateCommand(transaction, "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"))
             using (SqliteDataReader reader = command.ExecuteReader())
             {
                 while (reader.Read())

@@ -377,12 +377,13 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         [Fact]
-        public void Options_Content_IsTheSchemaExtension_ForEveryConstructorThatDoesNotSayOtherwise()
+        public void Options_Content_IsTheSchemaExtensionAndTheTypedViews_ForEveryConstructorThatDoesNotSayOtherwise()
         {
-            Assert.Equal(GeoPackageContent.SchemaExtension, GeoPackageExportOptions.Default.Content);
-            Assert.Equal(GeoPackageContent.SchemaExtension, new GeoPackageExportOptions().Content);
-            Assert.Equal(GeoPackageContent.SchemaExtension, new GeoPackageExportOptions(GeoPackageVersion.Version13).Content);
-            Assert.Equal(GeoPackageContent.SchemaExtension, new GeoPackageExportOptions(GeoPackageVersion.Version13, LastChange).Content);
+            const GeoPackageContent both = GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews;
+            Assert.Equal(both, GeoPackageExportOptions.Default.Content);
+            Assert.Equal(both, new GeoPackageExportOptions().Content);
+            Assert.Equal(both, new GeoPackageExportOptions(GeoPackageVersion.Version13).Content);
+            Assert.Equal(both, new GeoPackageExportOptions(GeoPackageVersion.Version13, LastChange).Content);
         }
 
         [Fact]
@@ -399,8 +400,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         [Theory]
-        [InlineData(2)]
-        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(7)]
         [InlineData(1 << 30)]
         [InlineData(-1)]
         public void Options_RejectAContentWithAnUndefinedFlag(int bits)
@@ -415,7 +416,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             Assert.Equal(0, (int)GeoPackageContent.None);
             Assert.Equal(1, (int)GeoPackageContent.SchemaExtension);
-            Assert.Equal(2, Enum.GetValues(typeof(GeoPackageContent)).Length);
+            Assert.Equal(2, (int)GeoPackageContent.TypedViews);
+            Assert.Equal(3, Enum.GetValues(typeof(GeoPackageContent)).Length);
         }
 
         private static string[] SchemaTablesOf(string path)
@@ -425,23 +427,39 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         [Fact]
-        public void Export_WritesTheSchemaExtension_ByDefault_AndNotWhenTheContentIsNone()
+        public void Export_WritesTheSchemaExtensionAndTheViews_ByDefault_AndEachOnlyWhenTheContentSaysSo()
         {
             IwxxmDocument document = Parse(SampleFiles.PathOf("sigmet-A6-2-TC.xml"));
 
             Assert.True(IwxxmGeoPackageExporter.Default.Export(document, PathOf("default.gpkg")).IsSuccess);
+            Assert.True(IwxxmGeoPackageExporter.Default.Export(document, PathOf("both.gpkg"), new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews)).IsSuccess);
             Assert.True(IwxxmGeoPackageExporter.Default.Export(document, PathOf("schema.gpkg"), new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.SchemaExtension)).IsSuccess);
+            Assert.True(IwxxmGeoPackageExporter.Default.Export(document, PathOf("views.gpkg"), new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.TypedViews)).IsSuccess);
             Assert.True(IwxxmGeoPackageExporter.Default.Export(document, PathOf("none.gpkg"), new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.None)).IsSuccess);
 
             Assert.Equal(new[] { "gpkg_data_column_constraints", "gpkg_data_columns", "gpkg_extensions" }, SchemaTablesOf(PathOf("default.gpkg")));
-            Assert.Equal(Dump(PathOf("default.gpkg")), Dump(PathOf("schema.gpkg")));
+            Assert.Equal(Dump(PathOf("default.gpkg")), Dump(PathOf("both.gpkg")));
+            Assert.NotEmpty(ViewsOf(PathOf("default.gpkg")));
+            Assert.Empty(ViewsOf(PathOf("schema.gpkg")));
+            Assert.Empty(ViewsOf(PathOf("none.gpkg")));
+            Assert.Equal(ViewsOf(PathOf("default.gpkg")), ViewsOf(PathOf("views.gpkg")));
+            Assert.Empty(SchemaTablesOf(PathOf("views.gpkg")));
             Assert.Empty(SchemaTablesOf(PathOf("none.gpkg")));
-            Assert.NotEqual(Dump(PathOf("default.gpkg")), Dump(PathOf("none.gpkg")));
+            Assert.NotEqual(Dump(PathOf("default.gpkg")), Dump(PathOf("schema.gpkg")));
+            Assert.NotEqual(Dump(PathOf("schema.gpkg")), Dump(PathOf("none.gpkg")));
+        }
+
+        private static string[] ViewsOf(string path)
+        {
+            using (SqliteConnection connection = GeoPackageSqlite.Open(path))
+                return Rows(connection, "SELECT name FROM sqlite_master WHERE type = 'view' ORDER BY name").Select(r => r[0]!).ToArray();
         }
 
         [Theory]
         [InlineData(GeoPackageContent.None)]
         [InlineData(GeoPackageContent.SchemaExtension)]
+        [InlineData(GeoPackageContent.TypedViews)]
+        [InlineData(GeoPackageContent.SchemaExtension | GeoPackageContent.TypedViews)]
         public void ExportToBytes_AndTheStaticShortcuts_HonourTheContent(GeoPackageContent content)
         {
             IwxxmDocument document = Parse(SampleFiles.PathOf("metar-A3-1.xml"));
@@ -457,7 +475,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             File.WriteAllBytes(PathOf("bytes.gpkg"), bytes.Value);
             File.WriteAllBytes(PathOf("static-bytes.gpkg"), staticBytes.Value);
 
-            Assert.Equal(content == GeoPackageContent.None ? 0 : 3, SchemaTablesOf(PathOf("bytes.gpkg")).Length);
+            Assert.Equal((content & GeoPackageContent.SchemaExtension) == 0 ? 0 : 3, SchemaTablesOf(PathOf("bytes.gpkg")).Length);
+            Assert.Equal((content & GeoPackageContent.TypedViews) == 0, ViewsOf(PathOf("bytes.gpkg")).Length == 0);
             Assert.Equal(Dump(PathOf("bytes.gpkg")), Dump(PathOf("static.gpkg")));
             Assert.Equal(Dump(PathOf("bytes.gpkg")), Dump(PathOf("static-bytes.gpkg")));
         }

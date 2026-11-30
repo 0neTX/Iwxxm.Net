@@ -775,22 +775,28 @@ The parse-and-export members return the parse failure unchanged when the documen
 
 ### Options
 
-`GeoPackageExportOptions` has three settings. `GeoPackageExportOptions.Default` is GeoPackage 1.4 with the last-change time taken from the document and the schema extension (see [below](#the-schema-extension-aliases-comments-and-the-json-type)).
+`GeoPackageExportOptions` has three settings. `GeoPackageExportOptions.Default` is GeoPackage 1.4 with the last-change time taken from the document, the schema extension (see [below](#the-schema-extension-aliases-comments-and-the-json-type)) and the typed views (see [Typed views](#typed-views-columns-instead-of-json)).
 
 | Setting | Values | Notes |
 | :--- | :--- | :--- |
 | `Version` | `GeoPackageVersion.Version14` (default), `Version13` | Written as `PRAGMA user_version` (10400 or 10300) and as `geopackage_version` in `iwxxm_metadata`. The tables are the same in both. `default(GeoPackageVersion)` is rejected with an `ArgumentOutOfRangeException`. |
 | `LastChangeUtc` | a `DateTimeOffset`, or `null` (default) | The `last_change` of every table in `gpkg_contents`. `null` means the issue time of the document; if the document has none, the Unix epoch (`GeoPackageExportOptions.FallbackLastChangeUtc`). |
-| `Content` | `GeoPackageContent.SchemaExtension` (default), `GeoPackageContent.None` | The optional parts written next to the data tables, a flags enumeration (more flags may be added later). `SchemaExtension` writes the `gpkg_schema` extension; `None` writes only the data tables and the tables every GeoPackage has. A value with a bit that is not a defined flag is rejected with an `ArgumentOutOfRangeException`. |
+| `Content` | `GeoPackageContent.SchemaExtension \| GeoPackageContent.TypedViews` (default), either flag alone, or `GeoPackageContent.None` | The optional parts written next to the data tables, a flags enumeration (`None` = 0, `SchemaExtension` = 1, `TypedViews` = 2; more flags may be added later). `SchemaExtension` writes the `gpkg_schema` extension; `TypedViews` writes the typed views (`iwxxm_v_*`); `None` writes only the data tables and the tables every GeoPackage has. The data tables are the same whatever is selected. A value with a bit that is not a defined flag is rejected with an `ArgumentOutOfRangeException`. |
 
 ```csharp
 var options = new GeoPackageExportOptions(GeoPackageVersion.Version13, new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
-// Only the data tables, for a reader that does not support the gpkg_schema extension:
-var withoutSchema = new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.None);
+// Without the typed views, for a reader whose SQLite has no JSON functions:
+var withoutViews = new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.SchemaExtension);
+
+// Without the gpkg_schema extension, for a reader that does not support it (the views are still written):
+var withoutSchema = new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.TypedViews);
+
+// Only the data tables:
+var tablesOnly = new GeoPackageExportOptions(GeoPackageVersion.Version14, null, GeoPackageContent.None);
 ```
 
-The constructors have no optional parameters: the existing ones keep their meaning (and the schema extension on), and `GeoPackageExportOptions(version, lastChangeUtc, content)` is the one that selects the content.
+The constructors have no optional parameters: the existing ones keep their meaning (and now write the schema extension and the typed views), and `GeoPackageExportOptions(version, lastChangeUtc, content)` is the one that selects the content.
 
 ### Determinism
 
@@ -844,17 +850,17 @@ Every table is in WGS 84 (EPSG:4326, longitude then latitude), the same coordina
 | `iwxxm_reports` | attributes | One row per report of the document (a bulletin has one per report): its status, its permissible usage with the reason (`TEST`, `EXERCISE`) and the supplementary text when it has them, and its issue time and, for SIGWX, SIGMET, AIRMET and TAF, its validity period. |
 | `iwxxm_metadata` | attributes | Key/value rows: library version, GeoPackage version, source document id and type, report count and, for a bulletin that has a non-blank identifier, that identifier. |
 
-A geometry table with no rows is not created (the file above has points and polygons but no `iwxxm_lines`), so read `gpkg_contents` for the tables a file really has. Every row of the four feature tables has the same fixed columns: `feature_id`, `feature_type`, `report_id`, `report_type`, `bulletin_identifier`, `issue_time_utc`, `valid_from_utc`, `valid_until_utc` and `properties`.
+A geometry table with no rows is not created (the file above has points and polygons but no `iwxxm_lines`), so read `gpkg_contents` for the tables and views a file really has. With the default options the file also has typed views (`iwxxm_v_*`, one per group of feature types the document has), which are feature layers of their own (see [Typed views](#typed-views-columns-instead-of-json)). Every row of the four feature tables has the same fixed columns: `feature_id`, `feature_type`, `report_id`, `report_type`, `bulletin_identifier`, `issue_time_utc`, `valid_from_utc`, `valid_until_utc` and `properties`.
 
 **`properties` is the GeoJSON `properties` object, as JSON text.** It is the same text, with the same keys in the same order, as the `properties` member of the feature in the [GeoJSON export](#8-geojson-export) (one difference between runtimes: a negative zero is written `-0` on .NET and `0` on .NET Framework and Mono): measures with their `...Uom` companions, vertical limits, codes and so on. The fixed columns repeat a few of those values so that you can filter without parsing JSON; everything else is in `properties` and is read with the JSON functions of your SQL engine (`json_extract` in SQLite and in GDAL's SQLite dialect). The full column list is in the [reference](REFERENCE.md#geopackage-tables-and-columns).
 
 **Validity period.** `valid_from_utc` and `valid_until_utc` hold the validity period of the report a feature belongs to, as `DATETIME` text in UTC like `issue_time_utc`, for SIGWX, SIGMET, AIRMET and TAF (the same values as the `validFromUtc` and `validUntilUtc` properties of the [GeoJSON export](#8-geojson-export)). They are `NULL` where the report has no validity period (METAR, SPECI, VAA, TCA, VONA, QVACI and space weather advisories do not: their other times are phenomenon or next advisory times, and none is turned into a period) and where a SIGMET, AIRMET or TAF does not state a bound. `iwxxm_reports` has the same two columns, filled from the typed report: in a bulletin each row is the period of its own report, not of the bulletin. A bulletin of several charts, such as the 15 SIGWX charts (T+06 to T+48) of the Met Office, can therefore be filtered by hour without reading the JSON, for example `WHERE valid_from_utc = '2099-01-01T12:00:00.000Z'`. `last_change` is not affected: it is still the issue time of the document unless you set it.
 
-The package does not create one table per feature type with a column for each property: that would need a fixed catalogue of properties across all products, and the JSON column keeps every property without one.
+The base tables are not one table per feature type with a column for each property: the JSON column keeps every property of every product without a catalogue. The typed views are that catalogue, as views over the same rows (see the next sections), and the base tables stay the source of truth.
 
 ### The schema extension: aliases, comments and the JSON type
 
-By default the file also has the `gpkg_schema` extension of the GeoPackage standard (Annex F): the tables `gpkg_data_columns` and `gpkg_data_column_constraints`, both registered in `gpkg_extensions`. `gpkg_data_columns` has one row for every column of every data table the file has (`fid`, the geometry, the fixed columns, and the columns of `iwxxm_reports` and `iwxxm_metadata`), with three texts:
+By default the file also has the `gpkg_schema` extension of the GeoPackage standard (Annex F): the tables `gpkg_data_columns` and `gpkg_data_column_constraints`, both registered in `gpkg_extensions`. `gpkg_data_columns` has one row for every column of every data table and every typed view the file has (`fid`, the geometry, the fixed columns, the typed columns of the views, and the columns of `iwxxm_reports` and `iwxxm_metadata`), with three texts:
 
 | Column | Content | What GDAL and QGIS do with it |
 | :--- | :--- | :--- |
@@ -862,13 +868,45 @@ By default the file also has the `gpkg_schema` extension of the GeoPackage stand
 | `title` | A longer label (`Validity start (UTC)`) | Neither of them reads it; other readers may. |
 | `description` | A precise text in English (`Report validity start (UTC); NULL when ...`) | GDAL reports it as the comment of the field and QGIS as the tooltip. |
 
-The `properties` column of the four feature tables also has the `mime_type` `application/json`, so GDAL reports it as a text field with the JSON subtype and QGIS as a JSON field (a text field without it). **That `mime_type` is a convention of GDAL and QGIS, not a part of the GeoPackage standard**, which does not define the meaning of the value; a reader that does not know the convention shows plain text. The constraints table is created empty: no column has an enumerated or ranged constraint. The same file read as plain SQLite is unchanged: the base tables and their rows are the same with and without the extension.
+The `properties` column of the four feature tables and of every view also has the `mime_type` `application/json`, so GDAL reports it as a text field with the JSON subtype and QGIS as a JSON field (a text field without it). **That `mime_type` is a convention of GDAL and QGIS, not a part of the GeoPackage standard**, which does not define the meaning of the value; a reader that does not know the convention shows plain text. The constraints table is created empty: no column has an enumerated or ranged constraint. The same file read as plain SQLite is unchanged: the base tables and their rows are the same with and without the extension.
 
-**Turn it off for a strict reader.** The standard gives the extension the scope `read-write`: software that does not implement it should neither read nor write what it covers (here the two `gpkg_data_*` tables). A strict reader or validator that follows that rule to the letter may therefore refuse a file that has it, even though the data tables themselves are plain. For such a reader write the file with `GeoPackageContent.None` (see the options above): the three tables are then not created at all. GDAL, QGIS and plain SQLite clients do not refuse the file, and the base tables and their rows are unchanged; GDAL and QGIS do show the aliases, the comments and the JSON type of `properties` when the extension is present.
+**Turn it off for a strict reader.** The standard gives the extension the scope `read-write`: software that does not implement it should neither read nor write what it covers (here the two `gpkg_data_*` tables). A strict reader or validator that follows that rule to the letter may therefore refuse a file that has it, even though the data tables themselves are plain. For such a reader write the file without `GeoPackageContent.SchemaExtension` (see the options above, for example `GeoPackageContent.TypedViews` alone, or `GeoPackageContent.None`): the three tables are then not created at all. GDAL, QGIS and plain SQLite clients do not refuse the file, and the base tables and their rows are unchanged; GDAL and QGIS do show the aliases, the comments and the JSON type of `properties` when the extension is present.
+
+### Typed views: columns instead of JSON
+
+With the default options the file also has **typed views**: one SQL view per group of feature types that the document has, named `iwxxm_v_<name>`, registered as a feature layer next to the base tables. A view exposes the properties of its features as real columns (numbers as `REAL` or `INTEGER`, text, units) and ends with the complete `properties` JSON, so a GIS can filter, label and style without JSON expressions. A document gets only the views whose feature types it has (the 15 Met Office SIGWX charts give `iwxxm_v_jetstream_axes`, `iwxxm_v_jetstream_symbols`, `iwxxm_v_clouds`, `iwxxm_v_turbulence`, `iwxxm_v_icing`, `iwxxm_v_tropopause_contours`, `iwxxm_v_volcanoes` and `iwxxm_v_tropical_cyclones`); the list of 24 views, with the feature types and the columns of each, is in the [reference](REFERENCE.md#typed-views-iwxxm_v_). The columns of a view never depend on the document.
+
+**Views or base tables?** Use a view when you work in a GIS and want to filter, label or style on a property (wind speed, a level, a cloud type, a validity hour): each view is one kind of feature, with the geometry type of its base table, and its columns are typed. Use the base tables (`iwxxm_points`, `iwxxm_lines`, `iwxxm_polygons`) when you want every feature of a geometry kind in one place, or for a reader whose SQLite has no JSON functions. The views read the base table: the rows, the `fid` and the geometry are the same, and the base tables are the same with and without the views.
+
+**Units are never hidden.** Every measure is also in the file as the report gave it: the number (`wind_speed`), its unit (`wind_speed_uom`) and, for a vertical limit, its reference (`level_reference`), a special value such as `GND` or `UNL` in its own column (`lower_limit_special_value`, the number being `NULL`) and a nil reason. The units differ from file to file: the WAFS example gives speeds in `m/s` and levels in metres, the Met Office SIGWX in `[kn_i]` and `FL`. Next to the reported values there are normalised columns, **only where the conversion is exact** and `NULL` for a unit that is not known:
+
+| Column | Meaning |
+| :--- | :--- |
+| `<name>_kt` (for example `wind_kt`, `max_wind_kt`) | The speed in knots, from `[kn_i]`, `m/s` (times 3600/1852) or `km/h` (times 1000/1852). |
+| `<name>_fl` (for example `level_fl`, `base_fl`, `top_fl`) | The level as a flight level **only when the reported unit is `FL`** (whatever the reference). A height in metres or feet is never turned into a flight level: a height above mean sea level is not a pressure altitude. |
+| `<name>_m` (for example `level_m`, `surface_visibility_m`) | The length in metres, from `M`, `FT` (times 0.3048), `km` and the length units of the library. `FL` gives `NULL`. With a `STD` reference it is a pressure altitude, not a geometric height. |
+
+So a filter on `level_fl` selects the features whose level is reported in `FL` and ignores the ones reported in metres (use `level_m` for those). A boolean is `INTEGER` 1 or 0; a list (`presentWeatherUris`, `center`) is the JSON fragment as text; an instant such as `phenomenon_time_utc` is text in the format of `issue_time_utc` (a view column made by an expression cannot be declared `DATETIME`). Keys without a column are listed with a reason in the reference, and a test fails when a property that the GeoJSON export writes is neither a column nor listed there.
+
+**GDAL (`ogrinfo`, `ogr2ogr`).** The views are layers: no `json_extract`, no `-dialect SQLite`.
+
+```bash
+ogrinfo -ro -so example-iwxxm-2025-2-sigwx-non-operational.gpkg iwxxm_v_jetstream_symbols      # typed fields: wind_kt, level_fl, ...
+ogrinfo -ro -q -sql "SELECT count(*) AS n FROM iwxxm_v_jetstream_symbols WHERE wind_kt >= 150 AND level_fl BETWEEN 300 AND 400" example-iwxxm-2025-2-sigwx-non-operational.gpkg
+ogr2ogr -f GeoJSON strong_jets.geojson example-iwxxm-2025-2-sigwx-non-operational.gpkg iwxxm_v_jetstream_symbols -where "wind_kt >= 150 AND level_fl BETWEEN 300 AND 400"
+```
+
+On the Met Office SIGWX example the first filter selects 127 of the 1850 symbols of the 15 charts, the same count as `json_extract(properties, '$.windSpeed') >= 150 AND json_extract(properties, '$.level') BETWEEN 300 AND 400` on `iwxxm_points`; adding `AND valid_from_utc = '2099-01-01T06:00:00.000Z'` to `wind_kt >= 100` keeps the 84 symbols of the first chart.
+
+**QGIS.** **Layer, Add Layer, Add Vector Layer**, choose the `.gpkg` and tick the `iwxxm_v_*` layers you need (QGIS lists the views and the tables). Filter a layer with **Layer Properties, Source, Query Builder** (`"wind_kt" >= 150 AND "level_fl" BETWEEN 300 AND 400`), select with **Select by Expression**, or use a field as a rule in a categorised or rule-based style (`"wind_kt" >= 100`). `valid_from_utc` is a date-time field, so the validity hour of a chart is a filter too. Without the views the same filter needs the JSON field: `to_real(map_get("properties", 'windSpeed')) >= 150 AND to_real(map_get("properties", 'level')) BETWEEN 300 AND 400`.
+
+**The risk: the JSON functions.** A view stores `json_extract(...)`, so the SQLite that reads the file must have the JSON functions (built in since SQLite 3.38; the SQLite of `Microsoft.Data.Sqlite` and of GDAL 3.13 has them). A reader whose SQLite lacks them cannot read the views, and it may refuse the whole file (for example if it checks every layer registered in `gpkg_contents` when it opens it); **that case was not tested**. **Turn the views off** with `GeoPackageContent.None` or `GeoPackageContent.SchemaExtension` (see the options above; `--geopackage-no-views` in the demo), and the file has the same base tables.
+
+**What was verified.** The views were written for every sample and checked with the SQLite of `Microsoft.Data.Sqlite` (the unit tests compare every typed column with the value read again from the JSON of the same row, over all samples), with GDAL 3.13.3 (every view is a layer with the geometry type of its table and typed fields; GDAL's GeoPackage validator, `validate_gpkg.py --extra --warning-as-error`, accepts the files with views, in 1.3 and in 1.4; the filter above gives the same count as `json_extract`) and with QGIS 4.5 through its Python API in a container (every view loads as a valid layer with typed fields, and the expressions above select the same features as the JSON expression). **Not tested:** ArcGIS, QGIS releases before 4.5 and GDAL releases before 3.13, the QGIS desktop application (the expressions above ran through the Python API, not in the query builder), a reader whose SQLite has no JSON functions (it may fail on the whole file, not only on a view), and the typed views on Windows .NET Framework (x86 and x64): CI has not run the tests of the views there yet, they ran under Mono. A view is read only, and a reader that does not read views as layers simply shows the base tables.
 
 ### Open it in QGIS or GDAL
 
-QGIS reads GeoPackages through GDAL: **Layer, Add Layer, Add Vector Layer**, choose the `.gpkg`, and add the geometry tables as layers. The attribute tables open as tables without a map. With the default options GDAL reads `properties` as a JSON field and gives every field an alias and a comment (see the schema extension above); without the extension (`GeoPackageContent.None`) it is a plain text field. The files were checked with GDAL (`ogrinfo`, the Python bindings and GDAL's GeoPackage validator), and the aliases, comments and the JSON type were also read with QGIS 4.5 through its Python API (not through the QGIS desktop application).
+QGIS reads GeoPackages through GDAL: **Layer, Add Layer, Add Vector Layer**, choose the `.gpkg`, and add the geometry tables (or the typed views, see above) as layers. The attribute tables open as tables without a map. With the default options GDAL reads `properties` as a JSON field and gives every field an alias and a comment (see the schema extension above); without the extension it is a plain text field. The files were checked with GDAL (`ogrinfo`, the Python bindings and GDAL's GeoPackage validator), and the aliases, comments and the JSON type were also read with QGIS 4.5 through its Python API (not through the QGIS desktop application).
 
 ```bash
 ogrinfo -al -so sigmet-A6-2-TC.gpkg                              # layers, feature counts, extents
@@ -898,9 +936,9 @@ The package pins `Microsoft.Data.Sqlite` to **10.0.15**. Every 10.0.x release sh
 ### What is not included
 
 - **No spatial index (R-tree).** Without one, a client that filters a large table by extent reads every row. GeoPackage makes the index optional; a reader can build its own, and `ogr2ogr` creates one by default when it copies a layer.
-- **No typed per-feature tables.** One table per geometry kind with the properties in a JSON column, not one table per feature type with a column per property.
+- **No typed per-feature tables.** The base tables are one per geometry kind with the properties in a JSON column; the typed columns are in views over them (see above), not in tables of their own, so a reader without JSON functions has only the JSON column.
 - **No ring-validity check.** The coordinates and rings are those of the GeoJSON export, copied as they are. The package rejects a geometry it cannot encode (a position that is not finite, a ring that is not closed), but it does not test polygon validity in the sense of GEOS (self-intersections, holes outside the shell) on what it writes.
-- **No extension other than `gpkg_schema`** (and none at all with `GeoPackageContent.None`), no triggers and no `gpkg_ogr_contents`: none is required for plain feature and attribute tables.
+- **No extension other than `gpkg_schema`** (and none at all without `GeoPackageContent.SchemaExtension`; the views are not an extension), no triggers and no `gpkg_ogr_contents`: none is required for plain feature and attribute tables.
 - **Tiles, rasters and the `gpkg_metadata` tables** are not written.
 
 ## 9. Value-object cookbook

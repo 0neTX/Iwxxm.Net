@@ -21,11 +21,13 @@ table	iwxxm_attributes	iwxxm_attributes	CREATE TABLE "iwxxm_attributes" ("fid" I
 table	iwxxm_metadata	iwxxm_metadata	CREATE TABLE "iwxxm_metadata" ("fid" INTEGER PRIMARY KEY NOT NULL, "key" TEXT NOT NULL UNIQUE, "value" TEXT NOT NULL)
 table	iwxxm_points	iwxxm_points	CREATE TABLE "iwxxm_points" ("fid" INTEGER PRIMARY KEY NOT NULL, "geom" POINT NOT NULL, "feature_id" TEXT, "feature_type" TEXT, "report_id" TEXT, "report_type" TEXT, "bulletin_identifier" TEXT, "issue_time_utc" DATETIME, "valid_from_utc" DATETIME, "valid_until_utc" DATETIME, "properties" TEXT NOT NULL)
 table	iwxxm_reports	iwxxm_reports	CREATE TABLE "iwxxm_reports" ("fid" INTEGER PRIMARY KEY NOT NULL, "report_id" TEXT NOT NULL, "report_type" TEXT NOT NULL, "report_status" TEXT NOT NULL, "permissible_usage" TEXT NOT NULL, "permissible_usage_reason" TEXT, "permissible_usage_supplementary" TEXT, "issue_time_utc" DATETIME NOT NULL, "valid_from_utc" DATETIME, "valid_until_utc" DATETIME, "bulletin_identifier" TEXT)
+view	iwxxm_v_aerodrome_observations	iwxxm_v_aerodrome_observations	CREATE VIEW "iwxxm_v_aerodrome_observations" AS SELECT fid, geom, feature_id, feature_type, report_id, report_type, bulletin_identifier, issue_time_utc, valid_from_utc, valid_until_utc, CAST(json_extract(properties,'$.aerodromeDesignator') AS TEXT) AS "aerodrome_designator", CAST(json_extract(properties,'$.aerodromeName') AS TEXT) AS "aerodrome_name", CAST(strftime('%Y-%m-%dT%H:%M:%fZ', json_extract(properties,'$.observationTimeUtc')) AS TEXT) AS "observation_time_utc", CAST(json_extract(properties,'$.isAutomatedStation') AS INTEGER) AS "is_automated_station", CAST(json_extract(properties,'$.isNilObservation') AS INTEGER) AS "is_nil_observation", CAST(json_extract(properties,'$.cloudAndVisibilityOk') AS INTEGER) AS "cloud_and_visibility_ok", CAST(json_extract(properties,'$.airTemperatureCelsius') AS REAL) AS "air_temperature_celsius", CAST(json_extract(properties,'$.dewpointTemperatureCelsius') AS REAL) AS "dewpoint_temperature_celsius", CAST(json_extract(properties,'$.qnhHpa') AS REAL) AS "qnh_hpa", CAST(json_extract(properties,'$.prevailingVisibilityMeters') AS REAL) AS "prevailing_visibility_meters", CAST(json_extract(properties,'$.windDirectionDegrees') AS REAL) AS "wind_direction_degrees", CAST(json_extract(properties,'$.windSpeed') AS REAL) AS "wind_speed", CAST(json_extract(properties,'$.windSpeedUom') AS TEXT) AS "wind_speed_uom", CAST(CASE json_extract(properties,'$.windSpeedUom') WHEN '[kn_i]' THEN json_extract(properties,'$.windSpeed') WHEN 'm/s' THEN json_extract(properties,'$.windSpeed') * 3600.0 / 1852.0 WHEN 'km/h' THEN json_extract(properties,'$.windSpeed') * 1000.0 / 1852.0 END AS REAL) AS "wind_kt", CAST(json_extract(properties,'$.windGust') AS REAL) AS "wind_gust", CAST(json_extract(properties,'$.windGustUom') AS TEXT) AS "wind_gust_uom", CAST(CASE json_extract(properties,'$.windGustUom') WHEN '[kn_i]' THEN json_extract(properties,'$.windGust') WHEN 'm/s' THEN json_extract(properties,'$.windGust') * 3600.0 / 1852.0 WHEN 'km/h' THEN json_extract(properties,'$.windGust') * 1000.0 / 1852.0 END AS REAL) AS "wind_gust_kt", CAST(json_extract(properties,'$.presentWeatherUris') AS TEXT) AS "present_weather_uris", properties FROM "iwxxm_points" WHERE feature_type IN ('METAR_OBSERVATION', 'SPECI_OBSERVATION')
 # gpkg_contents: table_name, data_type, identifier, description, last_change, min_x, min_y, max_x, max_y, srs_id
 iwxxm_points	features	iwxxm_points	IWXXM features with a point geometry	2026-01-01T00:00:00.000Z	-12.34	12.34	-12.34	12.34	4326
 iwxxm_attributes	attributes	iwxxm_attributes	IWXXM features without a geometry	2026-01-01T00:00:00.000Z	NULL	NULL	NULL	NULL	0
 iwxxm_reports	attributes	iwxxm_reports	One row per report of the exported document	2026-01-01T00:00:00.000Z	NULL	NULL	NULL	NULL	0
 iwxxm_metadata	attributes	iwxxm_metadata	Library version, source document and GeoPackage version	2026-01-01T00:00:00.000Z	NULL	NULL	NULL	NULL	0
+iwxxm_v_aerodrome_observations	features	iwxxm_v_aerodrome_observations	METAR and SPECI observations at an aerodrome position (points)	2026-01-01T00:00:00.000Z	-12.34	12.34	-12.34	12.34	4326
 # gpkg_data_column_constraints: constraint_name, constraint_type, value, min, min_is_inclusive, max, max_is_inclusive, description
 # gpkg_data_columns: table_name, column_name, name, title, description, mime_type, constraint_name
 iwxxm_points	fid	Row ID	Row identifier	Row identifier, numbered in the order of the features of the document	NULL	NULL
@@ -63,11 +65,41 @@ iwxxm_reports	bulletin_identifier	Bulletin ID	Bulletin identifier	Identifier of 
 iwxxm_metadata	fid	Row ID	Row identifier	Row identifier, numbered in the order the keys are written	NULL	NULL
 iwxxm_metadata	key	Entry key	Key	Name of the entry: geopackage_version, library_version, source_document_id, source_document_type, bulletin_identifier or report_count	NULL	NULL
 iwxxm_metadata	value	Entry value	Value	Value of the entry	NULL	NULL
+iwxxm_v_aerodrome_observations	fid	Row ID	Row identifier	Row identifier: the fid of the same feature in iwxxm_points	NULL	NULL
+iwxxm_v_aerodrome_observations	geom	Geometry	Geometry	Point geometry, longitude and latitude in decimal degrees (WGS 84, EPSG:4326)	NULL	NULL
+iwxxm_v_aerodrome_observations	feature_id	Feature ID	Feature identifier	Identifier of the feature (the id of the GeoJSON feature); NULL when the feature has none	NULL	NULL
+iwxxm_v_aerodrome_observations	feature_type	Feature type	Feature type	Kind of feature, for example METAR_OBSERVATION, SIGMET_EVOLVING_VOLUME or JETSTREAM	NULL	NULL
+iwxxm_v_aerodrome_observations	report_id	Report ID	Report identifier	Identifier of the report the feature belongs to	NULL	NULL
+iwxxm_v_aerodrome_observations	report_type	Report type	Report type	Type of the report the feature belongs to, for example Metar or TropicalCycloneSigmet	NULL	NULL
+iwxxm_v_aerodrome_observations	bulletin_identifier	Bulletin ID	Bulletin identifier	Identifier of the bulletin that contains the report; NULL when the report is not in a bulletin	NULL	NULL
+iwxxm_v_aerodrome_observations	issue_time_utc	Issue time	Issue time (UTC)	Issue time of the report (UTC)	NULL	NULL
+iwxxm_v_aerodrome_observations	valid_from_utc	Valid from	Validity start (UTC)	Start of the validity period of the report (UTC); NULL when the report has none or does not state it	NULL	NULL
+iwxxm_v_aerodrome_observations	valid_until_utc	Valid until	Validity end (UTC)	End of the validity period of the report (UTC); NULL when the report has none or does not state it	NULL	NULL
+iwxxm_v_aerodrome_observations	aerodrome_designator	Aerodrome	Aerodrome	ICAO designator of the aerodrome	NULL	NULL
+iwxxm_v_aerodrome_observations	aerodrome_name	Aerodrome name	Aerodrome name	Name of the aerodrome	NULL	NULL
+iwxxm_v_aerodrome_observations	observation_time_utc	Observation time	Observation time	Time of the observation (UTC, yyyy-MM-ddTHH:mm:ss.fffZ, the format of issue_time_utc)	NULL	NULL
+iwxxm_v_aerodrome_observations	is_automated_station	Automated station	Automated station	Whether the observation comes from an automated station; 1 is true, 0 is false	NULL	NULL
+iwxxm_v_aerodrome_observations	is_nil_observation	Nil observation	Nil observation	Whether the report is a nil observation; 1 is true, 0 is false	NULL	NULL
+iwxxm_v_aerodrome_observations	cloud_and_visibility_ok	CAVOK	CAVOK	Whether cloud and visibility are OK (CAVOK); 1 is true, 0 is false	NULL	NULL
+iwxxm_v_aerodrome_observations	air_temperature_celsius	Air temperature (C)	Air temperature (C)	Air temperature in degrees Celsius	NULL	NULL
+iwxxm_v_aerodrome_observations	dewpoint_temperature_celsius	Dewpoint (C)	Dewpoint (C)	Dewpoint temperature in degrees Celsius	NULL	NULL
+iwxxm_v_aerodrome_observations	qnh_hpa	QNH (hPa)	QNH (hPa)	Altimeter setting (QNH) in hPa	NULL	NULL
+iwxxm_v_aerodrome_observations	prevailing_visibility_meters	Visibility (m)	Visibility (m)	Prevailing visibility in metres	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_direction_degrees	Wind direction	Wind direction	Mean wind direction in degrees	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_speed	Wind speed	Wind speed	Wind speed, value as reported (read it with the unit column)	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_speed_uom	Wind speed unit	Wind speed unit	Unit of wind speed as reported: [kn_i], m/s or km/h	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_kt	Wind speed (kt)	Wind speed (kt)	Wind speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_gust	Wind gust	Wind gust	Wind gust, value as reported (read it with the unit column)	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_gust_uom	Wind gust unit	Wind gust unit	Unit of wind gust as reported: [kn_i], m/s or km/h	NULL	NULL
+iwxxm_v_aerodrome_observations	wind_gust_kt	Wind gust (kt)	Wind gust (kt)	Wind gust in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit	NULL	NULL
+iwxxm_v_aerodrome_observations	present_weather_uris	Present weather	Present weather	Code list URIs of the present weather (a JSON array as text)	NULL	NULL
+iwxxm_v_aerodrome_observations	properties	Properties (JSON)	Feature properties	All properties of the feature as a JSON object, the same text as the properties member of the GeoJSON export	application/json	NULL
 # gpkg_extensions: table_name, column_name, extension_name, definition, scope
 gpkg_data_columns	NULL	gpkg_schema	http://www.geopackage.org/spec121/#extension_schema	read-write
 gpkg_data_column_constraints	NULL	gpkg_schema	http://www.geopackage.org/spec121/#extension_schema	read-write
 # gpkg_geometry_columns: table_name, column_name, geometry_type_name, srs_id, z, m
 iwxxm_points	geom	POINT	4326	0	0
+iwxxm_v_aerodrome_observations	geom	POINT	4326	0	0
 # gpkg_spatial_ref_sys: srs_name, srs_id, organization, organization_coordsys_id, definition, description
 Undefined Cartesian SRS	-1	NONE	-1	undefined	undefined Cartesian coordinate reference system
 Undefined geographic SRS	0	NONE	0	undefined	undefined geographic coordinate reference system
