@@ -53,8 +53,9 @@ declare -A SOURCE=(
 
 OWN_WORK=0
 if [ $# -ge 1 ]; then
-  WORK="$1"
-  mkdir -p "$WORK"
+  mkdir -p "$1"
+  # Absolute, because podman reads a bind-mount source that does not start with / or . as a volume name.
+  WORK="$(cd "$1" && pwd)"
 else
   WORK="$(mktemp -d)"
   OWN_WORK=1
