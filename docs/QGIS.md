@@ -89,6 +89,10 @@ ogrinfo -ro -q -sql "SELECT count(*) AS n FROM iwxxm_v_jetstream_symbols WHERE l
 
 selects 4 of the 5 symbols of `WAFS-Example`, and `level_fl BETWEEN 300 AND 400` selects none of them: the filter finds nothing in a file that reports metres, without an error. If you do not know the unit of a file, read `level_uom` first (`SELECT level_uom, count(*) FROM iwxxm_v_jetstream_symbols GROUP BY 1`), or filter on both: `(level_fl BETWEEN 300 AND 400 OR level_m BETWEEN 9144 AND 12192)` (2 symbols of `WAFS-Example`, 1514 of the Met Office file). The same applies to `base_fl`, `top_fl`, `lower_limit_fl` and every other `_fl`/`_m` pair.
 
+## Styles
+
+Ready-made QML styles for the main views (jet stream axes and symbols with a `kt FLxxx` label, clouds, turbulence, icing, tropopause contours, volcanoes) are in [assets/qgis](assets/qgis/README.md), with the script that applies them to a file in a QGIS container and renders a chart (`tools/check-qgis-styles.sh`). They were checked headless with QGIS 4.5.0, not in the desktop application.
+
 ## Things to know
 
 - **The views repeat the features of the base tables.** A GeoPackage with views lists each feature twice (the Met Office file has 14 layers: three base tables, eight views and three non-spatial tables). Add the view layers you need, not the base tables, when you work with typed columns.

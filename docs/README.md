@@ -6,6 +6,7 @@ Where to look, depending on what you want to do.
 | :--- | :--- |
 | **Learn the library step by step** (parse, validate, export to GeoJSON, CSV and GeoPackage, read jet streams and clouds, METAR, TAF, SIGMET) | [GUIDE.md](GUIDE.md) |
 | **Open the GeoPackage in QGIS or GDAL** (filter one chart of a bulletin, `level_fl` or `level_m`, notes on the views) | [QGIS.md](QGIS.md) |
+| **Style the GeoPackage layers in QGIS** (QML styles for jet streams, clouds, turbulence, icing, tropopause, volcanoes) | [assets/qgis/README.md](assets/qgis/README.md) |
 | **Look something up** (one example per product family, GeoPackage tables and columns, error codes, value objects, ports, namespaces) | [REFERENCE.md](REFERENCE.md) |
 | **Install the packages and see what is supported** | [../README.md](../README.md) |
 | **Change the code** (setup, layer rules, adding a report family, golden masters, documentation checks) | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
