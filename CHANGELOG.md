@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Documentation: QGIS and GDAL recipes (`docs/QGIS.md`)**: how to show one chart of a multi-chart bulletin (the Met Office sample stacks 15 charts in every layer) with a filter on `valid_from_utc`, with the counts of each literal and range spelling measured with GDAL 3.13.3 and QGIS 4.5 (headless): the text must match the stored `yyyy-MM-ddTHH:mm:ss.fffZ` (a literal without milliseconds, or a range with `Z` bounds, silently selects nothing; a range without `Z` bounds works), and in a QGIS expression `to_datetime('...Z')` must carry the `Z`; `level_fl` or `level_m` depending on the unit a file reports; and notes on the views (repeated features, `ogr2ogr` of the whole file turns views into tables, read-only in practice, polar polygons, the text type of `observation_time_utc` and `phenomenon_time_utc`, the spline control points of the jet stream axes). Linked from the README, the guide and the documentation index.
+- **Documentation: the install commands and the guide name `1.1.0-rc.2`** (the published prerelease), and `docs/RELEASING.md` records what the `1.1.0-rc.2` release showed (CI runs, publication, the typed views on .NET Framework in CI) and what is still not verified.
 - **Example outputs**: `docs/examples/` has the GeoJSON and the default GeoPackage export of five small sample documents (METAR, TAF, tropical cyclone SIGMET, two SIGWX charts), a README that says how to open them, and `tools/generate-examples.sh`, which regenerates them with the demo application in podman. Not part of any NuGet package.
 
 ## [1.1.0-rc.2] - 2026-11-30
