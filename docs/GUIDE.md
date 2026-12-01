@@ -704,6 +704,8 @@ What to know:
 
 A [GeoPackage](https://www.geopackage.org/) (`.gpkg`) is an OGC standard SQLite file that desktop GIS, GDAL and most spatial databases open directly. `Iwxxm.Net.Export.GeoPackage` is an **optional package** that writes any parsed document to one: the same features as the GeoJSON export, in tables, plus the reports and the document metadata. The core package stays dependency-free; this one depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and it is the only package of the family that brings native binaries (see [.NET Framework](#net-framework-and-native-sqlite) and the size note in the [README](../README.md#installation)).
 
+Files written by the default options for five sample documents, to open before you write any code, are in [examples](examples/README.md).
+
 ```bash
 dotnet add package Iwxxm.Net.Export.GeoPackage --version 1.1.0-rc.1
 ```

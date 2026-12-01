@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Example outputs**: `docs/examples/` has the GeoJSON and the default GeoPackage export of five small sample documents (METAR, TAF, tropical cyclone SIGMET, two SIGWX charts), a README that says how to open them, and `tools/generate-examples.sh`, which regenerates them with the demo application in podman. Not part of any NuGet package.
+
 ## [1.1.0-rc.2] - 2026-11-30
 
 ### Added
