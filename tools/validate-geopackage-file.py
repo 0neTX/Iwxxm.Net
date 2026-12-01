@@ -27,7 +27,8 @@ extension, every other file has both; *.v13.gpkg is a GeoPackage 1.3 file (user_
    columns of views.tsv and properties, in that order, each with the OGR type of its kind (real, integer, string, date-time), the FIDs are
    those of the base table, the geometry type is that of the base table in the file, the fixed columns and the geometry of every row are
    those of the base row with the same fid, and every typed value is the one read again from the properties JSON of the row (a value as
-   reported, or a speed in knots, a flight level only from FL, metres from a length unit: computed here a third time);
+   reported, or a speed in knots, a flight level only from FL, metres from a length unit, and the longitude and latitude of a circle
+   centre from its array: computed here a third time);
 4. the views, through SQL on a view (`ogrinfo -sql` and an attribute filter of the bindings) on the jet stream symbol view: a filter on
    wind_kt and level_fl selects the same number of features as the json_extract expression on the base table, for a file whose symbols
    are all in [kn_i] and FL (the numbers are printed); for the required file (CROSS_CHECK_FILE) the counts must also be the ones of
@@ -114,7 +115,7 @@ NORMALISED = ("kt", "fl", "m")
 # The OGR types of a typed column by its kind (the INTEGER of a view is an Integer64 in GDAL).
 KIND_TYPES = {
     "text": (ogr.OFTString,), "json": (ogr.OFTString,), "instant": (ogr.OFTString,),
-    "real": (ogr.OFTReal,), "kt": (ogr.OFTReal,), "fl": (ogr.OFTReal,), "m": (ogr.OFTReal,),
+    "real": (ogr.OFTReal,), "kt": (ogr.OFTReal,), "fl": (ogr.OFTReal,), "m": (ogr.OFTReal,), "lon": (ogr.OFTReal,), "lat": (ogr.OFTReal,),
     "integer": (ogr.OFTInteger, ogr.OFTInteger64), "flag": (ogr.OFTInteger, ogr.OFTInteger64),
 }
 
@@ -348,6 +349,8 @@ def expected_value(properties, kind, key):
         return None
     if kind == "flag":
         return 1 if value is True else 0 if value is False else value
+    if kind in ("lon", "lat"):
+        return value[0 if kind == "lon" else 1]  # [longitude, latitude] as it is
     if kind == "json":
         return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
     if kind == "instant":

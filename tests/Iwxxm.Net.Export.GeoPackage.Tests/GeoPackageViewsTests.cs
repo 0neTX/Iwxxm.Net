@@ -197,6 +197,10 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             if (!properties.TryGetProperty(column.Keys[0], out JsonElement value))
                 return null;
 
+            // center_lon and center_lat: the first and the second number of the [longitude, latitude] array, as they are.
+            if (column.Name == "center_lon" || column.Name == "center_lat")
+                return Number(value[column.Name == "center_lon" ? 0 : 1]);
+
             switch (column.SqlType)
             {
                 case "REAL":

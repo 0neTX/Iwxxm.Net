@@ -562,6 +562,7 @@ Written with `GeoPackageContent.TypedViews`, which is on by default. A typed vie
 | Instants | A property that is an instant (`phenomenonTimeUtc`, `observationTimeUtc`) is the ISO 8601 text of the property rewritten as the `DATETIME` text of the base tables, `yyyy-MM-ddTHH:mm:ss.fffZ` in UTC, but its **type is `TEXT`**: a column made by an expression cannot be declared `DATETIME` in SQLite (a `CAST` to `DATETIME` is a number and corrupts the text), so GDAL and QGIS show it as text; the text sorts and compares correctly, and `to_datetime()` in QGIS reads it. Instants are written with millisecond precision; a finer fraction is rounded in the view, so the value can differ by up to 1 ms from the truncated base column (nothing tests this case). The fixed time columns are real `DATETIME` columns. |
 | Booleans | `INTEGER`: 1 for true, 0 for false, `NULL` when the key is absent. |
 | Lists | A property that is an array (`presentWeatherUris`, `locationIndicatorUris`, `surfaceVisibilityCauseUris`, `center`) is the JSON fragment as `TEXT`, which `json_extract` and `json_each` read. |
+| Circle centre | The `center` array of a view with a circle is kept as JSON text in `center`, and its two numbers are also the `REAL` columns `center_lon` (`$.center[0]`) and `center_lat` (`$.center[1]`), the values as they are with no conversion (WGS 84 decimal degrees); both are `NULL` when the area was not a circle. |
 | Not promoted | Keys that have no column, each with a reason (the table after this one). They stay in `properties`. A test fails when a key that a builder writes is neither a column nor in that list, and when the registry names a key that no builder writes. |
 | Requirement | The views read `properties` with SQLite's JSON functions (`json_extract`, on by default in SQLite 3.38 and later and in the SQLite of `Microsoft.Data.Sqlite`). **A reader whose SQLite has no JSON functions cannot read the views**, and it may refuse the whole file (not tested). Write the file without `GeoPackageContent.TypedViews` for such a reader. A view is read only: do not edit through it. |
 
@@ -580,26 +581,26 @@ The views, in the order they are written:
 | :--- | :--- | :--- | ---: |
 | [`iwxxm_v_jetstream_axes`](#iwxxm_v_jetstream_axes) | `MULTILINESTRING` (`iwxxm_lines`) | `JETSTREAM` | 21 |
 | [`iwxxm_v_jetstream_symbols`](#iwxxm_v_jetstream_symbols) | `POINT` (`iwxxm_points`) | `JETSTREAM_CORE_POINT` | 36 |
-| [`iwxxm_v_clouds`](#iwxxm_v_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `CLOUD` | 35 |
-| [`iwxxm_v_turbulence`](#iwxxm_v_turbulence) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TURBULENCE` | 32 |
-| [`iwxxm_v_icing`](#iwxxm_v_icing) | `MULTIPOLYGON` (`iwxxm_polygons`) | `AIRFRAME_ICING` | 32 |
+| [`iwxxm_v_clouds`](#iwxxm_v_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `CLOUD` | 37 |
+| [`iwxxm_v_turbulence`](#iwxxm_v_turbulence) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TURBULENCE` | 34 |
+| [`iwxxm_v_icing`](#iwxxm_v_icing) | `MULTIPOLYGON` (`iwxxm_polygons`) | `AIRFRAME_ICING` | 34 |
 | [`iwxxm_v_tropopause_contours`](#iwxxm_v_tropopause_contours) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TROPOPAUSE_CONTOUR` | 19 |
 | [`iwxxm_v_tropopause_spot_heights`](#iwxxm_v_tropopause_spot_heights) | `POINT` (`iwxxm_points`) | `TROPOPAUSE_SPOT_HEIGHT` | 19 |
 | [`iwxxm_v_volcanoes`](#iwxxm_v_volcanoes) | `POINT` (`iwxxm_points`) | `VOLCANO` | 24 |
 | [`iwxxm_v_tropical_cyclones`](#iwxxm_v_tropical_cyclones) | `POINT` (`iwxxm_points`) | `TROPICAL_CYCLONE` | 12 |
 | [`iwxxm_v_sandstorms`](#iwxxm_v_sandstorms) | `POINT` (`iwxxm_points`) | `SANDSTORM` | 11 |
 | [`iwxxm_v_radiation_incidents`](#iwxxm_v_radiation_incidents) | `POINT` (`iwxxm_points`) | `RADIATION_INCIDENT` | 12 |
-| [`iwxxm_v_sigmet_volumes`](#iwxxm_v_sigmet_volumes) | `MULTIPOLYGON` (`iwxxm_polygons`) | `SIGMET_EVOLVING_VOLUME`, `SIGMET_FORECAST_VOLUME` | 39 |
-| [`iwxxm_v_airmet_volumes`](#iwxxm_v_airmet_volumes) | `MULTIPOLYGON` (`iwxxm_polygons`) | `AIRMET_EVOLVING_VOLUME` | 62 |
+| [`iwxxm_v_sigmet_volumes`](#iwxxm_v_sigmet_volumes) | `MULTIPOLYGON` (`iwxxm_polygons`) | `SIGMET_EVOLVING_VOLUME`, `SIGMET_FORECAST_VOLUME` | 41 |
+| [`iwxxm_v_airmet_volumes`](#iwxxm_v_airmet_volumes) | `MULTIPOLYGON` (`iwxxm_polygons`) | `AIRMET_EVOLVING_VOLUME` | 64 |
 | [`iwxxm_v_erupting_volcanoes`](#iwxxm_v_erupting_volcanoes) | `POINT` (`iwxxm_points`) | `ERUPTING_VOLCANO` | 15 |
 | [`iwxxm_v_tropical_cyclone_centres`](#iwxxm_v_tropical_cyclone_centres) | `POINT` (`iwxxm_points`) | `TROPICAL_CYCLONE_CENTRE` | 14 |
 | [`iwxxm_v_vona_volcanoes`](#iwxxm_v_vona_volcanoes) | `POINT` (`iwxxm_points`) | `VONA_VOLCANO` | 31 |
 | [`iwxxm_v_ash_concentration_clouds`](#iwxxm_v_ash_concentration_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `ASH_CONCENTRATION_CLOUD` | 28 |
-| [`iwxxm_v_vaa_ash_clouds`](#iwxxm_v_vaa_ash_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `OBSERVED_ASH_CLOUD`, `FORECAST_ASH_CLOUD` | 36 |
+| [`iwxxm_v_vaa_ash_clouds`](#iwxxm_v_vaa_ash_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `OBSERVED_ASH_CLOUD`, `FORECAST_ASH_CLOUD` | 38 |
 | [`iwxxm_v_tca_positions`](#iwxxm_v_tca_positions) | `POINT` (`iwxxm_points`) | `TC_OBSERVATION`, `TC_FORECAST` | 18 |
-| [`iwxxm_v_tca_cumulonimbus_clouds`](#iwxxm_v_tca_cumulonimbus_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TC_CUMULONIMBUS_CLOUD` | 31 |
+| [`iwxxm_v_tca_cumulonimbus_clouds`](#iwxxm_v_tca_cumulonimbus_clouds) | `MULTIPOLYGON` (`iwxxm_polygons`) | `TC_CUMULONIMBUS_CLOUD` | 33 |
 | [`iwxxm_v_tca_tracks`](#iwxxm_v_tca_tracks) | `MULTILINESTRING` (`iwxxm_lines`) | `TC_TRACK` | 13 |
-| [`iwxxm_v_space_weather_regions`](#iwxxm_v_space_weather_regions) | `MULTIPOLYGON` (`iwxxm_polygons`) | `SPACE_WEATHER_REGION` | 35 |
+| [`iwxxm_v_space_weather_regions`](#iwxxm_v_space_weather_regions) | `MULTIPOLYGON` (`iwxxm_polygons`) | `SPACE_WEATHER_REGION` | 37 |
 | [`iwxxm_v_aerodrome_observations`](#iwxxm_v_aerodrome_observations) | `POINT` (`iwxxm_points`) | `METAR_OBSERVATION`, `SPECI_OBSERVATION` | 29 |
 | [`iwxxm_v_taf_forecasts`](#iwxxm_v_taf_forecasts) | `POINT` (`iwxxm_points`) | `TAF_FORECAST` | 16 |
 
@@ -660,7 +661,7 @@ Not promoted: `levelFlightLevel`, `lowerIsotachLevelFlightLevel`, `upperIsotachL
 
 #### `iwxxm_v_clouds`
 
-SIGWX cloud areas (polygons). Selects `CLOUD` from `iwxxm_polygons`; 35 columns (10 fixed, 24 typed, `properties`).
+SIGWX cloud areas (polygons). Selects `CLOUD` from `iwxxm_polygons`; 37 columns (10 fixed, 26 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -685,6 +686,8 @@ SIGWX cloud areas (polygons). Selects `CLOUD` from `iwxxm_polygons`; 35 columns 
 | `top_fl` | REAL | `top`, `topUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Top (FL) | Top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
 | `top_m` | REAL | `top`, `topUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Top (m) | Top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -693,7 +696,7 @@ Not promoted: `baseFlightLevel`, `topFlightLevel`, `circleSegments`, `patchCount
 
 #### `iwxxm_v_turbulence`
 
-SIGWX turbulence areas (polygons). Selects `TURBULENCE` from `iwxxm_polygons`; 32 columns (10 fixed, 21 typed, `properties`).
+SIGWX turbulence areas (polygons). Selects `TURBULENCE` from `iwxxm_polygons`; 34 columns (10 fixed, 23 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -715,6 +718,8 @@ SIGWX turbulence areas (polygons). Selects `TURBULENCE` from `iwxxm_polygons`; 3
 | `top_fl` | REAL | `top`, `topUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Top (FL) | Top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
 | `top_m` | REAL | `top`, `topUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Top (m) | Top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -723,7 +728,7 @@ Not promoted: `baseFlightLevel`, `topFlightLevel`, `circleSegments`, `patchCount
 
 #### `iwxxm_v_icing`
 
-SIGWX airframe icing areas (polygons). Selects `AIRFRAME_ICING` from `iwxxm_polygons`; 32 columns (10 fixed, 21 typed, `properties`).
+SIGWX airframe icing areas (polygons). Selects `AIRFRAME_ICING` from `iwxxm_polygons`; 34 columns (10 fixed, 23 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -745,6 +750,8 @@ SIGWX airframe icing areas (polygons). Selects `AIRFRAME_ICING` from `iwxxm_poly
 | `top_fl` | REAL | `top`, `topUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Top (FL) | Top as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
 | `top_m` | REAL | `top`, `topUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Top (m) | Top in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -832,7 +839,7 @@ SIGWX radiation incident positions (points). Selects `RADIATION_INCIDENT` from `
 
 #### `iwxxm_v_sigmet_volumes`
 
-SIGMET phenomenon volumes, evolving and forecast (polygons). Selects `SIGMET_EVOLVING_VOLUME`, `SIGMET_FORECAST_VOLUME` from `iwxxm_polygons`; 39 columns (10 fixed, 28 typed, `properties`).
+SIGMET phenomenon volumes, evolving and forecast (polygons). Selects `SIGMET_EVOLVING_VOLUME`, `SIGMET_FORECAST_VOLUME` from `iwxxm_polygons`; 41 columns (10 fixed, 30 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -861,6 +868,8 @@ SIGMET phenomenon volumes, evolving and forecast (polygons). Selects `SIGMET_EVO
 | `speed_of_motion_uom` | TEXT | `speedOfMotionUom` | as reported | Motion speed unit | Unit of motion speed as reported: [kn_i], m/s or km/h |
 | `speed_of_motion_kt` | REAL | `speedOfMotion`, `speedOfMotionUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Motion speed (kt) | Motion speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -869,7 +878,7 @@ Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `circleSegments`
 
 #### `iwxxm_v_airmet_volumes`
 
-AIRMET phenomenon volumes (polygons). Selects `AIRMET_EVOLVING_VOLUME` from `iwxxm_polygons`; 62 columns (10 fixed, 51 typed, `properties`).
+AIRMET phenomenon volumes (polygons). Selects `AIRMET_EVOLVING_VOLUME` from `iwxxm_polygons`; 64 columns (10 fixed, 53 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -921,6 +930,8 @@ AIRMET phenomenon volumes (polygons). Selects `AIRMET_EVOLVING_VOLUME` from `iwx
 | `surface_wind_speed_uom` | TEXT | `surfaceWindSpeedUom` | as reported | Surface wind speed unit | Unit of surface wind speed as reported: [kn_i], m/s or km/h |
 | `surface_wind_kt` | REAL | `surfaceWindSpeed`, `surfaceWindSpeedUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Surface wind speed (kt) | Surface wind speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -1005,7 +1016,7 @@ Not promoted: `lowerLimitFlightLevel`, `upperLimitFlightLevel`, `droppedInterior
 
 #### `iwxxm_v_vaa_ash_clouds`
 
-Volcanic ash advisory observed and forecast ash clouds (polygons). Selects `OBSERVED_ASH_CLOUD`, `FORECAST_ASH_CLOUD` from `iwxxm_polygons`; 36 columns (10 fixed, 25 typed, `properties`).
+Volcanic ash advisory observed and forecast ash clouds (polygons). Selects `OBSERVED_ASH_CLOUD`, `FORECAST_ASH_CLOUD` from `iwxxm_polygons`; 38 columns (10 fixed, 27 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -1031,6 +1042,8 @@ Volcanic ash advisory observed and forecast ash clouds (polygons). Selects `OBSE
 | `speed_of_motion_uom` | TEXT | `speedOfMotionUom` | as reported | Motion speed unit | Unit of motion speed as reported: [kn_i], m/s or km/h |
 | `speed_of_motion_kt` | REAL | `speedOfMotion`, `speedOfMotionUom` | [kn_i] as is; m/s x 3600/1852; km/h x 1000/1852; any other unit NULL | Motion speed (kt) | Motion speed in knots, converted exactly from [kn_i], m/s or km/h; NULL for another unit |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -1053,7 +1066,7 @@ Tropical cyclone advisory observed and forecast centres (points). Selects `TC_OB
 
 #### `iwxxm_v_tca_cumulonimbus_clouds`
 
-Tropical cyclone advisory cumulonimbus areas (polygons). Selects `TC_CUMULONIMBUS_CLOUD` from `iwxxm_polygons`; 31 columns (10 fixed, 20 typed, `properties`).
+Tropical cyclone advisory cumulonimbus areas (polygons). Selects `TC_CUMULONIMBUS_CLOUD` from `iwxxm_polygons`; 33 columns (10 fixed, 22 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -1074,6 +1087,8 @@ Tropical cyclone advisory cumulonimbus areas (polygons). Selects `TC_CUMULONIMBU
 | `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
 | `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
@@ -1091,7 +1106,7 @@ Tropical cyclone advisory tracks through the observed and forecast centres (line
 
 #### `iwxxm_v_space_weather_regions`
 
-Space weather advisory regions (polygons). Selects `SPACE_WEATHER_REGION` from `iwxxm_polygons`; 35 columns (10 fixed, 24 typed, `properties`).
+Space weather advisory regions (polygons). Selects `SPACE_WEATHER_REGION` from `iwxxm_polygons`; 37 columns (10 fixed, 26 typed, `properties`).
 
 | Column | Type | Origin | Conversion | Alias | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -1116,6 +1131,8 @@ Space weather advisory regions (polygons). Selects `SPACE_WEATHER_REGION` from `
 | `upper_limit_fl` | REAL | `upperLimit`, `upperLimitUom` | FL as is; any other unit NULL (a height in metres or feet is never turned into a flight level) | Upper limit (FL) | Upper limit as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
 | `upper_limit_m` | REAL | `upperLimit`, `upperLimitUom` | M as is; FT x 0.3048; km x 1000; any other unit (FL, SM) NULL | Upper limit (m) | Upper limit in metres, converted exactly from a length unit; NULL for FL and SM. With a STD reference it is a pressure altitude |
 | `center` | TEXT | `center` | JSON fragment kept as text | Circle centre | Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle (a JSON array as text) |
+| `center_lon` | REAL | `center` (element 0) | element 0 of the array as is | Circle centre longitude | Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
+| `center_lat` | REAL | `center` (element 1) | element 1 of the array as is | Circle centre latitude | Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle |
 | `radius` | REAL | `radius` | as reported | Circle radius | Circle radius, value as reported (read it with the unit column) |
 | `radius_uom` | TEXT | `radiusUom` | as reported | Circle radius unit | Unit of circle radius as reported (m, [ft_i], km, [nmi_i] or [mi_i]) |
 | `radius_m` | REAL | `radius`, `radiusUom` | m as is; [ft_i] x 0.3048; km x 1000; [nmi_i] x 1852; [mi_i] x 1609.344 | Circle radius (m) | Circle radius in metres, converted exactly from the reported unit |
