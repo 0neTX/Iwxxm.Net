@@ -1,0 +1,3 @@
+# Example outputs: binary GeoPackage files, GeoJSON with LF line endings on every platform.
+docs/examples/*.gpkg binary
+docs/examples/*.geojson text eol=lf
