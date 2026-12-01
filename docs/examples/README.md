@@ -42,7 +42,7 @@ tools/generate-examples.sh
 | `sigmet-A6-2-TC.geojson` | 4571 | 3 | | | |
 | `sigmet-A6-2-TC.gpkg` | 114688 | | `iwxxm_points` (2), `iwxxm_polygons` (1) | `sigmet_volumes`, `tropical_cyclone_centres` | 3 |
 | `sigwx-swh-2025-2.geojson` | 3837 | 5 | | | |
-| `sigwx-swh-2025-2.gpkg` | 159744 | | `iwxxm_points` (3), `iwxxm_lines` (1), `iwxxm_polygons` (1) | `jetstream_axes`, `jetstream_symbols`, `clouds`, `tropopause_spot_heights`, `volcanoes` | 3 |
+| `sigwx-swh-2025-2.gpkg` | 163840 | | `iwxxm_points` (3), `iwxxm_lines` (1), `iwxxm_polygons` (1) | `jetstream_axes`, `jetstream_symbols`, `clouds`, `tropopause_spot_heights`, `volcanoes` | 3 |
 | `WAFS-Example.geojson` | 12199 | 14 | | | |
 | `WAFS-Example.gpkg` | 204800 | | `iwxxm_points` (9), `iwxxm_lines` (1), `iwxxm_polygons` (4) | `jetstream_axes`, `jetstream_symbols`, `clouds`, `turbulence`, `icing`, `tropopause_contours`, `volcanoes`, `tropical_cyclones`, `sandstorms`, `radiation_incidents` | 3 |
 
