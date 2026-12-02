@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0-rc.3] - 2026-12-02
+
 ### Added
 
 - **Documentation: the example GeoPackages are written again** (`tools/generate-examples.sh`): the three files that have views with a circle centre (`sigmet-A6-2-TC`, `sigwx-swh-2025-2`, `WAFS-Example`) now have `center_lon` and `center_lat`; the GeoJSON files and the other two GeoPackages are byte-identical to before.
