@@ -2,8 +2,8 @@
 # Applies the QGIS styles of docs/assets/qgis to the layers of a GeoPackage with QGIS (headless, through its Python API) and renders
 # one chart of it to a PNG. Not part of the unit tests and not a dependency of any project: it needs podman and a local QGIS image.
 #
-# What it does (see check-qgis-styles.py): for every style whose view is a layer of the file, loads the layer, applies the QML, checks
-# that every expression of the style (rule filters, labels) parses, only uses fields the layer has and evaluates on every feature, and
+# What it does (see check-qgis-styles.py): for every style whose view is a layer of the file, loads the layer, checks that it has the geometry
+# type the style is for, applies the QML, checks that every expression of the style (rule filters, labels) parses, only uses fields the layer has and evaluates on every feature, and
 # that the layer draws something; then draws the layers together for one chart (the earliest valid_from_utc of the file, or
 # CHART_START=2099-01-01T12:00:00) into chart.png. Exit status 0 only when every check passes.
 #

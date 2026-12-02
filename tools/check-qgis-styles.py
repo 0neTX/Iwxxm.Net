@@ -5,7 +5,7 @@ Usage: check-qgis-styles.py <file.gpkg> <styles-directory> <output-directory>
 
 For every <view>.qml in the styles directory whose view is a layer of the file:
 
-1. the layer loads (it is valid and has the geometry type the style is for);
+1. the layer loads (it is valid) and has the geometry type the style is for (point, line or polygon);
 2. the style loads (loadNamedStyle succeeds) and gives the layer a renderer of the expected kind, and, when the QML has labels, labels;
 3. every expression of the style (the filter of each rule, the label expression) parses, only refers to fields the layer has, and
    evaluates without an error on every feature of the layer (a value of NULL is allowed: a label may be empty);
@@ -40,6 +40,13 @@ RENDERER_TYPES = {
     "iwxxm_v_jetstream_axes": "RuleRenderer", "iwxxm_v_clouds": "RuleRenderer", "iwxxm_v_turbulence": "RuleRenderer",
     "iwxxm_v_icing": "RuleRenderer", "iwxxm_v_jetstream_symbols": "singleSymbol", "iwxxm_v_tropopause_contours": "singleSymbol",
     "iwxxm_v_volcanoes": "singleSymbol",
+}
+# The geometry type each style is for: a point style applied to a polygon layer would draw nothing useful, and QGIS does not refuse it.
+GEOMETRY_TYPES = {
+    "iwxxm_v_jetstream_axes": Qgis.GeometryType.Line, "iwxxm_v_clouds": Qgis.GeometryType.Polygon,
+    "iwxxm_v_turbulence": Qgis.GeometryType.Polygon, "iwxxm_v_icing": Qgis.GeometryType.Polygon,
+    "iwxxm_v_tropopause_contours": Qgis.GeometryType.Polygon, "iwxxm_v_jetstream_symbols": Qgis.GeometryType.Point,
+    "iwxxm_v_volcanoes": Qgis.GeometryType.Point,
 }
 LABELLED = {"iwxxm_v_jetstream_symbols", "iwxxm_v_tropopause_contours", "iwxxm_v_volcanoes"}
 IMAGE_SIZE = QSize(1600, 880)
@@ -79,6 +86,8 @@ def renderer_rules(renderer):
 
 def style_problems(layer, name, qml):
     problems = []
+    if layer.geometryType() != GEOMETRY_TYPES[name]:
+        return ["the layer has the geometry type %s, the style is for %s" % (layer.geometryType().name, GEOMETRY_TYPES[name].name)]
     message, ok = layer.loadNamedStyle(qml)
     if not ok:
         return ["loadNamedStyle failed: %s" % message]
@@ -165,14 +174,18 @@ def chart(path, styles, output, names):
     ordered = [n for n in CHART_ORDER if n in names]
     layers = []
     start = os.environ.get("CHART_START")
+    earliest = None
     for name in reversed(ordered):  # QGIS draws the first layer of the list on top
         layer = open_layer(path, name)
         layer.loadNamedStyle(os.path.join(styles, name + ".qml"))
-        if start is None:
-            column = layer.fields().indexOf("valid_from_utc")
-            value = layer.minimumValue(column)
-            start = value.toString("yyyy-MM-ddTHH:mm:ss") if hasattr(value, "toString") else None
+        column = layer.fields().indexOf("valid_from_utc")
+        value = layer.minimumValue(column) if column >= 0 else None
+        # The earliest valid_from_utc of all the layers that have one.
+        if isinstance(value, QDateTime) and value.isValid() and (earliest is None or value < earliest):
+            earliest = value
         layers.append(layer)
+    if start is None and earliest is not None:
+        start = earliest.toString("yyyy-MM-ddTHH:mm:ss")
     if not start:
         print("FAIL chart: no valid_from_utc to choose a chart")
         return 1
