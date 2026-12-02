@@ -279,7 +279,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
 
                 using (System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(record.Json))
                 {
-                    foreach (GeoPackageViewColumn column in view.Columns.Where(c => c.Keys.Count == 1))
+                    foreach (GeoPackageViewColumn column in view.Columns.Where(c => c.Keys.Count == 1 && !IsElementOfArray(c)))
                     {
                         if (column.Keys.Count != 1 || !document.RootElement.TryGetProperty(column.Keys[0], out System.Text.Json.JsonElement value))
                             continue;
@@ -310,6 +310,10 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
 
             AssertNone(problems);
         }
+
+        // center_lon and center_lat read one number of the array of the key: the key's own kind is an array.
+        private static bool IsElementOfArray(GeoPackageViewColumn column) =>
+            column.Normalisation != null && column.Normalisation.StartsWith("element", StringComparison.Ordinal);
 
         private static void AssertNone(IEnumerable<string> problems)
         {
@@ -395,8 +399,13 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                     insert.ExecuteNonQuery();
                 }
 
-                string? text = Scalar(connection, $"SELECT \"{column}\" FROM \"{definition.Name}\"");
-                return text == null ? (double?)null : double.Parse(text, CultureInfo.InvariantCulture);
+                // The value itself, not its text: on .NET Framework and Mono a double converts to 15 digits, which would lose the 17 of a coordinate.
+                using (SqliteCommand select = connection.CreateCommand())
+                {
+                    select.CommandText = $"SELECT \"{column}\" FROM \"{definition.Name}\"";
+                    object? value = select.ExecuteScalar();
+                    return value == null || value is DBNull ? (double?)null : Convert.ToDouble(value, CultureInfo.InvariantCulture);
+                }
             }
         }
 
@@ -543,6 +552,26 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             }
 
             Assert.True(columns >= 15, "the flight level columns were not found");
+        }
+
+        // The circle centre: the array stays in `center`, and its two numbers are also in center_lon and center_lat, exactly.
+        [Fact]
+        public void TheCircleCentre_IsAlsoTwoNumbers_InEveryViewThatHasIt()
+        {
+            string[] views = GeoPackageViewRegistry.Views.Where(v => v.Columns.Any(c => c.Name == "center")).Select(v => v.Name.Substring(GeoPackageViewDefinition.NamePrefix.Length)).ToArray();
+            Assert.Equal(new[] { "airmet_volumes", "clouds", "icing", "sigmet_volumes", "space_weather_regions", "tca_cumulonimbus_clouds", "turbulence", "vaa_ash_clouds" }, views.OrderBy(v => v, StringComparer.Ordinal));
+
+            foreach (string view in views)
+            {
+                Assert.True(ViewNamed(view).Columns.Any(c => c.Name == "center_lon" && c.SqlType == "REAL"), view);
+                Assert.Equal(-77.7752162, Evaluate(view, "center_lon", "{\"center\":[-77.7752162,23.25]}"));
+                Assert.Equal(23.25, Evaluate(view, "center_lat", "{\"center\":[-77.7752162,23.25]}"));
+                // 17 significant digits: the numbers the JSON writer produces are read back exactly.
+                Assert.Equal(-179.99999999999997, Evaluate(view, "center_lon", "{\"center\":[-179.99999999999997,89.12345678901234]}"));
+                Assert.Equal(89.12345678901234, Evaluate(view, "center_lat", "{\"center\":[-179.99999999999997,89.12345678901234]}"));
+                Assert.Null(Evaluate(view, "center_lon", "{\"radius\":5}"));
+                Assert.Null(Evaluate(view, "center_lat", "{\"radius\":5}"));
+            }
         }
 
         [Fact]

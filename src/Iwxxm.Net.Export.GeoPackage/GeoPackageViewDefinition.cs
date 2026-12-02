@@ -335,6 +335,14 @@ namespace Iwxxm.Net.Export.GeoPackage
             return this;
         }
 
+        /// <summary>One number of an array property (<c>$.key[index]</c>) as a <c>REAL</c> column, without any conversion; the array stays as it is in its own column.</summary>
+        private GeoPackageViewBuilder Element(string key, int index, string name, string alias, string description)
+        {
+            string expression = Extract(key).Replace("')", "[" + index.ToString(CultureInfo.InvariantCulture) + "]')");
+            AddColumn(name, "REAL", Cast(expression, "REAL"), new[] { key }, "`" + key + "` (element " + index.ToString(CultureInfo.InvariantCulture) + ")", "element " + index.ToString(CultureInfo.InvariantCulture) + " of the array as is", alias, description);
+            return this;
+        }
+
         /// <summary>
         /// The keys of a feature built from a surface (the GeoJSON features built from a surface): the centre and radius of a circle,
         /// as columns, and the notes about how the polygon was built, which are not promoted.
@@ -343,6 +351,8 @@ namespace Iwxxm.Net.Export.GeoPackage
         public GeoPackageViewBuilder Surface(bool severalPatches = false)
         {
             Json("center", "Circle centre", "Centre [longitude, latitude] of the circle the polygon approximates; NULL when the area was not a circle");
+            Element("center", 0, "center_lon", "Circle centre longitude", "Longitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle");
+            Element("center", 1, "center_lat", "Circle centre latitude", "Latitude of the centre of the circle the polygon approximates, in decimal degrees (WGS 84); NULL when the area was not a circle");
             Length("radius", "Circle radius");
             _groups.Add(new GeoPackageViewKeyGroup("circleSegments", new[] { "circleSegments" }));
             _notPromoted["circleSegments"] = "the fixed number of segments of the polygon that approximates a circle: " + SurfaceNoteReason;

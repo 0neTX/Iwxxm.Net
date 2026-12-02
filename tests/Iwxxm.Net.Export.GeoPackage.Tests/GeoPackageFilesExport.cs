@@ -106,13 +106,16 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         // How the validation reads a column: a value compared with the properties JSON (text, real, integer, flag, json, instant),
-        // or a normalised value it computes again from the reported value and unit (kt, fl, m).
+        // a number of an array of it (lon, lat: the centre of a circle), or a normalised value it computes again from the reported value
+        // and unit (kt, fl, m).
         private static string KindOf(GeoPackageViewColumn column)
         {
             if (column.Keys.Count == 2)
                 return column.Name.Substring(column.Name.LastIndexOf('_') + 1);
             if (column.Normalisation == null)
                 return column.SqlType.ToLowerInvariant();
+            if (column.Normalisation.StartsWith("element", StringComparison.Ordinal))
+                return column.Name == "center_lon" ? "lon" : "lat";
 
             return column.Normalisation.StartsWith("boolean", StringComparison.Ordinal) ? "flag"
                 : column.Normalisation.StartsWith("JSON", StringComparison.Ordinal) ? "json"
