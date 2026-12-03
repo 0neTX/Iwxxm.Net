@@ -61,7 +61,7 @@ Install directly from NuGet.org:
 ```bash
 dotnet add package Iwxxm.Net
 dotnet add package Iwxxm.Net.Validation.Saxon   # optional: the complete official Schematron
-dotnet add package Iwxxm.Net.Export.GeoPackage --version 1.1.0-rc.1  # optional, prerelease: export to OGC GeoPackage (.gpkg); brings SQLite
+dotnet add package Iwxxm.Net.Export.GeoPackage --version 1.1.0-rc.2  # optional, prerelease: export to OGC GeoPackage (.gpkg); brings SQLite
 ```
 
 If your environment does not have `nuget.org` configured as a source, add it once:
@@ -76,9 +76,9 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 
-**`Iwxxm.Net.Export.GeoPackage` is published as a prerelease, `1.1.0-rc.1`**, together with `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon` `1.1.0-rc.1` (NuGet.org and GitHub Packages). Install it with `--version 1.1.0-rc.1` or `--prerelease`; the latest stable version of the other two packages is still `1.0.0`, which the add-on does not work with (see below), so when you also reference them, use the same prerelease version (`dotnet add package Iwxxm.Net --version 1.1.0-rc.1`).
+**`Iwxxm.Net.Export.GeoPackage` is published as a prerelease, `1.1.0-rc.2`** (after `1.1.0-rc.1`; `rc.2` adds the typed views), together with `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon` `1.1.0-rc.2` (NuGet.org and GitHub Packages). Install it with `--version 1.1.0-rc.2` or `--prerelease`; the latest stable version of the other two packages is still `1.0.0`, which the add-on does not work with (see below), so when you also reference them, use the same prerelease version (`dotnet add package Iwxxm.Net --version 1.1.0-rc.2`).
 
-**Version coupling.** The add-on reads internals of `Iwxxm.Net` that only the version it was built against makes visible to it. Its dependency on `Iwxxm.Net` is a lower bound (`>= 1.1.0-rc.1`, the version it ships with), and it never works with `Iwxxm.Net` 1.0.0, which does not grant that access: NuGet restore refuses the combination (`NU1605`), and if that is silenced an export fails with `GEOPACKAGE-EXPORT-ERROR` and a message that says so (both checked with the published `1.1.0-rc.1`). The packages are released together with the same version.
+**Version coupling.** The add-on reads internals of `Iwxxm.Net` that only the version it was built against makes visible to it. Its dependency on `Iwxxm.Net` is a lower bound (`>= 1.1.0-rc.2` for `1.1.0-rc.2`, the version it ships with), and it never works with `Iwxxm.Net` 1.0.0, which does not grant that access: NuGet restore refuses the combination (`NU1605`), and if that is silenced an export fails with `GEOPACKAGE-EXPORT-ERROR` and a message that says so (both checked with the published `1.1.0-rc.1`, and with `1.1.0-rc.2` in the maintainer's smoke test). The packages are released together with the same version.
 
 **Size of the GeoPackage package.** The package itself is small, but restoring it downloads about 19 MB, 95% of it the native SQLite libraries for every supported platform (`SQLitePCLRaw.lib.e_sqlite3`). They end up in the application's `runtimes/` folder. Applications that do not export GeoPackages should not reference it. On .NET Framework there are extra steps; read [the notes in the guide](docs/GUIDE.md#net-framework-and-native-sqlite) before relying on it there.
 
@@ -158,12 +158,15 @@ written: sigmet.gpkg
 
 The file has `iwxxm_points`, `iwxxm_lines` and `iwxxm_polygons` tables (only those that have rows), an `iwxxm_attributes` table for features without geometry, and `iwxxm_reports` and `iwxxm_metadata`. Each feature row keeps the GeoJSON properties as JSON text, with the issue time and, for SIGWX, SIGMET, AIRMET and TAF, the validity period in `DATETIME` columns. By default the file also has the `gpkg_schema` extension (an alias, a title and a description for every column, and the JSON type of `properties`, which GDAL and QGIS read as field aliases, comments and a JSON field); pass options without `GeoPackageContent.SchemaExtension` to leave it out for a strict reader. It also has typed views (`iwxxm_v_*`, one per group of feature types, with a typed column for every property, the units as reported and exact normalised columns such as `wind_kt` and `level_fl`), so a GIS can filter and style without JSON expressions; they need SQLite's JSON functions, and `GeoPackageContent.TypedViews` is the flag that turns them off. The output is deterministic: no timestamp comes from the clock. Table layout, options, the .NET Framework requirements and what is not included are in the [guide](docs/GUIDE.md#8b-geopackage-export) and the [reference](docs/REFERENCE.md#geopackage-tables-and-columns).
 
+Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open without installing anything, are in [docs/examples](docs/examples/README.md). Recipes for opening them in QGIS and GDAL (filtering one chart of a multi-chart bulletin, flight levels or metres) are in [docs/QGIS.md](docs/QGIS.md).
+
 ## Documentation
 
 | Document | What is in it |
 | :--- | :--- |
 | [Getting started guide](docs/GUIDE.md) | A didactic tour: pipeline, `Result<T>`, document types, validation, GeoJSON, CSV and GeoPackage export, value objects, and worked SIGWX (jet streams, clouds), METAR/TAF and SIGMET examples. |
 | [Reference](docs/REFERENCE.md) | One example per product family, the composition root and ports, the GeoPackage table layout, the complete error-code table (every stable code, checked against the source by a test), value-object catalogue and namespace map. |
+| [QGIS and GDAL recipes](docs/QGIS.md) | Filter one chart of a multi-chart bulletin, flight levels or metres, and what to watch for in the typed views. |
 | [Documentation index](docs/README.md) | The map of everything under `docs/`. |
 | [Contributing](CONTRIBUTING.md) | Pull request workflow, local setup, architecture rules, how to add a report family, golden-master tests. |
 | [Code of conduct](CODE_OF_CONDUCT.md) | Contributor Covenant v2.1 community standards and reporting guidelines. |
