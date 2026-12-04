@@ -707,10 +707,10 @@ A [GeoPackage](https://www.geopackage.org/) (`.gpkg`) is an OGC standard SQLite 
 Files written by the default options for five sample documents, to open before you write any code, are in [examples](examples/README.md); recipes for GDAL and QGIS (one chart of a multi-chart bulletin, flight levels or metres, what to watch for) are in [QGIS.md](QGIS.md).
 
 ```bash
-dotnet add package Iwxxm.Net.Export.GeoPackage --version 1.1.0-rc.2
+dotnet add package Iwxxm.Net.Export.GeoPackage --version 1.1.0-rc.3
 ```
 
-The package is published as a prerelease, `1.1.0-rc.2` (after `1.1.0-rc.1`; `rc.2` adds the typed views), on NuGet.org and GitHub Packages, together with `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon` `1.1.0-rc.2` (`--prerelease` also finds it). Restoring it brings `Iwxxm.Net` `1.1.0-rc.2`; the latest stable `Iwxxm.Net` is `1.0.0`, so if you reference the core yourself use the same prerelease version. The add-on reads internals of `Iwxxm.Net` that only the version it was built against makes visible, and it never works with `Iwxxm.Net` 1.0.0; the two packages are released together with the same version, and the dependency in the package is a lower bound (`>= 1.1.0-rc.2`). With `Iwxxm.Net` 1.0.0 NuGet restore refuses the combination (`NU1605`), and if that is silenced an export fails with `GEOPACKAGE-EXPORT-ERROR` and a message that says the versions do not match.
+The package is published as a prerelease, `1.1.0-rc.3` (after `1.1.0-rc.1` and `1.1.0-rc.2`; `rc.2` added the typed views and `rc.3` adds the circle centre columns `center_lon` and `center_lat`), on NuGet.org and GitHub Packages, together with `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon` `1.1.0-rc.3` (`--prerelease` also finds it). Restoring it brings `Iwxxm.Net` `1.1.0-rc.3`; the latest stable `Iwxxm.Net` is `1.0.0`, so if you reference the core yourself use the same prerelease version. The add-on reads internals of `Iwxxm.Net` that only the version it was built against makes visible, and it never works with `Iwxxm.Net` 1.0.0; the two packages are released together with the same version, and the dependency in the package is a lower bound (`>= 1.1.0-rc.3`). With `Iwxxm.Net` 1.0.0 NuGet restore refuses the combination (`NU1605`), and if that is silenced an export fails with `GEOPACKAGE-EXPORT-ERROR` and a message that says the versions do not match.
 
 SQLite writes to a file, so the main operation takes a path. The `Result<string>` carries the full path of the file written.
 

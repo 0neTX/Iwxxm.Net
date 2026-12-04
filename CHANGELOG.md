@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.0-rc.3] - 2026-12-02
+### Added
+
+- **Documentation: the install commands and the guide name `1.1.0-rc.3`** (the published prerelease), `docs/RELEASING.md` records what that release showed and what is still not verified, and the date of the `1.1.0-rc.3` heading is corrected to 2026-12-03, the day the tag was created and the packages were published (the published packages contain the heading of 2026-12-02).
+
+## [1.1.0-rc.3] - 2026-12-03
 
 ### Added
 
