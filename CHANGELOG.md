@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.0-rc.3] - 2026-12-02
+### Added
+
+- **Documentation: the install commands and the guide name `1.1.0-rc.3`** (the published prerelease), `docs/RELEASING.md` records what that release showed and what is still not verified, and the date of the `1.1.0-rc.3` heading is corrected to 2026-12-03, the day the tag was created and the packages were published (the published packages contain the heading of 2026-12-02). The example GeoPackages in `docs/examples` are written again, so that `iwxxm_metadata` records `library_version` `1.1.0-rc.3` (one byte of each file differs from before; the GeoJSON files are unchanged).
+
+## [1.1.0-rc.3] - 2026-12-03
 
 ### Added
 

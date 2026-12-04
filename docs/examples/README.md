@@ -2,7 +2,7 @@
 
 GeoJSON and GeoPackage files written by Iwxxm.Net for five small IWXXM 2025-2 documents, so that you can look at the output without installing anything.
 
-They are written from the sources of this repository (the content of `1.1.0-rc.2`, which `iwxxm_metadata` records as `library_version`), not downloaded from a package. The XML sources are not copied here; they are test samples:
+They are written from the sources of this repository (the content of `1.1.0-rc.3`, which `iwxxm_metadata` records as `library_version`), not downloaded from a package. The XML sources are not copied here; they are test samples:
 
 | Name | Source XML |
 | :--- | :--- |
@@ -79,7 +79,7 @@ podman run --rm --network none -v "$PWD/docs/examples:/d:ro" \
 
 ## What was checked
 
-For the files in this directory, for the content of `1.1.0-rc.2`:
+For the files in this directory, for the content of `1.1.0-rc.3`:
 
 - `tools/generate-examples.sh` run twice into different directories gives files with identical SHA-256 sums.
 - `ogrinfo -ro -al -so` (GDAL 3.13.3) opens every `.gpkg` and exits with status 0; the layer counts it reports are 16 (`WAFS-Example`), 5 (`metar-A3-1`), 7 (`sigmet-A6-2-TC`), 11 (`sigwx-swh-2025-2`) and 5 (`taf-A5-1`).
