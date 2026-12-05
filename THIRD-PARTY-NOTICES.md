@@ -30,7 +30,7 @@ Facts checked on 2026-11-05. Web pages fetched on that date are marked "(fetched
 6. [SchXslt 1.10.1](#6-schxslt-1101)
 7. [SaxonCS-HE 13.1.0 and its dependencies](#7-saxoncs-he-1310-and-its-dependencies)
    - [7A SQLite, Microsoft.Data.Sqlite and SQLitePCLRaw (GeoPackage package)](#7a-sqlite-microsoftdatasqlite-and-sqlitepclraw-geopackage-package)
-8. [Test and benchmark dependencies (not redistributed)](#8-test-and-benchmark-dependencies-not-redistributed)
+8. [Test, benchmark and demo dependencies (not redistributed)](#8-test-benchmark-and-demo-dependencies-not-redistributed)
 9. [Tooling that is not shipped](#9-tooling-that-is-not-shipped)
 10. [Synthetic large-scale WAFS SIGWX sample (test data)](#10-synthetic-large-scale-wafs-sigwx-sample-test-data)
 11. [Images linked from the documentation](#11-images-linked-from-the-documentation)
@@ -55,7 +55,7 @@ Facts checked on 2026-11-05. Web pages fetched on that date are marked "(fetched
 | SQLite (native, in `SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | no | no | no (NuGet dependency, installed by the consumer) | public domain (not verified from a primary source); see 7A |
 | Microsoft.Data.Sqlite | 10.0.15 | no | no | no (NuGet dependency, installed by the consumer) | MIT (nuspec); see 7A |
 | SQLitePCLRaw (bundle, core, providers, native lib) | 2.1.13 | no | no | no (NuGet dependency, installed by the consumer) | Apache-2.0 (nuspec); see 7A |
-| Test and benchmark packages | various | no | no | no | various; see 8 |
+| Test, benchmark and demo packages | various | no | no | no | various; see 8 |
 
 Nothing third-party is redistributed in binary form other than the embedded resources above. The `Iwxxm.Net` package has
 zero NuGet dependencies; `Iwxxm.Net.Validation.Saxon` declares dependencies on `Iwxxm.Net` and `SaxonCS-HE`;
@@ -427,9 +427,9 @@ nuspec and `.nupkg` contents), read on 2026-11-24. **Not verified**: anything be
 **To be confirmed by the maintainer**: the public-domain status of SQLite (primary source above) and the licence of the
 four `System.*` packages, before the GeoPackage package is published.
 
-## 8. Test and benchmark dependencies (not redistributed)
+## 8. Test, benchmark and demo dependencies (not redistributed)
 
-Used only by `tests/` projects. They are not part of either NuGet package (no packable project references them) and are
+Used only by `tests/` projects and by the demo application (`samples/Iwxxm.Net.Demo`). They are not part of any NuGet package (no packable project references them) and are
 listed for completeness. Licence data comes from the nuspec files in the build container's NuGet cache.
 
 | Package | Version | Used by | Licence | Copyright (nuspec) |
@@ -442,6 +442,7 @@ listed for completeness. Licence data comes from the nuspec files in the build c
 | NetArchTest.Rules | 1.3.2 | architecture tests | no licence in the nuspec; the upstream repository `LICENSE` (<https://raw.githubusercontent.com/BenMorris/NetArchTest/master/LICENSE>, fetched 2026-11-05) is the MIT License, "Copyright (c) 2018 Ben Morris" | Copyright (c) 2021 Ben Morris |
 | Mono.Cecil (dependency of NetArchTest.Rules) | 0.11.3 | architecture tests | nuspec licenseUrl <http://opensource.org/licenses/mit-license.php>; upstream `LICENSE.txt` is MIT, "Copyright (c) 2008 - 2015 Jb Evain" and "Copyright (c) 2008 - 2011 Novell, Inc." (fetched 2026-11-05) | none in the nuspec |
 | System.Text.Json | 9.0.10 | `net48` test target only | MIT | Microsoft Corporation |
+| CsvHelper | 34.1.0 | demo application only (`samples/Iwxxm.Net.Demo`), not distributed in any package | MS-PL OR Apache-2.0 (nuspec license expression) | Copyright © 2009-2026 Josh Close; <https://joshclose.github.io/CsvHelper/> |
 | BenchmarkDotNet (+ .Annotations) | 0.15.8 | benchmarks | MIT | .NET Foundation and contributors |
 | BenchmarkDotNet dependencies: Perfolizer 0.6.1, Pragmastat 3.2.4, Iced 1.21.0, Gee.External.Capstone 2.3.0, Microsoft.Diagnostics.Runtime 3.1.512801, Microsoft.Diagnostics.Tracing.TraceEvent 3.1.21, Microsoft.Diagnostics.NETCore.Client 0.2.410101, Microsoft.CodeAnalysis.* 4.14.0, System.Management 9.0.5 | various | benchmarks | MIT in every nuspec | various |
 | BenchmarkDotNet dependency CommandLineParser | 2.9.1 | benchmarks | `License.md` file in the package | Copyright (c) 2005 - 2020 Giacomo Stelluti Scala & Contributors |

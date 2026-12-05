@@ -4,11 +4,11 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using CsvHelper;
 using Iwxxm.Net;
 using Iwxxm.Net.Export.GeoPackage;
 using Iwxxm.Net.Reports;
 using Iwxxm.Net.Validation.Saxon;
-using Microsoft.VisualBasic.FileIO;
 
 namespace Iwxxm.Net.Demo
 {
@@ -358,25 +358,17 @@ Exit codes:
             return ExitCode.Ok;
         }
 
+        // Counts the data rows of an RFC 4180 text with CsvHelper: the reader takes the first record as the header and does not
+        // return it, a quoted field may hold line breaks and doubled quotes, and an empty line is not a record.
         private static int CountCsvDataRows(string csv)
         {
-            using var reader = new StringReader(csv);
-            using var parser = new TextFieldParser(reader)
-            {
-                TextFieldType = FieldType.Delimited,
-                HasFieldsEnclosedInQuotes = true
-            };
-            parser.SetDelimiters(",");
+            using CsvReader reader = CsvReader.FromText(csv, new CsvReaderOptions { HasHeader = true });
 
-            int records = 0;
-            while (!parser.EndOfData)
-            {
-                parser.ReadFields();
-                records++;
-            }
+            int rows = 0;
+            while (reader.Read())
+                rows++;
 
-            // First record is the header row.
-            return Math.Max(0, records - 1);
+            return rows;
         }
 
         private static int CountFeatures(string geoJson)

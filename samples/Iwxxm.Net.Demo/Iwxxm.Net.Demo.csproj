@@ -22,6 +22,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Counts the data rows of the CSV the demo writes (RFC 4180, quoted fields with line breaks); the version is in Directory.Packages.props. -->
+    <PackageReference Include="CsvHelper" />
     <ProjectReference Include="../../src/Iwxxm.Net/Iwxxm.Net.csproj" />
     <ProjectReference Include="../../src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj" />
     <ProjectReference Include="../../src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj" />
