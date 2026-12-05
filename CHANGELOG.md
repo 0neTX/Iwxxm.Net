@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A minimal sample that uses only `Iwxxm.Net`** (`samples/Iwxxm.Net.Sample.Minimal`): a console program with a single project reference to the core and no package at all; it parses an IWXXM file and prints the report type, the issue time, the warnings and errors and the GeoJSON. A `samples` stage of the `Dockerfile` (`podman build --target samples .`) builds it and the demo in Release with warnings as errors; both stay outside `Iwxxm.Net.slnx`, the test and pack stages and the packages.
 - **Documentation: the README and the guide are written for the stable `1.1.0`**: the install commands have no `--version` or `--prerelease` (`dotnet add package Iwxxm.Net.Export.GeoPackage`), and the version details (why the add-on needs the core it was released with, what NuGet reports when the versions differ, the history of the release candidates) are in `docs/RELEASING.md`, section "The GeoPackage package".
+- **Documentation: the example GeoPackages are written again with `1.1.0`** (`tools/generate-examples.sh`): `iwxxm_metadata` records `library_version` `1.1.0` instead of `1.1.0-rc.3`; the content is otherwise identical (the five GeoJSON files are byte-identical, the `.gpkg` files differ in that row only, which also shifts a few bytes of each file because the text is shorter).
 
 ### Changed
 
