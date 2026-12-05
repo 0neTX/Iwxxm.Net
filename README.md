@@ -174,6 +174,7 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 | [Third-party notices](THIRD-PARTY-NOTICES.md) | Licences and notices of the schemas, code lists, rules and packages that are redistributed or depended on. |
 | [Security policy](SECURITY.md) | Supported versions, how to report a vulnerability privately, scope and secure-usage guidance. |
 | [Changelog](CHANGELOG.md) | Release notes. |
+| [Minimal sample](samples/Iwxxm.Net.Sample.Minimal/README.md) | A `net10.0` console program that references `Iwxxm.Net` and nothing else (no package at all): parses a file and prints its report type, issue time, diagnostics and GeoJSON. |
 | [Demo console app](samples/Iwxxm.Net.Demo/README.md) | A small `net10.0` consumer (not part of the solution, CI or packages): parses any IWXXM file, prints its data, can export GeoJSON, CSV and GeoPackage (`--geopackage`) and can run the complete official Schematron (`--official-schematron`). |
 
 ## Public namespaces

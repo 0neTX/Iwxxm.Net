@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The smallest consumer of the library: a console application that references Iwxxm.Net and nothing else (no Schematron
+    engine, no SQLite, no other package). The core targets netstandard2.0/2.1, so a net10.0 application picks one of those; a
+    .NET Framework or any other modern project references it the same way. Like the demo it is NOT part of Iwxxm.Net.slnx: it is
+    never packed or tested; the `samples` stage of the Dockerfile builds both samples in Release (see README.md).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Iwxxm.Net.Sample.Minimal</RootNamespace>
+    <AssemblyName>Iwxxm.Net.Sample.Minimal</AssemblyName>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Iwxxm.Net/Iwxxm.Net.csproj" />
+  </ItemGroup>
+
+</Project>

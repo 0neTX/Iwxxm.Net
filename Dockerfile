@@ -190,6 +190,21 @@ WORKDIR /workspace/tests/Iwxxm.Net.Export.GeoPackage.Tests/bin/Release/net48
 RUN mono /opt/xunit-runner/tools/net472/xunit.console.exe Iwxxm.Net.Export.GeoPackage.Tests.dll -nologo -parallel none
 
 # ==============================================================================
+# Stage 5c (optional): samples — builds both console samples in Release with warnings as errors. They are not part of
+# Iwxxm.Net.slnx, so no other stage sees them; nothing is run, tested or packed here. Usage: podman build --target samples .
+# The restore stage has already restored the three packages they reference; the minimal sample has no package at all.
+# ==============================================================================
+FROM restore AS samples
+COPY . .
+RUN for project in samples/Iwxxm.Net.Sample.Minimal/Iwxxm.Net.Sample.Minimal.csproj samples/Iwxxm.Net.Demo/Iwxxm.Net.Demo.csproj; do \
+        dotnet restore "$project" && \
+        dotnet build "$project" \
+            --configuration Release \
+            --no-restore \
+            -p:ContinuousIntegrationBuild=true || exit 1; \
+    done
+
+# ==============================================================================
 # Stage 6: ci — Default runtime stage (exports artifacts only; never publishes)
 # Publishing happens exclusively in the GitHub Actions workflow. A deliberate local
 # publish requires `tools/run-local-ci.sh --publish` (see README); this image never

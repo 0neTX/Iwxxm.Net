@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Runs the containerised CI pipeline locally and exports the packages to ./artifacts.
 #
+# The console samples (samples/) are not part of this pipeline or of the solution; build them with
+# `podman build --target samples .` (docker build works the same): both in Release, warnings as errors, nothing packed.
+#
 # The pipeline never publishes by default. Publishing is reserved for the GitHub Actions
 # workflow. A deliberate local publish requires ALL of:
 #   - the explicit `--publish` flag,

@@ -1,0 +1,49 @@
+# Iwxxm.Net.Sample.Minimal
+
+The smallest program that uses the library: parse one IWXXM 2025-2 file, say what it is, show the warnings and errors, and print the GeoJSON of the document. About 40 lines in [Program.cs](Program.cs).
+
+It needs **nothing but `Iwxxm.Net`**: the project has one `ProjectReference` to the core and no package at all (no Schematron engine, no SQLite). For the exports to GeoPackage, the complete official Schematron and the other options, see the [demo](../Iwxxm.Net.Demo/README.md).
+
+## What it shows
+
+| Step | API |
+| :--- | :--- |
+| Parse a file; the result carries the errors and the warnings, nothing is thrown for a bad document | `IwxxmParser.ParseFile(path)` returns `Result<IwxxmDocument>` |
+| What the document is | `document.ReportType`, `document.IssueTimeUtc` |
+| The document as RFC 7946 GeoJSON | `IwxxmGeoJsonExporter.ToGeoJson(document, GeoJsonExportOptions.Pretty)` |
+
+The exit status is 0 when the document was parsed, 1 when it has errors or the export failed, 2 for a usage error. Warnings and errors are written to standard error, the result to standard output.
+
+## Run it
+
+The repository pins SDK 10 in `global.json`. The sample targets `net10.0`; the library itself targets `netstandard2.0` and `netstandard2.1`, so a classic .NET Framework project (4.6.1 and later) or any modern project references it in the same way (`dotnet add package Iwxxm.Net`).
+
+```bash
+dotnet run --project samples/Iwxxm.Net.Sample.Minimal -c Release -- tests/Iwxxm.Net.Tests/Samples/wmo-examples/sigmet-A6-2-TC.xml
+```
+
+```output
+Report type: TropicalCycloneSigmet
+Issue time:  2012-08-25 16:00:00Z
+GeoJSON:     3 feature(s)
+{
+  "type": "FeatureCollection",
+  ...
+```
+
+With podman only (nothing installed on the host):
+
+```bash
+podman run --rm -v "$PWD":/workspace -w /workspace mcr.microsoft.com/dotnet/sdk:10.0.403 \
+  dotnet run --project samples/Iwxxm.Net.Sample.Minimal -c Release -- tests/Iwxxm.Net.Tests/Samples/wmo-examples/sigmet-A6-2-TC.xml
+```
+
+The build writes `bin/` and `obj/` in the sample folder, which Git ignores.
+
+## Build
+
+Like the demo, it is not part of `Iwxxm.Net.slnx`, the test stages or the packages. Both samples are built in Release, with warnings as errors and without packing, by the `samples` stage of the `Dockerfile`:
+
+```bash
+podman build --target samples .      # docker build works the same
+```

@@ -2,7 +2,9 @@
 
 A small `net10.0` console application that consumes the library the way an application would. It parses one IWXXM 2025-2 file (any report type, a WAFS SIGWX forecast, or a `collect:MeteorologicalBulletin`), prints its structured data and, on request, exports it as GeoJSON, CSV or an OGC GeoPackage file. With `--official-schematron` it validates against the complete official WMO Schematron (165 rules) through the optional `Iwxxm.Net.Validation.Saxon` package.
 
-It is a **sample**, not part of the product: it is not in `Iwxxm.Net.slnx`, the Dockerfile, the CI workflow or the NuGet packages, and `dotnet test` / `dotnet pack` of the repository never see it.
+For the smallest possible program, which uses `Iwxxm.Net` and nothing else, see [Iwxxm.Net.Sample.Minimal](../Iwxxm.Net.Sample.Minimal/README.md).
+
+It is a **sample**, not part of the product: it is not in `Iwxxm.Net.slnx`, the test and pack stages of the Dockerfile, the CI workflow or the NuGet packages, and `dotnet test` / `dotnet pack` of the repository never see it. The `samples` stage of the Dockerfile (`podman build --target samples .`) builds it, and the minimal sample, in Release without packing them.
 
 ## What it demonstrates
 
