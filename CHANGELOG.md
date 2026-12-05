@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`Iwxxm.Net.Export.GeoPackage` depends on the exact version of `Iwxxm.Net`**: the nuspec of the add-on now has `Iwxxm.Net [version]` (for example `[1.2.0]`), the version the two packages are packed with, instead of the lower bound `>= version` that NuGet writes for a project reference. The add-on reads internals of the core through `InternalsVisibleTo` and fails at run time (`GEOPACKAGE-EXPORT-ERROR`) with another version, which the lower bound did not prevent. With a later core referenced directly, NuGet restore now warns (`NU1608`) instead of staying silent; with an earlier one it fails (`NU1605`, as before). The range is produced from the build version by a target in the add-on project, not written by hand; the `pack` stage of the `Dockerfile` checks it. Packages published up to `1.1.0` keep the lower bound.
+
 ## [1.1.0] - 2026-12-04
 
 First stable release of the 1.1 line. The packages are the code of `1.1.0-rc.3`: nothing in the library changed since that candidate (only documentation and the example outputs did). The details of each change are in the sections of the release candidates below; this is what 1.1.0 adds to 1.0.0.
