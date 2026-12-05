@@ -34,11 +34,20 @@
     <PackageReleaseNotes>See CHANGELOG.md at $(PackageProjectUrl)/blob/main/CHANGELOG.md for the release notes of this version.</PackageReleaseNotes>
 
     <!-- NuGet Package Validation: `dotnet pack` checks that each package is consistent across its target frameworks (for
-         example netstandard2.0 vs netstandard2.1 API differences). It is set unconditionally: the validation only runs as
-         part of pack, which the non-packable projects never run, and a condition on IsPackable would always be false here
-         because the projects set IsPackable after this file is evaluated. No baseline is used, by decision
-         (PackageValidationBaselineVersion is not set anywhere): breaking API changes against earlier releases are NOT checked. -->
+         example netstandard2.0 vs netstandard2.1 API differences) and, with a baseline, that its public API did not break
+         against the previous release. It is set unconditionally: the validation only runs as part of pack, which the
+         non-packable projects never run, and a condition on IsPackable would always be false here because the projects set
+         IsPackable after this file is evaluated. -->
     <EnablePackageValidation>true</EnablePackageValidation>
+
+    <!-- The baseline of the validation: the previous stable release of each package, which restore downloads from NuGet.org (so the
+         restore needs access to it): 1.0.0 for the core and the Saxon package, and 1.1.0, the first stable version, for the
+         GeoPackage add-on (it has no 1.0.0). Before each stable release raise all three to the version being superseded (see
+         docs/RELEASING.md). Test projects are not packed and are not matched. A break in the API is an error of dotnet pack: record a justified
+         exception in a CompatibilitySuppressions.xml next to the project, never a silent suppression. -->
+    <GeoPackageBaselineVersion>1.1.0</GeoPackageBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'Iwxxm.Net' Or '$(MSBuildProjectName)' == 'Iwxxm.Net.Validation.Saxon'">1.0.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'Iwxxm.Net.Export.GeoPackage' And '$(GeoPackageBaselineVersion)' != ''">$(GeoPackageBaselineVersion)</PackageValidationBaselineVersion>
 
     <!-- Symbol Package (.snupkg) & SourceLink Best Practices -->
     <IncludeSymbols>true</IncludeSymbols>

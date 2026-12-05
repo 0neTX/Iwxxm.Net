@@ -2,7 +2,9 @@
 
 A small `net10.0` console application that consumes the library the way an application would. It parses one IWXXM 2025-2 file (any report type, a WAFS SIGWX forecast, or a `collect:MeteorologicalBulletin`), prints its structured data and, on request, exports it as GeoJSON, CSV or an OGC GeoPackage file. With `--official-schematron` it validates against the complete official WMO Schematron (165 rules) through the optional `Iwxxm.Net.Validation.Saxon` package.
 
-It is a **sample**, not part of the product: it is not in `Iwxxm.Net.slnx`, the Dockerfile, the CI workflow or the NuGet packages, and `dotnet test` / `dotnet pack` of the repository never see it.
+For the smallest possible program, which uses `Iwxxm.Net` and nothing else, see [Iwxxm.Net.Sample.Minimal](../Iwxxm.Net.Sample.Minimal/README.md).
+
+It is a **sample**, not part of the product: it is in `Iwxxm.Net.slnx`, so the solution build of the Dockerfile and of the CI workflow compiles it (Release, warnings as errors), but it is never run, tested, packed or covered, and it is not in any NuGet package.
 
 ## What it demonstrates
 
@@ -19,7 +21,7 @@ Values the message does not carry are shown as `-`; nothing is defaulted.
 
 ## Build and run
 
-The repository pins SDK 10 in `global.json`; the sample targets `net10.0` because the optional `Iwxxm.Net.Validation.Saxon` project it references only targets `net10.0` (SaxonCS-HE 13.x ships a single `net10.0` asset). It also references the optional `Iwxxm.Net.Export.GeoPackage` project, which brings `Microsoft.Data.Sqlite` and the native SQLite binaries (about 19 MB of packages, in `runtimes/<rid>/native/` of the output folder) for `--geopackage`; the core library still has no dependency. The core library still targets `netstandard2.0`/`2.1`. SaxonCS-HE restores transitively through that project reference (its version is pinned centrally in `Directory.Packages.props`), so building needs network access once, to restore it and the SQLite packages.
+The repository pins SDK 10 in `global.json`; the sample targets `net10.0` because the optional `Iwxxm.Net.Validation.Saxon` project it references only targets `net10.0` (SaxonCS-HE 13.x ships a single `net10.0` asset). It also references the optional `Iwxxm.Net.Export.GeoPackage` project, which brings `Microsoft.Data.Sqlite` and the native SQLite binaries (about 19 MB of packages, in `runtimes/<rid>/native/` of the output folder) for `--geopackage`; the core library still has no dependency. The demo itself has one package of its own, `CsvHelper` (it counts the rows of the CSV it writes); it is a dependency of the demo only and is not distributed in any package (see `THIRD-PARTY-NOTICES.md`). The core library still targets `netstandard2.0`/`2.1`. SaxonCS-HE restores transitively through that project reference (its version is pinned centrally in `Directory.Packages.props`), so building needs network access once, to restore it and the SQLite packages.
 
 The sample sets `InvariantGlobalization` to `false`: SaxonCS resolves the `en` culture and the official Schematron cannot be compiled in globalization-invariant mode. The Debian-based `runtime` image includes ICU, so no extra package is needed.
 

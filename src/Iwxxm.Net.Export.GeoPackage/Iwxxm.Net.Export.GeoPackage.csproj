@@ -25,4 +25,18 @@
     <InternalsVisibleTo Include="Iwxxm.Net.Export.GeoPackage.Tests" />
   </ItemGroup>
 
+  <!--
+    The add-on reads internals of Iwxxm.Net through InternalsVisibleTo, which only the core it was built against grants, and fails
+    at run time with another version. NuGet writes the dependency of a ProjectReference as a lower bound (version="1.1.0" means
+    ">= 1.1.0"), which would let a later core be restored. After NuGet has collected the versions of the referenced projects,
+    this target turns each one into an exact range ("[1.1.0]"), so the nuspec says "Iwxxm.Net [version]" with the version the
+    two packages are packed with, never a number written here. _GetProjectReferenceVersions and _ProjectReferencesWithVersions
+    are internal to the NuGet pack targets: the pack stage of the Dockerfile and the workflow check the result.
+  -->
+  <Target Name="UseExactVersionOfProjectReferencesInNuspec" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)" Condition="!$([System.String]::Copy('%(ProjectVersion)').StartsWith('['))" ProjectVersion="[%(ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+
 </Project>
