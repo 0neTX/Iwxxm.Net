@@ -6,8 +6,8 @@
     Iwxxm.Net.Validation.Saxon package (the complete official WMO Schematron, enabled with the official-schematron option) only
     targets net10.0; SaxonCS-HE restores transitively through that project reference, with the version pinned centrally
     in Directory.Packages.props. The optional Iwxxm.Net.Export.GeoPackage package (the geopackage option) brings
-    Microsoft.Data.Sqlite and the native SQLite binaries into the output folder the same way; the core stays dependency-free. It is deliberately NOT part of Iwxxm.Net.slnx, the test and pack stages or the packages:
-    it is never packed, tested or covered. The `samples` stage of the Dockerfile builds it in Release; build it explicitly otherwise (see README.md).
+    Microsoft.Data.Sqlite and the native SQLite binaries into the output folder the same way; the core stays dependency-free. It is part of Iwxxm.Net.slnx, so the solution build (Dockerfile, CI workflow) compiles it in Release with warnings as
+    errors, but it is never packed (IsPackable is false), tested or covered (see README.md).
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

@@ -17,6 +17,8 @@ COPY global.json nuget.config Directory.Build.props Directory.Packages.props Iwx
 COPY src/Iwxxm.Net/Iwxxm.Net.csproj ./src/Iwxxm.Net/
 COPY src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj ./src/Iwxxm.Net.Validation.Saxon/
 COPY src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj ./src/Iwxxm.Net.Export.GeoPackage/
+COPY samples/Iwxxm.Net.Demo/Iwxxm.Net.Demo.csproj ./samples/Iwxxm.Net.Demo/
+COPY samples/Iwxxm.Net.Sample.Minimal/Iwxxm.Net.Sample.Minimal.csproj ./samples/Iwxxm.Net.Sample.Minimal/
 COPY tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj ./tests/Iwxxm.Net.Tests/
 COPY tests/Iwxxm.Net.Validation.Saxon.Tests/Iwxxm.Net.Validation.Saxon.Tests.csproj ./tests/Iwxxm.Net.Validation.Saxon.Tests/
 COPY tests/Iwxxm.Net.Export.GeoPackage.Tests/Iwxxm.Net.Export.GeoPackage.Tests.csproj ./tests/Iwxxm.Net.Export.GeoPackage.Tests/
@@ -26,7 +28,9 @@ RUN dotnet restore Iwxxm.Net.slnx
 
 # ==============================================================================
 # Stage 2: build — Release Build (TreatWarningsAsErrors)
-# Architecture boundaries are enforced at IL level by HexagonalArchitectureTests (test stage).
+# Architecture boundaries are enforced at IL level by HexagonalArchitectureTests (test stage). The solution includes the two
+# console samples (samples/), so this build compiles them too, with warnings as errors; they are never tested or packed
+# (IsPackable is false, and the test and pack stages work by project path).
 # ==============================================================================
 FROM restore AS build
 ARG PACKAGE_VERSION=1.0.0-rc.1
@@ -189,21 +193,6 @@ WORKDIR /workspace/tests/Iwxxm.Net.Export.GeoPackage.Tests/bin/Release/net48
 # adapter on Windows reads it too: confirmed on a hosted windows-latest runner). With shadow copy the runner copies the test assemblies to a temporary directory without
 # the runtimes/<rid>/native folder the bundled SQLite is loaded from, and 417 of the 787 tests fail ("Library e_sqlite3 not found").
 RUN mono /opt/xunit-runner/tools/net472/xunit.console.exe Iwxxm.Net.Export.GeoPackage.Tests.dll -nologo -parallel none
-
-# ==============================================================================
-# Stage 5c (optional): samples — builds both console samples in Release with warnings as errors. They are not part of
-# Iwxxm.Net.slnx, so no other stage sees them; nothing is run, tested or packed here. Usage: podman build --target samples .
-# The restore stage has already restored the three packages they reference; the minimal sample has no package at all.
-# ==============================================================================
-FROM restore AS samples
-COPY . .
-RUN for project in samples/Iwxxm.Net.Sample.Minimal/Iwxxm.Net.Sample.Minimal.csproj samples/Iwxxm.Net.Demo/Iwxxm.Net.Demo.csproj; do \
-        dotnet restore "$project" && \
-        dotnet build "$project" \
-            --configuration Release \
-            --no-restore \
-            -p:ContinuousIntegrationBuild=true || exit 1; \
-    done
 
 # ==============================================================================
 # Stage 6: ci — Default runtime stage (exports artifacts only; never publishes)

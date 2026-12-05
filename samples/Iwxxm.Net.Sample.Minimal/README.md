@@ -42,8 +42,4 @@ The build writes `bin/` and `obj/` in the sample folder, which Git ignores.
 
 ## Build
 
-Like the demo, it is not part of `Iwxxm.Net.slnx`, the test stages or the packages. Both samples are built in Release, with warnings as errors and without packing, by the `samples` stage of the `Dockerfile`:
-
-```bash
-podman build --target samples .      # docker build works the same
-```
+Like the demo, it is in `Iwxxm.Net.slnx`, so the solution build compiles both samples in Release with warnings as errors, in the CI workflow (Ubuntu and Windows) and in the `build` stage of the `Dockerfile` (`podman build --target build .`). They are never run, tested or packed, and are in no NuGet package.

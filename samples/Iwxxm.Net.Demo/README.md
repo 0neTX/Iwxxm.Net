@@ -4,7 +4,7 @@ A small `net10.0` console application that consumes the library the way an appli
 
 For the smallest possible program, which uses `Iwxxm.Net` and nothing else, see [Iwxxm.Net.Sample.Minimal](../Iwxxm.Net.Sample.Minimal/README.md).
 
-It is a **sample**, not part of the product: it is not in `Iwxxm.Net.slnx`, the test and pack stages of the Dockerfile, the CI workflow or the NuGet packages, and `dotnet test` / `dotnet pack` of the repository never see it. The `samples` stage of the Dockerfile (`podman build --target samples .`) builds it, and the minimal sample, in Release without packing them.
+It is a **sample**, not part of the product: it is in `Iwxxm.Net.slnx`, so the solution build of the Dockerfile and of the CI workflow compiles it (Release, warnings as errors), but it is never run, tested, packed or covered, and it is not in any NuGet package.
 
 ## What it demonstrates
 
