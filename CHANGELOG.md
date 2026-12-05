@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
+Patch release. The library code does not change; the only change that reaches a package is the nuspec of `Iwxxm.Net.Export.GeoPackage`, which now depends on the exact version of `Iwxxm.Net` (`[1.1.1]`) instead of a lower bound (`>= 1.1.0` in 1.1.0), because the add-on reads internals of the core and fails at run time when the two versions differ. The rest is samples, documentation and build checks. Use the same version of both packages.
+
 ### Added
 
 - **A minimal sample that uses only `Iwxxm.Net`** (`samples/Iwxxm.Net.Sample.Minimal`): a console program with a single project reference to the core and no package at all; it parses an IWXXM file and prints the report type, the issue time, the warnings and errors and the GeoJSON. Both samples are in `Iwxxm.Net.slnx`, so the solution build of the CI workflow (Ubuntu and Windows) and of the `Dockerfile` compiles them in Release with warnings as errors; they are never tested or packed (they are not packable, and the test and pack steps work by project path).
