@@ -7,9 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+First stable release of the 1.1 line. The packages are the code of `1.1.0-rc.3`: nothing in the library changed since that candidate (only documentation and the example outputs did). The details of each change are in the sections of the release candidates below; this is what 1.1.0 adds to 1.0.0.
+
 ### Added
 
+- **`Iwxxm.Net.Export.GeoPackage`**, a new optional package that writes a parsed document to an OGC GeoPackage (GeoPackage 1.3 or 1.4): one feature table per geometry kind, attribute, report and metadata tables, the `gpkg_schema` extension (aliases, comments, JSON type of `properties`) and up to 24 typed views (`iwxxm_v_*`) with one column per property (`wind_kt`, `level_fl`, `valid_from_utc`, `center_lon`, and so on). It needs the same version of `Iwxxm.Net` and the SQLite JSON functions to read the views. See 1.1.0-rc.1, 1.1.0-rc.2 and 1.1.0-rc.3.
+- **Validity period and isotach levels in the GeoJSON export**: `validFromUtc` and `validUntilUtc` on the features of SIGWX, SIGMET and AIRMET, and `lowerIsotachLevel` and `upperIsotachLevel` on the jet stream wind symbols (see 1.1.0-rc.1).
+- **Documentation and tooling**: sections on the CSV and GeoPackage exports in the guide, `docs/QGIS.md` with recipes, seven QGIS styles, example GeoJSON and GeoPackage outputs in `docs/examples/`, and the tools that check them (`tools/validate-geopackage-*.sh`, `tools/check-qgis-styles.sh`, `tools/generate-examples.sh`).
 - **Documentation: the install commands and the guide name `1.1.0-rc.3`** (the published prerelease), `docs/RELEASING.md` records what that release showed and what is still not verified, and the date of the `1.1.0-rc.3` heading is corrected to 2026-12-03, the day the tag was created and the packages were published (the published packages contain the heading of 2026-12-02). The example GeoPackages in `docs/examples` are written again, so that `iwxxm_metadata` records `library_version` `1.1.0-rc.3` (one byte of each file differs from before; the GeoJSON files are unchanged).
+
+### Fixed
+
+- A lobe a few metres across the antimeridian was dropped in the GeoJSON export; the JSON number formatting threw on .NET Framework near `double.MaxValue`; NuGet Package Validation was configured but never ran (see 1.1.0-rc.1).
+
+### Notes
+
+- No API compatibility baseline is used by decision, so breaking changes against 1.0.0 are not checked by the build.
+- Not verified: a reader whose SQLite lacks the JSON functions, the QGIS desktop application, QGIS before 4.5, GDAL before 3.13, ArcGIS, Windows on ARM64 and macOS native binaries.
 
 ## [1.1.0-rc.3] - 2026-12-03
 
