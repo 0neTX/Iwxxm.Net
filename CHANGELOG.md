@@ -7,10 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A minimal sample that uses only `Iwxxm.Net`** (`samples/Iwxxm.Net.Sample.Minimal`): a console program with a single project reference to the core and no package at all; it parses an IWXXM file and prints the report type, the issue time, the warnings and errors and the GeoJSON. A `samples` stage of the `Dockerfile` (`podman build --target samples .`) builds it and the demo in Release with warnings as errors; both stay outside `Iwxxm.Net.slnx`, the test and pack stages and the packages.
+- **Documentation: the README and the guide are written for the stable `1.1.0`**: the install commands have no `--version` or `--prerelease` (`dotnet add package Iwxxm.Net.Export.GeoPackage`), and the version details (why the add-on needs the core it was released with, what NuGet reports when the versions differ, the history of the release candidates) are in `docs/RELEASING.md`, section "The GeoPackage package".
+
 ### Changed
 
 - **Package validation compares the packages with the previous release**: `PackageValidationBaselineVersion` is `1.0.0` for `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon` (restore downloads them from NuGet.org), so `dotnet pack` now fails with `CPxxxx` when the public API broke against `1.0.0`. This replaces the earlier decision of using no baseline. The code of `1.1.0` has no break against `1.0.0` in either package. The GeoPackage add-on has no baseline yet (it has no `1.0.0`); `GeoPackageBaselineVersion` in `Directory.Build.props` is to be set to `1.1.0` once that version is on NuGet.org.
 - **`Iwxxm.Net.Export.GeoPackage` depends on the exact version of `Iwxxm.Net`**: the nuspec of the add-on now has `Iwxxm.Net [version]` (for example `[1.2.0]`), the version the two packages are packed with, instead of the lower bound `>= version` that NuGet writes for a project reference. The add-on reads internals of the core through `InternalsVisibleTo` and fails at run time (`GEOPACKAGE-EXPORT-ERROR`) with another version, which the lower bound did not prevent. With a later core referenced directly, NuGet restore now warns (`NU1608`) instead of staying silent; with an earlier one it fails (`NU1605`, as before). The range is produced from the build version by a target in the add-on project, not written by hand; the `pack` stage of the `Dockerfile` checks it. Packages published up to `1.1.0` keep the lower bound.
+
+### Fixed
+
+- **The demo application no longer uses `Microsoft.VisualBasic`**: it counted the rows of its own CSV output with `TextFieldParser`; it now uses CsvHelper 34.1.0 (MS-PL or Apache-2.0), a package of the demo project only (never of a packed project nor of the minimal sample, and listed in `THIRD-PARTY-NOTICES.md` as not distributed), with the same counts on the repository samples.
 
 ## [1.1.0] - 2026-12-04
 
