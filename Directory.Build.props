@@ -40,12 +40,12 @@
          IsPackable after this file is evaluated. -->
     <EnablePackageValidation>true</EnablePackageValidation>
 
-    <!-- The baseline of the validation: the published stable 1.0.0 of the core and of the Saxon package (they exist on NuGet.org;
-         restore downloads them, so the restore needs access to it). The GeoPackage add-on has no 1.0.0: its baseline is the
-         property below, empty (no baseline) until 1.1.0 is on NuGet.org; set it to 1.1.0 then (see docs/RELEASING.md). Test
-         projects are not packed and are not matched. A break in the API is an error of dotnet pack: record a justified
+    <!-- The baseline of the validation: the previous stable release of each package, which restore downloads from NuGet.org (so the
+         restore needs access to it): 1.0.0 for the core and the Saxon package, and 1.1.0, the first stable version, for the
+         GeoPackage add-on (it has no 1.0.0). Before each stable release raise all three to the version being superseded (see
+         docs/RELEASING.md). Test projects are not packed and are not matched. A break in the API is an error of dotnet pack: record a justified
          exception in a CompatibilitySuppressions.xml next to the project, never a silent suppression. -->
-    <GeoPackageBaselineVersion></GeoPackageBaselineVersion>
+    <GeoPackageBaselineVersion>1.1.0</GeoPackageBaselineVersion>
     <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'Iwxxm.Net' Or '$(MSBuildProjectName)' == 'Iwxxm.Net.Validation.Saxon'">1.0.0</PackageValidationBaselineVersion>
     <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'Iwxxm.Net.Export.GeoPackage' And '$(GeoPackageBaselineVersion)' != ''">$(GeoPackageBaselineVersion)</PackageValidationBaselineVersion>
 

@@ -1,6 +1,6 @@
 # Iwxxm.Net.Sample.Minimal
 
-The smallest program that uses the library: parse one IWXXM 2025-2 file, say what it is, show the warnings and errors, and print the GeoJSON of the document. About 40 lines in [Program.cs](Program.cs).
+The smallest program that uses the library: parse one IWXXM 2025-2 file, say what it is, show the warnings and errors, and print the GeoJSON of the document, in a short [Program.cs](Program.cs).
 
 It needs **nothing but `Iwxxm.Net`**: the project has one `ProjectReference` to the core and no package at all (no Schematron engine, no SQLite). For the exports to GeoPackage, the complete official Schematron and the other options, see the [demo](../Iwxxm.Net.Demo/README.md).
 
