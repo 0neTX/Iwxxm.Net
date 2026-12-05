@@ -21,6 +21,10 @@
     <Project Path="src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj" />
     <Project Path="src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Iwxxm.Net.Demo/Iwxxm.Net.Demo.csproj" />
+    <Project Path="samples/Iwxxm.Net.Sample.Minimal/Iwxxm.Net.Sample.Minimal.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Iwxxm.Net.Benchmarks/Iwxxm.Net.Benchmarks.csproj" />
     <Project Path="tests/Iwxxm.Net.Export.GeoPackage.Tests/Iwxxm.Net.Export.GeoPackage.Tests.csproj" />

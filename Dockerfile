@@ -17,6 +17,8 @@ COPY global.json nuget.config Directory.Build.props Directory.Packages.props Iwx
 COPY src/Iwxxm.Net/Iwxxm.Net.csproj ./src/Iwxxm.Net/
 COPY src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj ./src/Iwxxm.Net.Validation.Saxon/
 COPY src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj ./src/Iwxxm.Net.Export.GeoPackage/
+COPY samples/Iwxxm.Net.Demo/Iwxxm.Net.Demo.csproj ./samples/Iwxxm.Net.Demo/
+COPY samples/Iwxxm.Net.Sample.Minimal/Iwxxm.Net.Sample.Minimal.csproj ./samples/Iwxxm.Net.Sample.Minimal/
 COPY tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj ./tests/Iwxxm.Net.Tests/
 COPY tests/Iwxxm.Net.Validation.Saxon.Tests/Iwxxm.Net.Validation.Saxon.Tests.csproj ./tests/Iwxxm.Net.Validation.Saxon.Tests/
 COPY tests/Iwxxm.Net.Export.GeoPackage.Tests/Iwxxm.Net.Export.GeoPackage.Tests.csproj ./tests/Iwxxm.Net.Export.GeoPackage.Tests/
@@ -26,7 +28,9 @@ RUN dotnet restore Iwxxm.Net.slnx
 
 # ==============================================================================
 # Stage 2: build — Release Build (TreatWarningsAsErrors)
-# Architecture boundaries are enforced at IL level by HexagonalArchitectureTests (test stage).
+# Architecture boundaries are enforced at IL level by HexagonalArchitectureTests (test stage). The solution includes the two
+# console samples (samples/), so this build compiles them too, with warnings as errors; they are never tested or packed
+# (IsPackable is false, and the test and pack stages work by project path).
 # ==============================================================================
 FROM restore AS build
 ARG PACKAGE_VERSION=1.0.0-rc.1
@@ -108,13 +112,14 @@ RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         /workspace/artifacts/Iwxxm.Net.Export.GeoPackage.${PACKAGE_VERSION}.nupkg
 
 # Guard: the GeoPackage package reads internals of the core (InternalsVisibleTo), which only the version it was built
-# against grants, so its dependency on Iwxxm.Net must be exactly the version of the core package packed with it
+# against grants, so its dependency on Iwxxm.Net must be the exact range [version] of the core package packed with it
+# (the target UseExactVersionOfProjectReferencesInNuspec of the add-on project writes it; a lower bound fails here)
 RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         'unzip $ARGV[0] => \my $nuspec, Name => "Iwxxm.Net.Export.GeoPackage.nuspec" or die "nuspec not found: $UnzipError\n"; \
          $nuspec =~ /<dependency\s+id="Iwxxm\.Net"\s+version="([^"]*)"/ or die "ERROR: no version on the Iwxxm.Net dependency\n"; \
-         my $raw = $1; (my $declared = $raw) =~ s/^[\[(]|[\])]$//g; \
-         $declared eq $ARGV[1] or die "ERROR: Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $raw, not on the packed version $ARGV[1]\n"; \
-         print "Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $declared, the version packed with it\n";' \
+         my $raw = $1; \
+         $raw eq "[$ARGV[1]]" or die "ERROR: Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $raw, not on exactly [$ARGV[1]], the version packed with it\n"; \
+         print "Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $raw, exactly the version packed with it\n";' \
         /workspace/artifacts/Iwxxm.Net.Export.GeoPackage.${PACKAGE_VERSION}.nupkg ${PACKAGE_VERSION}
 
 # Guard: all three packages ship the third-party notices and the licence at the package root (the Saxon package also the
