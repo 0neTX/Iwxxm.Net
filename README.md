@@ -52,16 +52,14 @@ Every parsed document derives from the closed abstract root `IwxxmDocument`: eit
 
 ## Installation
 
-Packages are published only for release tags `vMAJOR.MINOR.PATCH[-PRERELEASE]` (the tag is the package version) or a deliberate manual workflow run on a tag; pull requests and pushes to `main` build and test `-ci.<run>.<attempt>` prereleases that are never published.
+Packages are published on [NuGet.org](https://www.nuget.org/packages/Iwxxm.Net) (with `.snupkg` symbols and SourceLink) and mirrored on GitHub Packages. The current release is **1.1.0**; what changed is in the [changelog](CHANGELOG.md).
 
-Packages are published on [NuGet.org](https://www.nuget.org/packages/Iwxxm.Net) (with `.snupkg` symbols and SourceLink) and mirrored on GitHub Packages.
-
-Install directly from NuGet.org:
+Install from NuGet.org:
 
 ```bash
 dotnet add package Iwxxm.Net
 dotnet add package Iwxxm.Net.Validation.Saxon   # optional: the complete official Schematron
-dotnet add package Iwxxm.Net.Export.GeoPackage --version 1.1.0-rc.3  # optional, prerelease: export to OGC GeoPackage (.gpkg); brings SQLite
+dotnet add package Iwxxm.Net.Export.GeoPackage  # optional: export to OGC GeoPackage (.gpkg); brings SQLite
 ```
 
 If your environment does not have `nuget.org` configured as a source, add it once:
@@ -76,9 +74,7 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 
-**`Iwxxm.Net.Export.GeoPackage` is published as a prerelease, `1.1.0-rc.3`** (after `1.1.0-rc.1` and `1.1.0-rc.2`; `rc.2` added the typed views and `rc.3` adds the circle centre columns `center_lon` and `center_lat`), together with `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon` `1.1.0-rc.3` (NuGet.org and GitHub Packages). Install it with `--version 1.1.0-rc.3` or `--prerelease`; the latest stable version of the other two packages is still `1.0.0`, which the add-on does not work with (see below), so when you also reference them, use the same prerelease version (`dotnet add package Iwxxm.Net --version 1.1.0-rc.3`).
-
-**Version coupling.** The add-on reads internals of `Iwxxm.Net` that only the version it was built against makes visible to it. Its dependency on `Iwxxm.Net` is a lower bound (`>= 1.1.0-rc.3` for `1.1.0-rc.3`, the version it ships with), and it never works with `Iwxxm.Net` 1.0.0, which does not grant that access: NuGet restore refuses the combination (`NU1605`), and if that is silenced an export fails with `GEOPACKAGE-EXPORT-ERROR` and a message that says so (both checked with the published `1.1.0-rc.1`, and with `1.1.0-rc.2` and `1.1.0-rc.3` in the maintainer's smoke tests). The packages are released together with the same version.
+**Use the add-on with the `Iwxxm.Net` it was released with.** `Iwxxm.Net.Export.GeoPackage` needs that exact version of the core and fails with `GEOPACKAGE-EXPORT-ERROR` with another; when you reference the add-on, NuGet brings the matching core, and if you also reference `Iwxxm.Net`, use the same version. Why, and what NuGet reports when the versions differ, is in [docs/RELEASING.md](docs/RELEASING.md#the-geopackage-package).
 
 **Size of the GeoPackage package.** The package itself is small, but restoring it downloads about 19 MB, 95% of it the native SQLite libraries for every supported platform (`SQLitePCLRaw.lib.e_sqlite3`). They end up in the application's `runtimes/` folder. Applications that do not export GeoPackages should not reference it. On .NET Framework there are extra steps; read [the notes in the guide](docs/GUIDE.md#net-framework-and-native-sqlite) before relying on it there.
 
@@ -174,7 +170,8 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 | [Third-party notices](THIRD-PARTY-NOTICES.md) | Licences and notices of the schemas, code lists, rules and packages that are redistributed or depended on. |
 | [Security policy](SECURITY.md) | Supported versions, how to report a vulnerability privately, scope and secure-usage guidance. |
 | [Changelog](CHANGELOG.md) | Release notes. |
-| [Demo console app](samples/Iwxxm.Net.Demo/README.md) | A small `net10.0` consumer (not part of the solution, CI or packages): parses any IWXXM file, prints its data, can export GeoJSON, CSV and GeoPackage (`--geopackage`) and can run the complete official Schematron (`--official-schematron`). |
+| [Minimal sample](samples/Iwxxm.Net.Sample.Minimal/README.md) | A `net10.0` console program that references `Iwxxm.Net` and nothing else (no package at all): parses a file and prints its report type, issue time, diagnostics and GeoJSON. |
+| [Demo console app](samples/Iwxxm.Net.Demo/README.md) | A small `net10.0` consumer (built with the solution in CI, but not tested or packed, and in no package): parses any IWXXM file, prints its data, can export GeoJSON, CSV and GeoPackage (`--geopackage`) and can run the complete official Schematron (`--official-schematron`). |
 
 ## Public namespaces
 
