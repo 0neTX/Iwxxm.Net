@@ -52,7 +52,7 @@ Every parsed document derives from the closed abstract root `IwxxmDocument`: eit
 
 ## Installation
 
-Packages are published on [NuGet.org](https://www.nuget.org/packages/Iwxxm.Net) (with `.snupkg` symbols and SourceLink) and mirrored on GitHub Packages. The current release is **1.1.0**; what changed is in the [changelog](CHANGELOG.md).
+Packages are published on [NuGet.org](https://www.nuget.org/packages/Iwxxm.Net) (with `.snupkg` symbols and SourceLink) and mirrored on GitHub Packages. The latest release is listed on NuGet.org, and what changed in each release is in the [changelog](CHANGELOG.md).
 
 Install from NuGet.org:
 
