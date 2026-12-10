@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **GeoJSON export: the vertical bounds of a SIGWX chart** are in the root `metadata` (`lowerElevation`, `lowerElevationUom`, `lowerElevationReference`, `lowerElevationFlightLevel` and the same four for `upperElevation`), from the `boundingVolume/ElevatedEnvelope` of a `WAFSSignificantWeatherForecast` (or the `lowerLimit` / `upperLimit` of the compact `SIGWXReport`), also for a chart without features (NO DATA), so that SWH (FL250-600) and SWM (FL100-450) charts can be told apart. The vertical reference is written only when the document reports it. A bulletin with SIGWX charts has `metadata.sigwxReports`, one entry per chart (`id`, `validFromUtc`, `validUntilUtc` and the elevation keys). Other products are unchanged. The golden masters of the SIGWX samples are updated.
+
 ## [1.1.1] - 2026-12-05
 
 Patch release. The library code does not change; the only change that reaches a package is the nuspec of `Iwxxm.Net.Export.GeoPackage`, which now depends on the exact version of `Iwxxm.Net` (`[1.1.1]`) instead of a lower bound (`>= 1.1.0` in 1.1.0), because the add-on reads internals of the core and fails at run time when the two versions differ. The rest is samples, documentation and build checks. Use the same version of both packages.

@@ -390,6 +390,7 @@ What the file shows (official XSD, built-in Schematron subset, `Iwxxm.Net.Valida
 - The global `bbox` is `[west, south, east, north]`. When a geometry crosses the antimeridian the longitude extent is the smallest arc that contains every position, so `west` is greater than `east` (section 5.2), but only when that arc is at most 180 degrees wide. Features spread over the whole longitude range (a global chart, a polar cap, features on both sides of the antimeridian with no narrower wrapping arc) have no meaningful smaller box and a wrapping box that spans almost 360 degrees looks empty to a client that expects `west <= east`, so the plain extent is written (`-180` and `180` when the content reaches both sides). The latitudes are always the plain minimum and maximum of the positions: a pole (`-90` or `90`) appears only when a position reaches it.
 - Exterior rings are counter-clockwise and holes clockwise (right-hand rule); geometries that cross +-180 degrees are split into `MultiLineString` or `MultiPolygon` (section 3.1.9); rings around a pole become polar caps (the ring is repeated every 360 degrees, clipped to [-180, 180] and closed along the antimeridian and the pole, so a ring with a lobe that leaves the strip and returns keeps every vertex and may give several polygons; a ring that crosses the antimeridian more than twice is clipped the same way, giving separate pieces instead of pieces joined by a zero-width bridge): interior rings entirely inside a cap are kept as its holes, and an interior ring that cannot be represented (it crosses the antimeridian or is not inside the cap) is left out and counted in the feature property `droppedInteriorRings` (omitted when 0), never dropped silently. For a polygon that does not enclose a pole and crosses the antimeridian, an interior ring that reaches +-180 (it crosses it, or has an edge on it) is cut out of the pieces of the exterior: each piece gets a notch instead of a hole that shares an edge with its shell, so the area is the exterior minus the interior ring and every ring stays valid for GEOS and PostGIS; an interior ring entirely inside one piece stays a hole of that piece (the piece is chosen from several of its vertices that are not on +-180, not from its first vertex); one that fits no piece, or that is not inside the exterior (entirely outside it, with a vertex outside it, or crossing its edge) is left out and counted once in `droppedInteriorRings`, even if it crosses several strips. The containment test looks at the vertices of the interior ring, not at its edges: a ring whose vertices are all inside a concave exterior but whose edges leave it is accepted and can still produce a world-sized ring, and the cost of the test is per interior ring (bounded by 4,000,000 edge tests each), not per document, so an untrusted document with a very large number of interior rings crossing a strip border can be slow (both need invalid or hostile GML). A line vertex exactly on +-180 is the cut position itself: it is not repeated, and a line that only starts or ends on the antimeridian stays a single `LineString` (on the side it lies on), never a `MultiLineString` with a one-position part. A surface with several `gml:PolygonPatch` is a `MultiPolygon` with the property `patchCount` (space weather regions); the other report types hold one surface and report `ACL-GML-MULTI-PATCH-UNSUPPORTED` for several patches. The domain model keeps the source order.
 - Circles (`GeoCircle`) are written as a 64-segment polygon (geodesic points on the IUGG mean sphere) plus the properties `center` (`[lon, lat]`), `radius`, `radiusUom` and `circleSegments`, from which a consumer can rebuild the exact circle.
+- **SIGWX vertical bounds**: a SIGWX chart states the vertical extent of its `boundingVolume/ElevatedEnvelope` (or, in the compact format, `lowerLimit` / `upperLimit`) in the root `metadata`, as the usual vertical-limit keys: `lowerElevation` and `upperElevation` (the value as reported) with `lowerElevationUom` / `upperElevationUom` (`FL`, `M`, ...), `lowerElevationReference` / `upperElevationReference` (`STD`, `MSL`, ... only when the document reports one; it is never assumed), the special-value and nil-reason keys when they apply and `lowerElevationFlightLevel` / `upperElevationFlightLevel` when the limit is a standard-pressure flight level. They are written even when the chart has no feature (a NO DATA chart), so a consumer can tell an SWH chart (FL250-600) from an SWM chart (FL100-450). In a bulletin the metadata has no elevation keys of its own; `metadata.sigwxReports` is an array with one entry per SIGWX chart (`id`, `validFromUtc`, `validUntilUtc` and the same elevation keys), and is absent when the bulletin has no SIGWX chart. Other products have none of these keys.
 - **Validity period**: every feature of a SIGWX, SIGMET, AIRMET or TAF report carries `validFromUtc` and `validUntilUtc`, the validity period of its report, in the same ISO 8601 round-trip text as `issueTimeUtc`. For SIGWX, SIGMET and AIRMET the two keys come right after the base properties (`featureType`, `reportId`, `reportType`, `issueTimeUtc` and, in a bulletin, `bulletinIdentifier`); the TAF keeps them after `aerodromeName`. A key is written only when the report states that bound: a SIGWX chart always has both (an instant has the same value twice, as in the Met Office product, whose 15 charts T+06 to T+48 are told apart by it), a SIGMET, AIRMET or TAF may have none, one or both. This is the period of the report itself: the period of a cancelled report (`CancelledReportValidFromUtc`) is not written. VAA, TCA, VONA, QVACI and space weather advisories have no validity period in the model (they carry phenomenon, next advisory or model initialisation times, which are not validity periods), so their features have neither key. The [CSV export](GUIDE.md#8a-csv-export) already has the `ValidFromUtc` and `ValidUntilUtc` columns for the same reports.
 - The IAVCEI volcano number (`Volcano.IavceiNumber`) is written as the property `iavceiNumber` on volcano features (VONA, QVACI, WAFS and compact SIGWX) when the source gives a number; the property is omitted when the value is null: always for SIGMET volcanoes (their `metce:Volcano` never carries it) and for any other volcano whose number is absent or nil. Earlier previews wrote it as `wmoNumber`.
 - VONA and QVACI `VOLCANO` features also carry the volcano `activityStatus` (the enum name, e.g. `DecreasedActivity`) and `sourceElevation` with its `sourceElevationUom` / `sourceElevationReference` companions, when the source reports them; `Volcano.ActivityStatus` and `Volcano.SourceElevation` are filled for WAFS SIGWX, VONA and QVACI volcanoes (never for SIGMET and VAA, whose `metce:Volcano` has only a name and a position).
@@ -437,7 +438,15 @@ qvaci: 7080 characters
     "reportType": "SignificantWeather",
     "issueTimeUtc": "2001-01-30T21:00:00.0000000+00:00",
     "reportStatus": "NORMAL",
-    "permissibleUsage": "OPERATIONAL"
+    "permissibleUsage": "OPERATIONAL",
+    "lowerElevation": 100,
+    "lowerElevationUom": "FL",
+    "lowerElevationReference": "STD",
+    "lowerElevationFlightLevel": "FL100",
+    "upperElevation": 600,
+    "upperElevationUom": "FL",
+    "upperElevationReference": "STD",
+    "upperElevationFlightLevel": "FL600"
   },
   "features": [
     {
@@ -452,14 +461,6 @@ qvaci: 7080 characters
         "reportId": "uuid.ce3b61b9-d360-4da1-83b9-67e668406869",
         "reportType": "SignificantWeather",
         "issueTimeUtc": "2001-01-30T21:00:00.0000000+00:00",
-        "validFromUtc": "2001-01-31T00:00:00.0000000+00:00",
-        "validUntilUtc": "2001-02-01T18:00:00.0000000+00:00",
-        "coreLevel": 15240,
-        "coreLevelUom": "M",
-        "coreLevelReference": "MSL",
-        "maxWindSpeed": 61.8,
-        "maxWindSpeedUom": "m/s"
-      }
 ```
 
 ---
