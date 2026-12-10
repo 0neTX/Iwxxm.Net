@@ -71,8 +71,63 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             {
                 writer.WriteProperty("bulletinIdentifier", bulletin.BulletinIdentifier);
                 writer.WriteProperty("reportCount", bulletin.Reports.Count);
+                WriteSigwxSummaries(writer, bulletin);
+            }
+
+            // A SIGWX chart states its vertical extent even when it has no feature (a NO DATA chart), so it is part of the metadata.
+            if (document is Sigwx sigwx)
+            {
+                WritePropertyEntries(writer, SigwxBounds(sigwx));
             }
             writer.EndObject();
+        }
+
+        /// <summary>
+        /// The vertical bounds of a SIGWX chart (<c>boundingVolume/ElevatedEnvelope</c> or the compact <c>lowerLimit</c> /
+        /// <c>upperLimit</c>) as reported: <c>lowerElevation</c> and <c>upperElevation</c> with the unit, the vertical reference
+        /// (only when reported), and the derived flight level when it applies.
+        /// </summary>
+        private static List<(string Key, object? Value)> SigwxBounds(Sigwx sigwx)
+        {
+            var bounds = new List<(string Key, object? Value)>(12);
+            GeoJsonProperties.AddVerticalLimit(bounds, "lowerElevation", sigwx.LowerLimit);
+            GeoJsonProperties.AddVerticalLimit(bounds, "upperElevation", sigwx.UpperLimit);
+            return bounds;
+        }
+
+        /// <summary>
+        /// For a bulletin that contains SIGWX charts (a bulletin has no vertical extent of its own), one summary per chart:
+        /// its identifier, validity period and vertical bounds. Omitted when the bulletin has no SIGWX chart.
+        /// </summary>
+        private static void WriteSigwxSummaries(Rfc8259JsonWriter writer, MeteorologicalBulletin bulletin)
+        {
+            bool opened = false;
+            foreach (IwxxmReport member in bulletin.Reports)
+            {
+                if (!(member is Sigwx sigwx))
+                    continue;
+
+                if (!opened)
+                {
+                    writer.WritePropertyName("sigwxReports");
+                    writer.BeginArray();
+                    opened = true;
+                }
+
+                var summary = new List<(string Key, object? Value)>(16)
+                {
+                    ("id", sigwx.Id),
+                    ("validFromUtc", GeoJsonProperties.FormatInstant(sigwx.ValidFromUtc)),
+                    ("validUntilUtc", GeoJsonProperties.FormatInstant(sigwx.ValidUntilUtc))
+                };
+                summary.AddRange(SigwxBounds(sigwx));
+                WriteProperties(writer, summary);
+            }
+
+            if (opened)
+            {
+                writer.EndArray();
+            }
         }
 
         private static void WriteFeature(Rfc8259JsonWriter writer, GeoJsonFeature feature)
@@ -106,6 +161,12 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         internal static void WriteProperties(Rfc8259JsonWriter writer, IReadOnlyList<(string Key, object? Value)> properties)
         {
             writer.BeginObject();
+            WritePropertyEntries(writer, properties);
+            writer.EndObject();
+        }
+
+        private static void WritePropertyEntries(Rfc8259JsonWriter writer, IReadOnlyList<(string Key, object? Value)> properties)
+        {
             for (int i = 0; i < properties.Count; i++)
             {
                 var prop = properties[i];
@@ -114,7 +175,6 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                     writer.WriteDynamicProperty(prop.Key, prop.Value);
                 }
             }
-            writer.EndObject();
         }
 
         private static void WriteGeometry(Rfc8259JsonWriter writer, GeoJsonGeometry geometry)
