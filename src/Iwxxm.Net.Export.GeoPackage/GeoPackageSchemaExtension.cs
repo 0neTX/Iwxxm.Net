@@ -113,7 +113,7 @@ namespace Iwxxm.Net.Export.GeoPackage
             yield return new ColumnEntry(name + "_reference", alias + " reference", label + " reference", "Vertical reference of " + lower + " as reported (SFC, MSL, W84, STD or OTHER); NULL when the chart reports none");
             yield return new ColumnEntry(name + "_special_value", alias + " special", label + " special value", "Special value of " + lower + " when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise");
             yield return new ColumnEntry(name + "_nil_reason", alias + " nil reason", label + " nil reason", "Nil reason of " + lower + " when the chart states it as nil; NULL otherwise");
-            yield return new ColumnEntry(name + "_fl", alias + " (FL)", label + " as a flight level", label + " as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise");
+            yield return new ColumnEntry(name + "_fl", alias + " (FL)", label + " as a flight level", label + " as a flight level, only when the limit is a standard-pressure level (a STD reference, as the GeoJSON FlightLevel); NULL otherwise, for example for FL against MSL");
         }
 
         private static readonly ColumnEntry[] MetadataColumns =

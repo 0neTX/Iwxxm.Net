@@ -170,7 +170,7 @@ namespace Iwxxm.Net.Export.GeoPackage
         }
 
         // The vertical bounds of a SIGWX chart in iwxxm_reports: the columns of every vertical limit of the typed views
-        // (value, _uom, _reference, _special_value, _nil_reason, _fl), once per bound, written after the report columns.
+        // (value, _uom, _reference, _special_value, _nil_reason, _fl; _fl follows the GeoJSON FlightLevel, not the typed views), once per bound, written after the report columns.
         private static readonly string[] ElevationBounds = { "lower_elevation", "upper_elevation" };
 
         private static readonly (string Suffix, string SqlType, SqliteType ParameterType)[] ElevationParts =
@@ -203,7 +203,9 @@ namespace Iwxxm.Net.Export.GeoPackage
             parameters[2].Value = ValueOf(value.ReferenceCode);
             parameters[3].Value = ValueOf(value.SpecialValueCode);
             parameters[4].Value = ValueOf(value.IsNil ? (GeoJsonProperties.NilReasonText(value.NilReason) ?? "nil") : null);
-            parameters[5].Value = value.Unit == VerticalUnit.FlightLevel ? amount : DBNull.Value;
+            // The GeoJSON rule (the same helper as lowerElevationFlightLevel): only a standard-pressure flight level, so FL against MSL is NULL.
+            FlightLevel? flightLevel = value.AsFlightLevel();
+            parameters[5].Value = flightLevel.HasValue ? (object)(double)flightLevel.Value.Number : DBNull.Value;
         }
 
         private static void WriteReports(SqliteTransaction transaction, IReadOnlyList<GeoPackageReportRecord> reports, string lastChange, CancellationToken cancellationToken)

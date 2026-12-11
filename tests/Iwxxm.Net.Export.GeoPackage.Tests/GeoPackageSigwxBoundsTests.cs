@@ -56,7 +56,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         public void CompactChart_HasNoInventedReference()
         {
             string?[] row = Assert.Single(ReportRows(IwxxmParser.ParseFile(SampleFiles.ExtraPathOf("sigwx-swh-2025-2.xml")).Value));
-            Assert.Equal(new string?[] { "250", "FL", null, null, null, "250", "630", "FL", null, null, null, "630" }, row);
+            Assert.Equal(new string?[] { "250", "FL", null, null, null, null, "630", "FL", null, null, null, null }, row);
         }
 
         [Fact]
@@ -97,6 +97,17 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
 
             string?[] row = Assert.Single(ReportRows(chart));
             Assert.Equal(new string?[] { "3000", "M", "MSL", null, null, null, "10", "km", "MSL", null, null, null }, row);
+        }
+
+        [Fact]
+        public void FlightLevelAgainstMsl_HasNoFlightLevelColumn_LikeTheGeoJson()
+        {
+            Sigwx chart = ChartWith(
+                VerticalLimit.Create(100, VerticalUnit.FlightLevel, VerticalReference.Msl).Value,
+                VerticalLimit.Create(600, VerticalUnit.FlightLevel, VerticalReference.Std).Value);
+
+            string?[] row = Assert.Single(ReportRows(chart));
+            Assert.Equal(new string?[] { "100", "FL", "MSL", null, null, null, "600", "FL", "STD", null, null, "600" }, row);
         }
 
         [Fact]

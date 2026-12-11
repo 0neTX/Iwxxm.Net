@@ -532,13 +532,13 @@ The columns `feature_type`, `report_id`, `report_type`, `bulletin_identifier`, `
 | `lower_elevation_reference` | `TEXT` | The vertical reference as reported (`SFC`, `MSL`, `W84`, `STD`, `OTHER`); `NULL` when the chart reports none, it is never assumed; `lowerElevationReference`. |
 | `lower_elevation_special_value` | `TEXT` | `GND`, `UNL`, `FLOOR` or `CEILING` when the bound is not a number; `lowerElevationSpecialValue`. |
 | `lower_elevation_nil_reason` | `TEXT` | The nil reason when the bound is nil, as the GeoJSON writes it (`lowerElevationNilReason`). |
-| `lower_elevation_fl` | `REAL` | The value when the reported unit is `FL`, whatever the reference (the convention of the `_fl` column of the typed views); otherwise `NULL`. The GeoJSON `lowerElevationFlightLevel` is stricter (it needs a `STD` reference), so the two differ for a flight level against another reference. |
+| `lower_elevation_fl` | `REAL` | The flight level number when the bound is a standard-pressure level (a `STD` reference), the same rule as the GeoJSON `lowerElevationFlightLevel` (`100` for `FL100`); otherwise `NULL`, so a flight level against `MSL` has no `_fl`. |
 | `upper_elevation` | `REAL` | The upper vertical bound of a SIGWX chart (`boundingVolume/ElevatedEnvelope`, or `upperLimit` of the compact format) as reported, without conversion (`upperElevation` in the GeoJSON metadata); `NULL` for a special value or a nil bound, and for every report that is not a SIGWX chart. The columns below are `NULL` in the same cases. |
 | `upper_elevation_uom` | `TEXT` | The unit as reported (`FL`, `FT`, `M`, `km`, `SM`); `upperElevationUom`. |
 | `upper_elevation_reference` | `TEXT` | The vertical reference as reported (`SFC`, `MSL`, `W84`, `STD`, `OTHER`); `NULL` when the chart reports none, it is never assumed; `upperElevationReference`. |
 | `upper_elevation_special_value` | `TEXT` | `GND`, `UNL`, `FLOOR` or `CEILING` when the bound is not a number; `upperElevationSpecialValue`. |
 | `upper_elevation_nil_reason` | `TEXT` | The nil reason when the bound is nil, as the GeoJSON writes it (`upperElevationNilReason`). |
-| `upper_elevation_fl` | `REAL` | The value when the reported unit is `FL`, whatever the reference (the convention of the `_fl` column of the typed views); otherwise `NULL`. The GeoJSON `upperElevationFlightLevel` is stricter (it needs a `STD` reference), so the two differ for a flight level against another reference. |
+| `upper_elevation_fl` | `REAL` | The flight level number when the bound is a standard-pressure level (a `STD` reference), the same rule as the GeoJSON `upperElevationFlightLevel` (`100` for `FL100`); otherwise `NULL`, so a flight level against `MSL` has no `_fl`. |
 
 The vertical bounds of a SIGWX chart are kept in `iwxxm_reports` and not in a feature table, because a chart without any feature (NO DATA) has no feature to carry them. In a bulletin each `Sigwx` member has its own row, which matches the `metadata.sigwxReports` entries of the GeoJSON export.
 
@@ -1252,13 +1252,13 @@ The text of every row is kept in one place in the code and a test checks that ev
 | `lower_elevation_reference` | Lower limit reference | Lower elevation reference | Vertical reference of lower elevation as reported (SFC, MSL, W84, STD or OTHER); NULL when the chart reports none |
 | `lower_elevation_special_value` | Lower limit special | Lower elevation special value | Special value of lower elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
 | `lower_elevation_nil_reason` | Lower limit nil reason | Lower elevation nil reason | Nil reason of lower elevation when the chart states it as nil; NULL otherwise |
-| `lower_elevation_fl` | Lower limit (FL) | Lower elevation as a flight level | Lower elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `lower_elevation_fl` | Lower limit (FL) | Lower elevation as a flight level | Lower elevation as a flight level, only when the limit is a standard-pressure level (a STD reference, as the GeoJSON FlightLevel); NULL otherwise, for example for FL against MSL |
 | `upper_elevation` | Upper limit | Upper elevation | Upper elevation of the SIGWX chart, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit; NULL when the report is not a SIGWX chart |
 | `upper_elevation_uom` | Upper limit unit | Upper elevation unit | Unit of upper elevation as reported (FL, FT, M, km or SM); NULL when the report is not a SIGWX chart |
 | `upper_elevation_reference` | Upper limit reference | Upper elevation reference | Vertical reference of upper elevation as reported (SFC, MSL, W84, STD or OTHER); NULL when the chart reports none |
 | `upper_elevation_special_value` | Upper limit special | Upper elevation special value | Special value of upper elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise |
 | `upper_elevation_nil_reason` | Upper limit nil reason | Upper elevation nil reason | Nil reason of upper elevation when the chart states it as nil; NULL otherwise |
-| `upper_elevation_fl` | Upper limit (FL) | Upper elevation as a flight level | Upper elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise |
+| `upper_elevation_fl` | Upper limit (FL) | Upper elevation as a flight level | Upper elevation as a flight level, only when the limit is a standard-pressure level (a STD reference, as the GeoJSON FlightLevel); NULL otherwise, for example for FL against MSL |
 
 **`iwxxm_metadata`:**
 

@@ -245,9 +245,9 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.True(Text(metadata, key + "SpecialValue") == columns[3], where + ": " + key + "SpecialValue");
             Assert.True(Text(metadata, key + "NilReason") == columns[4], where + ": " + key + "NilReason");
 
-            // The _fl column follows the typed views (the reported value when the unit is FL, whatever the reference); the GeoJSON
-            // FlightLevel is derived (STD only) and is not compared.
-            string? expectedFl = Text(metadata, key + "Uom") == "FL" ? number : null;
+            // The _fl column follows the GeoJSON FlightLevel ("FL100" -> 100; only for a STD reference, so FL against MSL is NULL).
+            string? flightLevel = Text(metadata, key + "FlightLevel");
+            string? expectedFl = flightLevel == null ? null : flightLevel.Substring(2);
             Assert.True(expectedFl == columns[5], where + ": " + key + " flight level " + expectedFl + " vs " + columns[5]);
         }
 

@@ -82,13 +82,13 @@ iwxxm_reports	lower_elevation_uom	Lower limit unit	Lower elevation unit	Unit of 
 iwxxm_reports	lower_elevation_reference	Lower limit reference	Lower elevation reference	Vertical reference of lower elevation as reported (SFC, MSL, W84, STD or OTHER); NULL when the chart reports none	NULL	NULL
 iwxxm_reports	lower_elevation_special_value	Lower limit special	Lower elevation special value	Special value of lower elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise	NULL	NULL
 iwxxm_reports	lower_elevation_nil_reason	Lower limit nil reason	Lower elevation nil reason	Nil reason of lower elevation when the chart states it as nil; NULL otherwise	NULL	NULL
-iwxxm_reports	lower_elevation_fl	Lower limit (FL)	Lower elevation as a flight level	Lower elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise	NULL	NULL
+iwxxm_reports	lower_elevation_fl	Lower limit (FL)	Lower elevation as a flight level	Lower elevation as a flight level, only when the limit is a standard-pressure level (a STD reference, as the GeoJSON FlightLevel); NULL otherwise, for example for FL against MSL	NULL	NULL
 iwxxm_reports	upper_elevation	Upper limit	Upper elevation	Upper elevation of the SIGWX chart, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit; NULL when the report is not a SIGWX chart	NULL	NULL
 iwxxm_reports	upper_elevation_uom	Upper limit unit	Upper elevation unit	Unit of upper elevation as reported (FL, FT, M, km or SM); NULL when the report is not a SIGWX chart	NULL	NULL
 iwxxm_reports	upper_elevation_reference	Upper limit reference	Upper elevation reference	Vertical reference of upper elevation as reported (SFC, MSL, W84, STD or OTHER); NULL when the chart reports none	NULL	NULL
 iwxxm_reports	upper_elevation_special_value	Upper limit special	Upper elevation special value	Special value of upper elevation when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise	NULL	NULL
 iwxxm_reports	upper_elevation_nil_reason	Upper limit nil reason	Upper elevation nil reason	Nil reason of upper elevation when the chart states it as nil; NULL otherwise	NULL	NULL
-iwxxm_reports	upper_elevation_fl	Upper limit (FL)	Upper elevation as a flight level	Upper elevation as a flight level, only when the reported unit is FL (the reference is not looked at); NULL otherwise	NULL	NULL
+iwxxm_reports	upper_elevation_fl	Upper limit (FL)	Upper elevation as a flight level	Upper elevation as a flight level, only when the limit is a standard-pressure level (a STD reference, as the GeoJSON FlightLevel); NULL otherwise, for example for FL against MSL	NULL	NULL
 iwxxm_metadata	fid	Row ID	Row identifier	Row identifier, numbered in the order the keys are written	NULL	NULL
 iwxxm_metadata	key	Entry key	Key	Name of the entry: geopackage_version, library_version, source_document_id, source_document_type, bulletin_identifier or report_count	NULL	NULL
 iwxxm_metadata	value	Entry value	Value	Value of the entry	NULL	NULL
