@@ -89,7 +89,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         /// </summary>
         private static List<(string Key, object? Value)> SigwxBounds(Sigwx sigwx)
         {
-            var bounds = new List<(string Key, object? Value)>(12);
+            var bounds = new List<(string Key, object? Value)>();
             GeoJsonProperties.AddVerticalLimit(bounds, "lowerElevation", sigwx.LowerLimit);
             GeoJsonProperties.AddVerticalLimit(bounds, "upperElevation", sigwx.UpperLimit);
             return bounds;
@@ -114,7 +114,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                     opened = true;
                 }
 
-                var summary = new List<(string Key, object? Value)>(16)
+                var summary = new List<(string Key, object? Value)>()
                 {
                     ("id", sigwx.Id),
                     ("validFromUtc", GeoJsonProperties.FormatInstant(sigwx.ValidFromUtc)),
