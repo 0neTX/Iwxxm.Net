@@ -2,7 +2,7 @@
 
 GeoJSON and GeoPackage files written by Iwxxm.Net for five small IWXXM 2025-2 documents, so that you can look at the output without installing anything.
 
-They are written from the sources of this repository (the content of `1.1.0`, which `iwxxm_metadata` records as `library_version`), not downloaded from a package. The XML sources are not copied here; they are test samples:
+They are written from the sources of this repository (the content of `1.1.0`, which `iwxxm_metadata` records as `library_version`, plus the SIGWX vertical bounds of the unreleased change: the `metadata` of the two SIGWX GeoJSON files and the `lower_elevation*` / `upper_elevation*` columns of `iwxxm_reports`), not downloaded from a package. The XML sources are not copied here; they are test samples:
 
 | Name | Source XML |
 | :--- | :--- |
@@ -40,10 +40,10 @@ tools/generate-examples.sh
 | `taf-A5-1.geojson` | 1042 | 1 | | | |
 | `taf-A5-1.gpkg` | 98304 | | `iwxxm_points` (1) | `taf_forecasts` | 3 |
 | `sigmet-A6-2-TC.geojson` | 4571 | 3 | | | |
-| `sigmet-A6-2-TC.gpkg` | 114688 | | `iwxxm_points` (2), `iwxxm_polygons` (1) | `sigmet_volumes`, `tropical_cyclone_centres` | 3 |
-| `sigwx-swh-2025-2.geojson` | 3837 | 5 | | | |
-| `sigwx-swh-2025-2.gpkg` | 163840 | | `iwxxm_points` (3), `iwxxm_lines` (1), `iwxxm_polygons` (1) | `jetstream_axes`, `jetstream_symbols`, `clouds`, `tropopause_spot_heights`, `volcanoes` | 3 |
-| `WAFS-Example.geojson` | 12199 | 14 | | | |
+| `sigmet-A6-2-TC.gpkg` | 135168 | | `iwxxm_points` (2), `iwxxm_polygons` (1) | `sigmet_volumes`, `tropical_cyclone_centres` | 3 |
+| `sigwx-swh-2025-2.geojson` | 3953 | 5 | | | |
+| `sigwx-swh-2025-2.gpkg` | 172032 | | `iwxxm_points` (3), `iwxxm_lines` (1), `iwxxm_polygons` (1) | `jetstream_axes`, `jetstream_symbols`, `clouds`, `tropopause_spot_heights`, `volcanoes` | 3 |
+| `WAFS-Example.geojson` | 12475 | 14 | | | |
 | `WAFS-Example.gpkg` | 204800 | | `iwxxm_points` (9), `iwxxm_lines` (1), `iwxxm_polygons` (4) | `jetstream_axes`, `jetstream_symbols`, `clouds`, `turbulence`, `icing`, `tropopause_contours`, `volcanoes`, `tropical_cyclones`, `sandstorms`, `radiation_incidents` | 3 |
 
 The numbers in brackets are row counts. "Other tables" are `iwxxm_attributes` (no rows in any of these files), `iwxxm_reports` and `iwxxm_metadata`. Every view repeats features of the base tables, so GDAL lists each feature twice (once as the base table, once as the view): a GeoPackage here has 5 to 16 layers in total, counting the three non-spatial tables. `WAFS-Example` reports one warning when it is parsed (`ACL-SIGWX-FEATURE-BY-REFERENCE`): a feature that is given only by a reference to an online resource is skipped, which is why the GeoJSON has 14 features.
@@ -79,7 +79,7 @@ podman run --rm --network none -v "$PWD/docs/examples:/d:ro" \
 
 ## What was checked
 
-For the files in this directory, for the content of `1.1.0`:
+For the files in this directory (re-checked after the SIGWX vertical bounds were added, with the same tools):
 
 - `tools/generate-examples.sh` run twice into different directories gives files with identical SHA-256 sums.
 - `ogrinfo -ro -al -so` (GDAL 3.13.3) opens every `.gpkg` and exits with status 0; the layer counts it reports are 16 (`WAFS-Example`), 5 (`metar-A3-1`), 7 (`sigmet-A6-2-TC`), 11 (`sigwx-swh-2025-2`) and 5 (`taf-A5-1`).

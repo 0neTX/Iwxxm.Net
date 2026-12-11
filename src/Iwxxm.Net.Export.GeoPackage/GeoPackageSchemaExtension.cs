@@ -88,7 +88,7 @@ namespace Iwxxm.Net.Export.GeoPackage
             new ColumnEntry("properties", "Properties (JSON)", "Feature properties", "All properties of the feature as a JSON object, the same text as the properties member of the GeoJSON export", JsonMimeType),
         };
 
-        private static readonly ColumnEntry[] ReportColumns =
+        private static readonly ColumnEntry[] ReportColumns = new ColumnEntry[]
         {
             RowId("Row identifier, numbered in the order of the reports of the document"),
             new ColumnEntry("report_id", "Report ID", "Report identifier", "Identifier of the report"),
@@ -101,7 +101,20 @@ namespace Iwxxm.Net.Export.GeoPackage
             new ColumnEntry("valid_from_utc", "Valid from", "Validity start (UTC)", "Report validity start (UTC); NULL when the report has no validity period or does not state it"),
             new ColumnEntry("valid_until_utc", "Valid until", "Validity end (UTC)", "Report validity end (UTC); NULL when the report has no validity period or does not state it"),
             new ColumnEntry("bulletin_identifier", "Bulletin ID", "Bulletin identifier", "Identifier of the bulletin that contains the report; NULL when the report is not in a bulletin"),
-        };
+        }.Concat(ElevationColumns("lower_elevation", "Lower elevation", "Lower limit")).Concat(ElevationColumns("upper_elevation", "Upper elevation", "Upper limit")).ToArray();
+
+        // The vertical bounds of a SIGWX chart, with the same columns and wording as a vertical limit of the typed views.
+        private static IEnumerable<ColumnEntry> ElevationColumns(string name, string label, string alias)
+        {
+            string lower = label.ToLowerInvariant();
+            const string Sigwx = "; NULL when the report is not a SIGWX chart";
+            yield return new ColumnEntry(name, alias, label, label + " of the SIGWX chart, value as reported (read it with the unit and reference columns); NULL for a special value or a nil limit" + Sigwx);
+            yield return new ColumnEntry(name + "_uom", alias + " unit", label + " unit", "Unit of " + lower + " as reported (FL, FT, M, km or SM)" + Sigwx);
+            yield return new ColumnEntry(name + "_reference", alias + " reference", label + " reference", "Vertical reference of " + lower + " as reported (SFC, MSL, W84, STD or OTHER); NULL when the chart reports none");
+            yield return new ColumnEntry(name + "_special_value", alias + " special", label + " special value", "Special value of " + lower + " when it is not a number (GND, UNL, FLOOR or CEILING); NULL otherwise");
+            yield return new ColumnEntry(name + "_nil_reason", alias + " nil reason", label + " nil reason", "Nil reason of " + lower + " when the chart states it as nil; NULL otherwise");
+            yield return new ColumnEntry(name + "_fl", alias + " (FL)", label + " as a flight level", label + " as a flight level, only when the limit is a standard-pressure level (a STD reference, as the GeoJSON FlightLevel); NULL otherwise, for example for FL against MSL");
+        }
 
         private static readonly ColumnEntry[] MetadataColumns =
         {

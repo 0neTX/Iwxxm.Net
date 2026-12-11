@@ -149,7 +149,11 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                         {
                             "fid INTEGER 1 1", "report_id TEXT 1 0", "report_type TEXT 1 0", "report_status TEXT 1 0",
                             "permissible_usage TEXT 1 0", "permissible_usage_reason TEXT 0 0", "permissible_usage_supplementary TEXT 0 0",
-                            "issue_time_utc DATETIME 1 0", "valid_from_utc DATETIME 0 0", "valid_until_utc DATETIME 0 0", "bulletin_identifier TEXT 0 0"
+                            "issue_time_utc DATETIME 1 0", "valid_from_utc DATETIME 0 0", "valid_until_utc DATETIME 0 0", "bulletin_identifier TEXT 0 0",
+                            "lower_elevation REAL 0 0", "lower_elevation_uom TEXT 0 0", "lower_elevation_reference TEXT 0 0",
+                            "lower_elevation_special_value TEXT 0 0", "lower_elevation_nil_reason TEXT 0 0", "lower_elevation_fl REAL 0 0",
+                            "upper_elevation REAL 0 0", "upper_elevation_uom TEXT 0 0", "upper_elevation_reference TEXT 0 0",
+                            "upper_elevation_special_value TEXT 0 0", "upper_elevation_nil_reason TEXT 0 0", "upper_elevation_fl REAL 0 0"
                         },
                         ColumnsOf(connection, GeoPackageDataTables.ReportsTable));
                     Assert.Equal(new[] { "fid INTEGER 1 1", "key TEXT 1 0", "value TEXT 1 0" }, ColumnsOf(connection, GeoPackageDataTables.MetadataTable));

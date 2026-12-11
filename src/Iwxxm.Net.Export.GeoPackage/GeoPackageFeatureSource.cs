@@ -122,7 +122,9 @@ namespace Iwxxm.Net.Export.GeoPackage
                 report.IssueTimeUtc,
                 validFrom,
                 validUntil,
-                bulletinIdentifier);
+                bulletinIdentifier,
+                (report as Sigwx)?.LowerLimit,
+                (report as Sigwx)?.UpperLimit);
         }
 
         /// <summary>
