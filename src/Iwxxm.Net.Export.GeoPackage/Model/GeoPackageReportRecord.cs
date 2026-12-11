@@ -18,7 +18,9 @@ namespace Iwxxm.Net.Export.GeoPackage.Model
             DateTimeOffset issueTime,
             DateTimeOffset? validFrom,
             DateTimeOffset? validUntil,
-            string? bulletinIdentifier)
+            string? bulletinIdentifier,
+            VerticalLimit? lowerElevation = null,
+            VerticalLimit? upperElevation = null)
         {
             ReportId = reportId;
             ReportType = reportType;
@@ -30,6 +32,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Model
             ValidFrom = validFrom;
             ValidUntil = validUntil;
             BulletinIdentifier = bulletinIdentifier;
+            LowerElevation = lowerElevation;
+            UpperElevation = upperElevation;
         }
 
         /// <summary>The <c>gml:id</c> of the report (the value of the <c>reportId</c> feature property).</summary>
@@ -65,5 +69,11 @@ namespace Iwxxm.Net.Export.GeoPackage.Model
 
         /// <summary>The identifier of the bulletin that contains the report, or <c>null</c> for a standalone report.</summary>
         public string? BulletinIdentifier { get; }
+
+        /// <summary>The lower vertical bound of a SIGWX chart as reported, or <c>null</c> for every other report type.</summary>
+        public VerticalLimit? LowerElevation { get; }
+
+        /// <summary>The upper vertical bound of a SIGWX chart as reported, or <c>null</c> for every other report type.</summary>
+        public VerticalLimit? UpperElevation { get; }
     }
 }

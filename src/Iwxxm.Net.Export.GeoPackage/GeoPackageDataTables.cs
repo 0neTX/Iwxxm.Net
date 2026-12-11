@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using Iwxxm.Net.Export.GeoPackage.Model;
+using Iwxxm.Net.Infrastructure.GeoJson;
+using Iwxxm.Net.Reports;
 using Microsoft.Data.Sqlite;
 
 namespace Iwxxm.Net.Export.GeoPackage
@@ -166,18 +169,57 @@ namespace Iwxxm.Net.Export.GeoPackage
             RegisterNonSpatialTable(transaction, AttributesTable, "IWXXM features without a geometry", lastChange);
         }
 
+        // The vertical bounds of a SIGWX chart in iwxxm_reports: the columns of every vertical limit of the typed views
+        // (value, _uom, _reference, _special_value, _nil_reason, _fl), once per bound, written after the report columns.
+        private static readonly string[] ElevationBounds = { "lower_elevation", "upper_elevation" };
+
+        private static readonly (string Suffix, string SqlType, SqliteType ParameterType)[] ElevationParts =
+        {
+            (string.Empty, "REAL", SqliteType.Real),
+            ("_uom", "TEXT", SqliteType.Text),
+            ("_reference", "TEXT", SqliteType.Text),
+            ("_special_value", "TEXT", SqliteType.Text),
+            ("_nil_reason", "TEXT", SqliteType.Text),
+            ("_fl", "REAL", SqliteType.Real),
+        };
+
+        private static IEnumerable<string> ElevationColumnNames() =>
+            ElevationBounds.SelectMany(bound => ElevationParts.Select(part => bound + part.Suffix));
+
+        /// <summary>Sets the parameters of one bound in <see cref="ElevationParts"/> order; all <c>NULL</c> when the report has no bound.</summary>
+        private static void SetElevation(SqliteParameter[] parameters, VerticalLimit? limit)
+        {
+            if (!limit.HasValue)
+            {
+                foreach (SqliteParameter parameter in parameters)
+                    parameter.Value = DBNull.Value;
+                return;
+            }
+
+            VerticalLimit value = limit.Value;
+            object amount = value.Amount.HasValue ? value.Amount.Value : (object)DBNull.Value;
+            parameters[0].Value = amount;
+            parameters[1].Value = ValueOf(value.UnitOfMeasure);
+            parameters[2].Value = ValueOf(value.ReferenceCode);
+            parameters[3].Value = ValueOf(value.SpecialValueCode);
+            parameters[4].Value = ValueOf(value.IsNil ? (GeoJsonProperties.NilReasonText(value.NilReason) ?? "nil") : null);
+            parameters[5].Value = value.Unit == VerticalUnit.FlightLevel ? amount : DBNull.Value;
+        }
+
         private static void WriteReports(SqliteTransaction transaction, IReadOnlyList<GeoPackageReportRecord> reports, string lastChange, CancellationToken cancellationToken)
         {
             GeoPackageSqlite.Execute(
                 transaction,
                 $"CREATE TABLE \"{ReportsTable}\" (\"fid\" INTEGER PRIMARY KEY NOT NULL, \"report_id\" TEXT NOT NULL, \"report_type\" TEXT NOT NULL, " +
                 "\"report_status\" TEXT NOT NULL, \"permissible_usage\" TEXT NOT NULL, \"permissible_usage_reason\" TEXT, " +
-                "\"permissible_usage_supplementary\" TEXT, \"issue_time_utc\" DATETIME NOT NULL, \"valid_from_utc\" DATETIME, \"valid_until_utc\" DATETIME, \"bulletin_identifier\" TEXT)");
+                "\"permissible_usage_supplementary\" TEXT, \"issue_time_utc\" DATETIME NOT NULL, \"valid_from_utc\" DATETIME, \"valid_until_utc\" DATETIME, \"bulletin_identifier\" TEXT" +
+                string.Concat(ElevationBounds.SelectMany(bound => ElevationParts.Select(part => $", \"{bound}{part.Suffix}\" {part.SqlType}"))) + ")");
 
             using (SqliteCommand command = GeoPackageSqlite.CreateCommand(
                 transaction,
-                $"INSERT INTO \"{ReportsTable}\" (report_id, report_type, report_status, permissible_usage, permissible_usage_reason, permissible_usage_supplementary, issue_time_utc, valid_from_utc, valid_until_utc, bulletin_identifier) " +
-                "VALUES ($reportId, $reportType, $status, $usage, $usageReason, $usageSupplementary, $issueTime, $validFrom, $validUntil, $bulletin)"))
+                $"INSERT INTO \"{ReportsTable}\" (report_id, report_type, report_status, permissible_usage, permissible_usage_reason, permissible_usage_supplementary, issue_time_utc, valid_from_utc, valid_until_utc, bulletin_identifier, {string.Join(", ", ElevationColumnNames())}) " +
+                "VALUES ($reportId, $reportType, $status, $usage, $usageReason, $usageSupplementary, $issueTime, $validFrom, $validUntil, $bulletin, " +
+                string.Join(", ", ElevationColumnNames().Select(name => "$" + name)) + ")"))
             {
                 SqliteParameter reportId = command.Parameters.Add("$reportId", SqliteType.Text);
                 SqliteParameter reportType = command.Parameters.Add("$reportType", SqliteType.Text);
@@ -189,6 +231,10 @@ namespace Iwxxm.Net.Export.GeoPackage
                 SqliteParameter validFrom = command.Parameters.Add("$validFrom", SqliteType.Text);
                 SqliteParameter validUntil = command.Parameters.Add("$validUntil", SqliteType.Text);
                 SqliteParameter bulletin = command.Parameters.Add("$bulletin", SqliteType.Text);
+                // One parameter per column, [bound][part], named like the column.
+                SqliteParameter[][] elevation = ElevationBounds
+                    .Select(bound => ElevationParts.Select(part => command.Parameters.Add("$" + bound + part.Suffix, part.ParameterType)).ToArray())
+                    .ToArray();
 
                 foreach (GeoPackageReportRecord report in reports)
                 {
@@ -203,6 +249,8 @@ namespace Iwxxm.Net.Export.GeoPackage
                     validFrom.Value = report.ValidFrom.HasValue ? GeoPackageDateTime.Format(report.ValidFrom.Value) : (object)DBNull.Value;
                     validUntil.Value = report.ValidUntil.HasValue ? GeoPackageDateTime.Format(report.ValidUntil.Value) : (object)DBNull.Value;
                     bulletin.Value = ValueOf(report.BulletinIdentifier);
+                    SetElevation(elevation[0], report.LowerElevation);
+                    SetElevation(elevation[1], report.UpperElevation);
                     command.ExecuteNonQuery();
                 }
             }

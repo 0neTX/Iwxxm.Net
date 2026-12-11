@@ -170,7 +170,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             using (JsonDocument geoJson = JsonDocument.Parse(IwxxmGeoJsonExporter.ToGeoJson(document, GeoJsonExportOptions.Default).Value))
             using (SqliteConnection connection = GeoPackageSqlite.Open(path))
             {
-                List<string?[]> rows = Rows(connection, "SELECT report_id, report_type, report_status, permissible_usage, issue_time_utc, bulletin_identifier, permissible_usage_reason, permissible_usage_supplementary, valid_from_utc, valid_until_utc FROM iwxxm_reports ORDER BY fid");
+                List<string?[]> rows = Rows(connection, "SELECT report_id, report_type, report_status, permissible_usage, issue_time_utc, bulletin_identifier, permissible_usage_reason, permissible_usage_supplementary, valid_from_utc, valid_until_utc, lower_elevation, lower_elevation_uom, lower_elevation_reference, lower_elevation_special_value, lower_elevation_nil_reason, lower_elevation_fl, upper_elevation, upper_elevation_uom, upper_elevation_reference, upper_elevation_special_value, upper_elevation_nil_reason, upper_elevation_fl FROM iwxxm_reports ORDER BY fid");
                 Assert.Equal(reports.Length, rows.Count);
                 for (int i = 0; i < reports.Length; i++)
                 {
@@ -209,6 +209,11 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                         Assert.True(Text(metadata, "permissibleUsageSupplementary") == rows[i][7], where + ": permissible_usage_supplementary");
                         Assert.True(Text(metadata, "reportStatus") == rows[i][2], where + ": report_status");
                         Assert.True(Text(metadata, "permissibleUsage") == rows[i][3], where + ": permissible_usage");
+
+                        // The vertical bounds of a SIGWX chart: the components of the GeoJSON metadata (absent means NULL, also for every other report type).
+                        string?[] row = rows[i];
+                        AssertBound(metadata, "lowerElevation", row.Skip(10).Take(6).ToArray(), where);
+                        AssertBound(metadata, "upperElevation", row.Skip(16).Take(6).ToArray(), where);
                     }
                 }
 
@@ -226,6 +231,24 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 if (bulletinIdentifier != null)
                     Assert.Equal(bulletinIdentifier, metadataRows["bulletin_identifier"]);
             }
+        }
+
+        // The columns of one bound, in table order: value, unit, reference, special value, nil reason, flight level.
+        private static void AssertBound(JsonElement metadata, string key, string?[] columns, string where)
+        {
+            string? number = metadata.TryGetProperty(key, out JsonElement amount) && amount.ValueKind == JsonValueKind.Number
+                ? amount.GetDouble().ToString("R", CultureInfo.InvariantCulture)
+                : null;
+            Assert.True(number == columns[0], where + ": " + key + " " + number + " vs " + columns[0]);
+            Assert.True(Text(metadata, key + "Uom") == columns[1], where + ": " + key + "Uom");
+            Assert.True(Text(metadata, key + "Reference") == columns[2], where + ": " + key + "Reference");
+            Assert.True(Text(metadata, key + "SpecialValue") == columns[3], where + ": " + key + "SpecialValue");
+            Assert.True(Text(metadata, key + "NilReason") == columns[4], where + ": " + key + "NilReason");
+
+            // The _fl column follows the typed views (the reported value when the unit is FL, whatever the reference); the GeoJSON
+            // FlightLevel is derived (STD only) and is not compared.
+            string? expectedFl = Text(metadata, key + "Uom") == "FL" ? number : null;
+            Assert.True(expectedFl == columns[5], where + ": " + key + " flight level " + expectedFl + " vs " + columns[5]);
         }
 
         // The validity period of the model, by type (an independent copy of the rule of the writer: SIGWX, SIGMET, AIRMET, TAF).
