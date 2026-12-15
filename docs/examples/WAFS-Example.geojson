@@ -6,7 +6,15 @@
     "reportType": "SignificantWeather",
     "issueTimeUtc": "2001-01-30T21:00:00.0000000+00:00",
     "reportStatus": "NORMAL",
-    "permissibleUsage": "OPERATIONAL"
+    "permissibleUsage": "OPERATIONAL",
+    "lowerElevation": 100,
+    "lowerElevationUom": "FL",
+    "lowerElevationReference": "STD",
+    "lowerElevationFlightLevel": "FL100",
+    "upperElevation": 600,
+    "upperElevationUom": "FL",
+    "upperElevationReference": "STD",
+    "upperElevationFlightLevel": "FL600"
   },
   "features": [
     {

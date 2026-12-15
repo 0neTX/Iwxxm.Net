@@ -64,6 +64,10 @@ TABLES_WITH_PROPERTIES = {"iwxxm_points", "iwxxm_lines", "iwxxm_polygons", "iwxx
 REPORTS_FIELDS = [
     "report_id", "report_type", "report_status", "permissible_usage", "permissible_usage_reason",
     "permissible_usage_supplementary", "issue_time_utc", "valid_from_utc", "valid_until_utc", "bulletin_identifier",
+    "lower_elevation", "lower_elevation_uom", "lower_elevation_reference", "lower_elevation_special_value",
+    "lower_elevation_nil_reason", "lower_elevation_fl",
+    "upper_elevation", "upper_elevation_uom", "upper_elevation_reference", "upper_elevation_special_value",
+    "upper_elevation_nil_reason", "upper_elevation_fl",
 ]
 # The time columns and, for the feature tables, the key of the properties JSON each one repeats.
 TIME_COLUMNS = ["issue_time_utc", "valid_from_utc", "valid_until_utc"]
