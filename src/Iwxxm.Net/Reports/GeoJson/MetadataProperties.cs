@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>The root <c>metadata</c> object of a GeoJSON document.</summary>
     [GeoJsonSchema("metadata")]
-    public sealed class MetadataProperties
+    public sealed class MetadataProperties : IGeoJsonProperties
     {
         [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -35,7 +35,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>One entry of <c>metadata.sigwxReports</c>: one SIGWX chart of a bulletin.</summary>
-    public sealed class SigwxReportMetadata
+    public sealed class SigwxReportMetadata : IGeoJsonProperties
     {
         [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
         [JsonPropertyName("validFromUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? ValidFromUtc { get; set; }

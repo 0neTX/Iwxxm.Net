@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType METAR_OBSERVATION.</summary>
     [GeoJsonSchema("METAR_OBSERVATION")]
-    public sealed class MetarObservationProperties
+    public sealed class MetarObservationProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("METAR_OBSERVATION")]
         public string FeatureType { get; set; } = "METAR_OBSERVATION";
@@ -39,7 +39,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SPECI_OBSERVATION.</summary>
     [GeoJsonSchema("SPECI_OBSERVATION")]
-    public sealed class SpeciObservationProperties
+    public sealed class SpeciObservationProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPECI_OBSERVATION")]
         public string FeatureType { get; set; } = "SPECI_OBSERVATION";
@@ -70,7 +70,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TAF_FORECAST.</summary>
     [GeoJsonSchema("TAF_FORECAST")]
-    public sealed class TafForecastProperties
+    public sealed class TafForecastProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TAF_FORECAST")]
         public string FeatureType { get; set; } = "TAF_FORECAST";

@@ -49,6 +49,33 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
+        public void Geometry_InAFeature_KeepsItsOwnType()
+        {
+            // The geometry property is declared as the base type; the converter must still write the runtime type.
+            var geometries = new (GeoJsonGeometryDto Geometry, string Type)[]
+            {
+                (new PointGeometry { Coordinates = new GeoJsonPosition(1, 2) }, "Point"),
+                (new LineStringGeometry { Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } }, "LineString"),
+                (new MultiLineStringGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } } }, "MultiLineString"),
+                (new PolygonGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } }, "Polygon"),
+                (new MultiPolygonGeometry { Coordinates = new[] { new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } } }, "MultiPolygon"),
+            };
+
+            foreach ((GeoJsonGeometryDto geometry, string type) in geometries)
+            {
+                string json = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry, Properties = new object() });
+                using JsonDocument document = JsonDocument.Parse(json);
+                JsonElement written = document.RootElement.GetProperty("geometry");
+
+                Assert.Equal(type, written.GetProperty("type").GetString());
+                Assert.Equal(JsonValueKind.Array, written.GetProperty("coordinates").ValueKind);
+
+                // The same geometry serialized on its own keeps the same shape.
+                Assert.Equal(JsonSerializer.Serialize(geometry, geometry.GetType()), JsonSerializer.Serialize(written));
+            }
+        }
+
+        [Fact]
         public void Position_WithANonNumericElement_IsAJsonException()
         {
             Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<GeoJsonPosition>("[\"12\",-3]"));

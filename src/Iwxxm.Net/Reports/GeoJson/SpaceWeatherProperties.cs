@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType SPACE_WEATHER_ANALYSIS_NIL.</summary>
     [GeoJsonSchema("SPACE_WEATHER_ANALYSIS_NIL")]
-    public sealed class SpaceWeatherAnalysisNilProperties
+    public sealed class SpaceWeatherAnalysisNilProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPACE_WEATHER_ANALYSIS_NIL")]
         public string FeatureType { get; set; } = "SPACE_WEATHER_ANALYSIS_NIL";
@@ -28,7 +28,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SPACE_WEATHER_REGION.</summary>
     [GeoJsonSchema("SPACE_WEATHER_REGION")]
-    public sealed class SpaceWeatherRegionProperties
+    public sealed class SpaceWeatherRegionProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPACE_WEATHER_REGION")]
         public string FeatureType { get; set; } = "SPACE_WEATHER_REGION";

@@ -50,7 +50,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             Properties = PropertiesOf(feature.Properties),
         };
 
-        private static object GeometryOf(GeoJsonGeometry geometry)
+        private static GeoJsonGeometryDto GeometryOf(GeoJsonGeometry geometry)
         {
             switch (geometry.Type)
             {

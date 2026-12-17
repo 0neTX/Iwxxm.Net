@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType SIGMET_EVOLVING_VOLUME.</summary>
     [GeoJsonSchema("SIGMET_EVOLVING_VOLUME")]
-    public sealed class SigmetEvolvingVolumeProperties
+    public sealed class SigmetEvolvingVolumeProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SIGMET_EVOLVING_VOLUME")]
         public string FeatureType { get; set; } = "SIGMET_EVOLVING_VOLUME";
@@ -51,7 +51,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SIGMET_FORECAST_VOLUME.</summary>
     [GeoJsonSchema("SIGMET_FORECAST_VOLUME")]
-    public sealed class SigmetForecastVolumeProperties
+    public sealed class SigmetForecastVolumeProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SIGMET_FORECAST_VOLUME")]
         public string FeatureType { get; set; } = "SIGMET_FORECAST_VOLUME";
@@ -94,7 +94,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType AIRMET_EVOLVING_VOLUME.</summary>
     [GeoJsonSchema("AIRMET_EVOLVING_VOLUME")]
-    public sealed class AirmetEvolvingVolumeProperties
+    public sealed class AirmetEvolvingVolumeProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("AIRMET_EVOLVING_VOLUME")]
         public string FeatureType { get; set; } = "AIRMET_EVOLVING_VOLUME";
@@ -156,7 +156,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPICAL_CYCLONE_CENTRE.</summary>
     [GeoJsonSchema("TROPICAL_CYCLONE_CENTRE")]
-    public sealed class TropicalCycloneCentreProperties
+    public sealed class TropicalCycloneCentreProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPICAL_CYCLONE_CENTRE")]
         public string FeatureType { get; set; } = "TROPICAL_CYCLONE_CENTRE";

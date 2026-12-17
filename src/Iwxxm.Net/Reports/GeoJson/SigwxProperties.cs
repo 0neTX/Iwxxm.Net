@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType JETSTREAM.</summary>
     [GeoJsonSchema("JETSTREAM")]
-    public sealed class JetstreamProperties
+    public sealed class JetstreamProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("JETSTREAM")]
         public string FeatureType { get; set; } = "JETSTREAM";
@@ -33,7 +33,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType JETSTREAM_CORE_POINT.</summary>
     [GeoJsonSchema("JETSTREAM_CORE_POINT")]
-    public sealed class JetstreamCorePointProperties
+    public sealed class JetstreamCorePointProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("JETSTREAM_CORE_POINT")]
         public string FeatureType { get; set; } = "JETSTREAM_CORE_POINT";
@@ -71,7 +71,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType CLOUD.</summary>
     [GeoJsonSchema("CLOUD")]
-    public sealed class CloudProperties
+    public sealed class CloudProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("CLOUD")]
         public string FeatureType { get; set; } = "CLOUD";
@@ -111,7 +111,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TURBULENCE.</summary>
     [GeoJsonSchema("TURBULENCE")]
-    public sealed class TurbulenceProperties
+    public sealed class TurbulenceProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TURBULENCE")]
         public string FeatureType { get; set; } = "TURBULENCE";
@@ -148,7 +148,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType AIRFRAME_ICING.</summary>
     [GeoJsonSchema("AIRFRAME_ICING")]
-    public sealed class AirframeIcingProperties
+    public sealed class AirframeIcingProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("AIRFRAME_ICING")]
         public string FeatureType { get; set; } = "AIRFRAME_ICING";
@@ -185,7 +185,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPOPAUSE_CONTOUR.</summary>
     [GeoJsonSchema("TROPOPAUSE_CONTOUR")]
-    public sealed class TropopauseContourProperties
+    public sealed class TropopauseContourProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPOPAUSE_CONTOUR")]
         public string FeatureType { get; set; } = "TROPOPAUSE_CONTOUR";
@@ -209,7 +209,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPOPAUSE_SPOT_HEIGHT.</summary>
     [GeoJsonSchema("TROPOPAUSE_SPOT_HEIGHT")]
-    public sealed class TropopauseSpotHeightProperties
+    public sealed class TropopauseSpotHeightProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPOPAUSE_SPOT_HEIGHT")]
         public string FeatureType { get; set; } = "TROPOPAUSE_SPOT_HEIGHT";
@@ -233,7 +233,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPICAL_CYCLONE.</summary>
     [GeoJsonSchema("TROPICAL_CYCLONE")]
-    public sealed class TropicalCycloneProperties
+    public sealed class TropicalCycloneProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPICAL_CYCLONE")]
         public string FeatureType { get; set; } = "TROPICAL_CYCLONE";
@@ -251,7 +251,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SANDSTORM.</summary>
     [GeoJsonSchema("SANDSTORM")]
-    public sealed class SandstormProperties
+    public sealed class SandstormProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SANDSTORM")]
         public string FeatureType { get; set; } = "SANDSTORM";
@@ -268,7 +268,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType RADIATION_INCIDENT.</summary>
     [GeoJsonSchema("RADIATION_INCIDENT")]
-    public sealed class RadiationIncidentProperties
+    public sealed class RadiationIncidentProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("RADIATION_INCIDENT")]
         public string FeatureType { get; set; } = "RADIATION_INCIDENT";

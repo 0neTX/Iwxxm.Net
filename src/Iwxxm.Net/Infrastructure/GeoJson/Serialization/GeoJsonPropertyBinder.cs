@@ -59,7 +59,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         }
 
         /// <summary>Binds the entries to <typeparamref name="T"/>.</summary>
-        public static T Bind<T>(IReadOnlyList<(string Key, object? Value)> entries) where T : class => (T)Bind(typeof(T), entries);
+        public static T Bind<T>(IReadOnlyList<(string Key, object? Value)> entries) where T : class, IGeoJsonProperties => (T)Bind(typeof(T), entries);
 
         private static IReadOnlyDictionary<string, PropertyInfo> MembersOf(Type type) => Members.GetOrAdd(type, t =>
             t.GetProperties(BindingFlags.Public | BindingFlags.Instance)

@@ -36,8 +36,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? Id { get; set; }
 
-        [JsonPropertyName("geometry"), JsonRequired]
-        public object? Geometry { get; set; }
+        [JsonPropertyName("geometry"), JsonRequired, JsonConverter(typeof(GeoJsonGeometryConverter))]
+        public GeoJsonGeometryDto? Geometry { get; set; }
 
         [JsonPropertyName("properties"), JsonRequired]
         public object Properties { get; set; } = new object();

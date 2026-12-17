@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType VONA_VOLCANO.</summary>
     [GeoJsonSchema("VONA_VOLCANO")]
-    public sealed class VonaVolcanoProperties
+    public sealed class VonaVolcanoProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("VONA_VOLCANO")]
         public string FeatureType { get; set; } = "VONA_VOLCANO";
@@ -41,7 +41,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType VOLCANO.</summary>
     [GeoJsonSchema("VOLCANO")]
-    public sealed class VolcanoProperties
+    public sealed class VolcanoProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("VOLCANO")]
         public string FeatureType { get; set; } = "VOLCANO";
@@ -70,7 +70,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType ASH_CONCENTRATION_CLOUD.</summary>
     [GeoJsonSchema("ASH_CONCENTRATION_CLOUD")]
-    public sealed class AshConcentrationCloudProperties
+    public sealed class AshConcentrationCloudProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("ASH_CONCENTRATION_CLOUD")]
         public string FeatureType { get; set; } = "ASH_CONCENTRATION_CLOUD";
@@ -100,7 +100,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType OBSERVED_ASH_CLOUD.</summary>
     [GeoJsonSchema("OBSERVED_ASH_CLOUD")]
-    public sealed class ObservedAshCloudProperties
+    public sealed class ObservedAshCloudProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("OBSERVED_ASH_CLOUD")]
         public string FeatureType { get; set; } = "OBSERVED_ASH_CLOUD";
@@ -138,7 +138,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType FORECAST_ASH_CLOUD.</summary>
     [GeoJsonSchema("FORECAST_ASH_CLOUD")]
-    public sealed class ForecastAshCloudProperties
+    public sealed class ForecastAshCloudProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("FORECAST_ASH_CLOUD")]
         public string FeatureType { get; set; } = "FORECAST_ASH_CLOUD";
@@ -176,7 +176,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType OBSERVED_ASH_CONDITIONS.</summary>
     [GeoJsonSchema("OBSERVED_ASH_CONDITIONS")]
-    public sealed class ObservedAshConditionsProperties
+    public sealed class ObservedAshConditionsProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("OBSERVED_ASH_CONDITIONS")]
         public string FeatureType { get; set; } = "OBSERVED_ASH_CONDITIONS";
@@ -194,7 +194,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType FORECAST_ASH_CONDITIONS.</summary>
     [GeoJsonSchema("FORECAST_ASH_CONDITIONS")]
-    public sealed class ForecastAshConditionsProperties
+    public sealed class ForecastAshConditionsProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("FORECAST_ASH_CONDITIONS")]
         public string FeatureType { get; set; } = "FORECAST_ASH_CONDITIONS";
@@ -212,7 +212,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType ERUPTING_VOLCANO.</summary>
     [GeoJsonSchema("ERUPTING_VOLCANO")]
-    public sealed class EruptingVolcanoProperties
+    public sealed class EruptingVolcanoProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("ERUPTING_VOLCANO")]
         public string FeatureType { get; set; } = "ERUPTING_VOLCANO";
