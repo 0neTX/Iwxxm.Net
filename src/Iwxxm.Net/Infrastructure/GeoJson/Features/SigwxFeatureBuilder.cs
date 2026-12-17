@@ -121,7 +121,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
         }
 
         /// <summary>Name of the Domain code, or <c>Unknown</c> when the value is not reported (unchanged GeoJSON contract).</summary>
-        private static string CodeName<TCode>(CodeListValue<TCode>? value)
+        internal static string CodeName<TCode>(CodeListValue<TCode>? value)
             where TCode : struct, System.Enum =>
             value == null ? "Unknown" : value.Code.ToString();
     }
