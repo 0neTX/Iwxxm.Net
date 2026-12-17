@@ -436,7 +436,7 @@ qvaci: 7080 characters
   "metadata": {
     "id": "uuid.ce3b61b9-d360-4da1-83b9-67e668406869",
     "reportType": "SignificantWeather",
-    "issueTimeUtc": "2001-01-30T21:00:00.0000000+00:00",
+    "issueTimeUtc": "2001-01-30T21:00:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL",
     "lowerElevation": 100,
@@ -460,7 +460,7 @@ qvaci: 7080 characters
         "featureType": "JETSTREAM",
         "reportId": "uuid.ce3b61b9-d360-4da1-83b9-67e668406869",
         "reportType": "SignificantWeather",
-        "issueTimeUtc": "2001-01-30T21:00:00.0000000+00:00",
+        "issueTimeUtc": "2001-01-30T21:00:00+00:00",
 ```
 
 ---
