@@ -465,6 +465,30 @@ qvaci: 7080 characters
 
 ---
 
+### JSON Schemas of the GeoJSON properties
+
+The package embeds one JSON Schema (draft 2020-12) per GeoJSON `featureType` (`METAR_OBSERVATION.schema.json`, `CLOUD.schema.json`, ...) and one for the `metadata` object of a document, in `Resources/GeoJsonSchema/` of the assembly. Each schema lists the keys of its feature with their JSON type, the `required` keys (the ones the writer emits for every feature of the type), `format: date-time` for the instants, and `additionalProperties: false`, so an undeclared key is a violation. The `featureType` is pinned with `const`. The schemas are generated from the key table of the writer, and a test fails if they drift from it. Keys that appear only for some producers (for example `VOLCANO`, which QVACI, VAA and the SIGWX chart share) are optional in the schema of that type. The package exposes the schemas as embedded resources and does not validate documents itself.
+
+### Typed SIGWX features
+
+`SigwxFeatureFactory.Create(sigwx, bulletinIdentifier)` returns the features of a WAFS chart as `SigwxFeature` objects in `Iwxxm.Net.Reports`. The base holds `Id` (the GeoJSON `id`), `FeatureType`, `ReportId`, `IssueTimeUtc`, `ValidFromUtc`, `ValidUntilUtc` and `BulletinIdentifier`. The sealed subclasses are one per `featureType`:
+
+| Class | GeoJSON `featureType` | Values (domain types) |
+|-------|------------------------|------------------------|
+| `JetStreamFeature` | `JETSTREAM` | `AxisTrajectory`, `CoreLevel`, `MaxWindSpeed` |
+| `JetStreamCorePointFeature` | `JETSTREAM_CORE_POINT` | `ParentJetStreamId`, `Location`, `Level`, `WindSpeed`, `LowerIsotachLevel`, `UpperIsotachLevel` |
+| `CloudFeature` | `CLOUD` | `Areas`, `Distribution`, `CloudType`, `Base`, `Top` |
+| `TurbulenceFeature` | `TURBULENCE` | `Areas`, `Degree`, `Base`, `Top` |
+| `AirframeIcingFeature` | `AIRFRAME_ICING` | `Areas`, `Degree`, `Base`, `Top` |
+| `TropopauseContourFeature` | `TROPOPAUSE_CONTOUR` | `Contour`, `LevelModification`, `Level` |
+| `TropopauseSpotHeightFeature` | `TROPOPAUSE_SPOT_HEIGHT` | `Location`, `LevelModification`, `Level` |
+| `VolcanoFeature` | `VOLCANO` | `Position`, `Name`, `IavceiNumber` |
+| `TropicalCycloneFeature` | `TROPICAL_CYCLONE` | `Position`, `Name` |
+| `SandstormFeature` | `SANDSTORM` | `Position` |
+| `RadiationIncidentFeature` | `RADIATION_INCIDENT` | `Position`, `SiteName` |
+
+The features come in the order of the GeoJSON output and have the same ids, so a feature can be matched with its GeoJSON counterpart. The conditions that create a feature are the same as in the GeoJSON output (a tropopause without contour has no `TROPOPAUSE_CONTOUR`). The GeoJSON output does not change.
+
 ## GeoPackage tables and columns
 
 The optional package `Iwxxm.Net.Export.GeoPackage` writes an OGC GeoPackage (see [section 8B of the guide](GUIDE.md#8b-geopackage-export) for the API, the options and the notes for .NET Framework). This section is the layout of the file. Every table is in WGS 84 (EPSG:4326, x = longitude, y = latitude), and rows are written in the order of the features of the GeoJSON export, so `fid` follows that order (1, 2, 3, ...) within a table.
@@ -1745,4 +1769,4 @@ src/Iwxxm.Net.Validation.Saxon/ # Optional driven adapter package (net10.0): ISc
 src/Iwxxm.Net.Export.GeoPackage/ # Optional export package (netstandard2.0): GeoPackage writer over Microsoft.Data.Sqlite, reads the features of the core GeoJSON collector
 ```
 
-The rules checked by `HexagonalArchitectureTests`: Domain depends on nothing outside the Domain; Application depends only on Domain; Presentation never depends on Infrastructure or `System.Xml`; Infrastructure is reached only through the composition root and never calls facades; `Iwxxm20252.Generated` and Infrastructure types are not public; public types live only in the documented namespaces; every root-namespace type is assigned to a layer; and `Iwxxm.Net` has zero third-party runtime dependencies. See [CONTRIBUTING.md](../CONTRIBUTING.md#hexagonal-architecture-rules) for the contributor view.
+The rules checked by `HexagonalArchitectureTests`: Domain depends on nothing outside the Domain; Application depends only on Domain; Presentation never depends on Infrastructure or `System.Xml`; Infrastructure is reached only through the composition root and never calls facades; `Iwxxm20252.Generated` and Infrastructure types are not public; public types live only in the documented namespaces; every root-namespace type is assigned to a layer; and `Iwxxm.Net` has no third-party runtime dependency (only the Microsoft `System.*` packages and `Microsoft.Bcl.AsyncInterfaces`). See [CONTRIBUTING.md](../CONTRIBUTING.md#hexagonal-architecture-rules) for the contributor view.
