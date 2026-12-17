@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "SPACE_WEATHER_REGION"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "issuingSwxcName": {
+      "type": "string"
+    },
+    "advisoryNumber": {
+      "type": "string"
+    },
+    "timeIndicator": {
+      "type": "string"
+    },
+    "phenomenonTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "intensity": {
+      "type": "string"
+    },
+    "locationIndicatorUris": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lowerLimit": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lowerLimitUom": {
+      "type": "string"
+    },
+    "lowerLimitReference": {
+      "type": "string"
+    },
+    "lowerLimitSpecialValue": {
+      "type": "string"
+    },
+    "lowerLimitNilReason": {
+      "type": "string"
+    },
+    "lowerLimitFlightLevel": {
+      "type": "string"
+    },
+    "upperLimit": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "upperLimitUom": {
+      "type": "string"
+    },
+    "upperLimitReference": {
+      "type": "string"
+    },
+    "upperLimitSpecialValue": {
+      "type": "string"
+    },
+    "upperLimitNilReason": {
+      "type": "string"
+    },
+    "upperLimitFlightLevel": {
+      "type": "string"
+    },
+    "center": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "radius": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "radiusUom": {
+      "type": "string"
+    },
+    "circleSegments": {
+      "type": "integer"
+    },
+    "patchCount": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc",
+    "issuingSwxcName"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:SPACE_WEATHER_REGION",
+  "additionalProperties": false
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "CLOUD"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "distributionCode": {
+      "type": "string"
+    },
+    "typeCode": {
+      "type": "string"
+    },
+    "cloudAmountUri": {
+      "type": "string"
+    },
+    "distributionNumericCode": {
+      "type": "integer"
+    },
+    "cloudTypeUri": {
+      "type": "string"
+    },
+    "typeNumericCode": {
+      "type": "integer"
+    },
+    "base": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "baseUom": {
+      "type": "string"
+    },
+    "baseReference": {
+      "type": "string"
+    },
+    "baseSpecialValue": {
+      "type": "string"
+    },
+    "baseNilReason": {
+      "type": "string"
+    },
+    "baseFlightLevel": {
+      "type": "string"
+    },
+    "top": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "topUom": {
+      "type": "string"
+    },
+    "topReference": {
+      "type": "string"
+    },
+    "topSpecialValue": {
+      "type": "string"
+    },
+    "topNilReason": {
+      "type": "string"
+    },
+    "topFlightLevel": {
+      "type": "string"
+    },
+    "validFromUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validUntilUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "center": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "radius": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "radiusUom": {
+      "type": "string"
+    },
+    "circleSegments": {
+      "type": "integer"
+    },
+    "patchCount": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc",
+    "distributionCode",
+    "typeCode"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:CLOUD",
+  "additionalProperties": false
+}

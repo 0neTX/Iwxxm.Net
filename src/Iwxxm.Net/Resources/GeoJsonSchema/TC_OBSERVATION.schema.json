@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "TC_OBSERVATION"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "cycloneName": {
+      "type": "string"
+    },
+    "advisoryNumber": {
+      "type": "string"
+    },
+    "maxSurfaceWindSpeed": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "maxSurfaceWindSpeedUom": {
+      "type": "string"
+    },
+    "centralPressureHpa": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "phenomenonTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:TC_OBSERVATION",
+  "additionalProperties": false
+}

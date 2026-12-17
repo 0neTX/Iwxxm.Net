@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "TAF_FORECAST"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "aerodromeDesignator": {
+      "type": "string"
+    },
+    "aerodromeName": {
+      "type": "string"
+    },
+    "isCancelReport": {
+      "type": "boolean"
+    },
+    "isNilForecast": {
+      "type": "boolean"
+    },
+    "changeForecastCount": {
+      "type": "integer"
+    },
+    "validFromUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validUntilUtc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc",
+    "aerodromeDesignator",
+    "isCancelReport",
+    "isNilForecast",
+    "changeForecastCount"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:TAF_FORECAST",
+  "additionalProperties": false
+}

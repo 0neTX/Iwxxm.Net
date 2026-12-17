@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "JETSTREAM"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "coreLevel": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "coreLevelUom": {
+      "type": "string"
+    },
+    "coreLevelReference": {
+      "type": "string"
+    },
+    "coreLevelSpecialValue": {
+      "type": "string"
+    },
+    "coreLevelNilReason": {
+      "type": "string"
+    },
+    "coreLevelFlightLevel": {
+      "type": "string"
+    },
+    "maxWindSpeed": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "maxWindSpeedUom": {
+      "type": "string"
+    },
+    "validFromUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validUntilUtc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:JETSTREAM",
+  "additionalProperties": false
+}
