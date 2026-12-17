@@ -24,6 +24,11 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         /// <summary>Creates an instance of <paramref name="type"/> and sets the properties named by the entries.</summary>
         public static object Bind(Type type, IReadOnlyList<(string Key, object? Value)> entries)
         {
+            if (!typeof(Iwxxm.Net.Reports.IGeoJsonProperties).IsAssignableFrom(type))
+            {
+                throw new ArgumentException(type.FullName + " is not a GeoJSON properties DTO (IGeoJsonProperties).", nameof(type));
+            }
+
             if (type == null) throw new ArgumentNullException(nameof(type));
             if (entries == null) throw new ArgumentNullException(nameof(entries));
 

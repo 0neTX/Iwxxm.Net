@@ -55,6 +55,12 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
+        public void Bind_ToATypeThatIsNotAPropertiesDto_IsAnError()
+        {
+            Assert.Throws<ArgumentException>(() => GeoJsonPropertyBinder.Bind(typeof(System.Text.StringBuilder), CompleteMetarEntries()));
+        }
+
+        [Fact]
         public void Bind_AnInstantWithoutAnOffset_IsAnError()
         {
             // Without an offset the text would be read in the local time zone of the machine.

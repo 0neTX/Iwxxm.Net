@@ -113,9 +113,9 @@ The same rule applies to `src/Iwxxm.Net.Validation.Saxon/Resources/Schematron/iw
 
 ## GeoJSON Conformance Rule
 
-Every GeoJSON document the library exports or reads MUST conform to [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). This applies to the exporter output, to the public DTOs and to any code path that serializes or deserializes GeoJSON. Concretely:
+Every GeoJSON document the library exports MUST conform to [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). This applies to the exporter output, to the public DTOs and to any code path that serializes GeoJSON. The library does not read GeoJSON documents; `tests/Iwxxm.Net.Tests/GeoJsonRfc7946Tests.cs` validates every golden GeoJSON file against the structural rules. Concretely:
 
-- A position is always a JSON array `[longitude, latitude]` (this library never writes altitude; its reader accepts exactly two elements), in every serializer path, including a plain `System.Text.Json` serializer applied to a public type.
+- A position is always a JSON array `[longitude, latitude]` (this library never writes altitude; its position reader accepts exactly two elements), in every serializer path, including a plain `System.Text.Json` serializer applied to a public type.
 - A non-finite coordinate is an error, never a value written as text or `null` inside a position.
 - A test must fail if a public GeoJSON type serialized with default options writes anything other than the RFC shape.
 
@@ -127,7 +127,7 @@ All contributions are verified automatically by IL-level tests in [`HexagonalArc
 
 | Layer | Folder | Namespace(s) | May depend on |
 | :--- | :--- | :--- | :--- |
-| Domain | `Domain/` | `Iwxxm.Net.Reports`; `Result<T>`, `ValidationError`, `ErrorCategory`, `ValidationSeverity` in `Iwxxm.Net` | nothing (no `System.Xml`, `System.IO`, `System.Net`, `System.Reflection`) |
+| Domain | `Domain/` | `Iwxxm.Net.Reports`; `Result<T>`, `ValidationError`, `ErrorCategory`, `ValidationSeverity` in `Iwxxm.Net` | nothing (no `System.Xml`, `System.IO`, `System.Net`, `System.Reflection`); the one exception is `System.Text.Json` on the GeoJSON output DTOs declared in `src/Iwxxm.Net/Reports/GeoJson` (`HexagonalArchitectureTests.Domain_SystemTextJson_OnlyInTheGeoJsonContract`) |
 | Application | `Application/` (`Options`, `Ports/Out`, `UseCases` = internal pipeline helpers) | `Iwxxm.Net` (options), `Iwxxm.Net.Extensibility` (public: `ISchematronValidator`, `IwxxmDocumentContext`), `Iwxxm.Net.Application.*` (internal pipeline helpers and the single-implementation outbound ports in `Application.Ports.Out`) | Domain (no `System.Xml`) |
 | Infrastructure | `Infrastructure/` | `Iwxxm.Net.Infrastructure.*`, `Iwxxm20252.Generated` (all `internal`) | Domain, Application; never facades or the composition root |
 | Composition root | `Composition/` | `IwxxmParserBuilder` in `Iwxxm.Net` | everything |
