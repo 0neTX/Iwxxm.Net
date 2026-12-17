@@ -23,10 +23,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **GeoJSON is written by `System.Text.Json`** through these DTOs, not by a hand-written writer. Strings use the standard `System.Text.Json` escaping (`JavaScriptEncoder.UnsafeRelaxedJsonEscaping`); the escaping of `"`, `\` and control characters is the same, but the encoding of other characters may differ from earlier releases.
 - **Date-time values** use the standard `System.Text.Json` form of `DateTimeOffset` (`2026-12-17T07:30:00+00:00`, with a fraction only when it is not zero). Earlier releases wrote seven fraction digits (`2026-12-17T07:30:00.0000000+00:00`). Parse the values as instants, not as text.
 - **Member order**: the members of `properties` follow the declaration order of the DTO, which can differ from earlier releases (for example `aerodromeName` now comes after `cloudAndVisibilityOk`). The members and their values are the same.
-- **Non-finite numbers in a property** are written as `null` (the schema allows `["number","null"]`); a non-finite coordinate in a position still throws.
 - **GeoPackage**: the `properties` column is written from the typed contract of the feature (`GeoPackagePropertiesJson` uses the same serializer as the GeoJSON exporter). The generic properties API of the add-on is removed; it reads the features through the typed model.
 - **Dependency policy**: the core package may depend on Microsoft runtime packages only (the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, which `System.Text.Json` brings on `netstandard2.0`). It still has no third-party dependency. The `pack` guard of the container pipeline and the architecture test `CoreAssembly_ReferencesOnlyMicrosoftRuntimeAssemblies` enforce this rule. The dependency rule in the README and the description of the package now say so.
 - **Minimum platform**: .NET Framework **4.6.2** (was 4.6.1). The core, the GeoPackage add-on and the documentation are updated to match.
+- **Serialization is reflection-based**: the GeoJSON exporter uses `System.Text.Json` reflection on the public DTOs, so it is not compatible with Native AOT or trimming without the source generator, which this release does not provide.
+
+### Migration from 1.x
+
+| Area | 1.x | 2.0 | What to change |
+| --- | --- | --- | --- |
+| Date-time in `properties` | `2026-12-17T07:30:00.0000000+00:00` | `2026-12-17T07:30:00+00:00` | Parse the values as instants (`DateTimeOffset.Parse`), not as text. |
+| Member order of `properties` | Builder order | DTO declaration order | Look up members by name, not by position. |
+| String escaping | Earlier writer | `System.Text.Json` (`UnsafeRelaxedJsonEscaping`) | Compare parsed values; the escaping of `"`, `\` and control characters is unchanged. |
+| Position | Array `[lon, lat]` from the exporter | Array `[lon, lat]`, also with a plain `System.Text.Json` serializer | Nothing. |
+| GeoPackage properties API | Generic bag of key/value entries | Removed; typed model through `GeoPackageFeature` | Read the typed features of `Iwxxm.Net` and map them yourself. |
+| Minimum platform | .NET Framework 4.6.1 | .NET Framework 4.6.2 | Retarget if you still run 4.6.1. |
 
 ## [1.1.1] - 2026-12-05
 
