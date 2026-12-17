@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
 using Mono.Cecil;
 using NetArchTest.Rules;
 using Xunit;
@@ -87,33 +88,123 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void Domain_AttributesDoNotNameOtherLayers()
         {
-            // A type named in an attribute argument (for example [JsonConverter(typeof(...))]) is a dependency too.
             var offenders = new List<string>();
             foreach (Type type in CoreAssembly.GetTypes().Where(t => ArchitectureLayers.Classify(t.Namespace, t.Name) == Layer.Domain))
             {
-                IEnumerable<CustomAttributeData> attributes = type.GetCustomAttributesData()
-                    .Concat(type.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
-                        .SelectMany(p => p.GetCustomAttributesData()));
-
-                foreach (CustomAttributeData attribute in attributes)
-                {
-                    foreach (CustomAttributeTypedArgument argument in attribute.ConstructorArguments)
-                    {
-                        if (argument.Value is Type named && IsOutsideDomain(named))
-                        {
-                            offenders.Add(type.FullName + " -> " + named.FullName);
-                        }
-                    }
-                }
+                offenders.AddRange(DomainAttributesNamingOtherLayers(type));
             }
 
             Assert.True(offenders.Count == 0, "Domain types whose attributes name another layer: " + string.Join(", ", offenders));
+        }
+
+        [Fact]
+        public void DomainAttributesNamingOtherLayers_ScannerFindsAnOutsideTypeOnAMember()
+        {
+            // Positive control: the scanner must see a reference to another layer on a field, or the test above proves nothing.
+            Assert.Contains(
+                DomainAttributesNamingOtherLayers(typeof(ProbeHolder)),
+                offender => offender.EndsWith(typeof(GeoJsonPropertyBinder).FullName!, StringComparison.Ordinal));
+        }
+
+        /// <summary>Lists the types of the attributes on a type and on its members that belong to another layer.</summary>
+        private static List<string> DomainAttributesNamingOtherLayers(Type type)
+        {
+            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            var found = new List<string>();
+
+            CheckAttributes(type.GetCustomAttributesData(), type.FullName!, found);
+            foreach (PropertyInfo property in type.GetProperties(all))
+            {
+                CheckAttributes(property.GetCustomAttributesData(), type.FullName + "." + property.Name, found);
+            }
+
+            foreach (FieldInfo field in type.GetFields(all))
+            {
+                CheckAttributes(field.GetCustomAttributesData(), type.FullName + "." + field.Name, found);
+            }
+
+            foreach (MethodBase method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all)))
+            {
+                string owner = type.FullName + "." + method.Name;
+                CheckAttributes(method.GetCustomAttributesData(), owner, found);
+                foreach (ParameterInfo parameter in method.GetParameters())
+                {
+                    CheckAttributes(parameter.GetCustomAttributesData(), owner + "(" + parameter.Name + ")", found);
+                }
+            }
+
+            return found;
+        }
+
+        private static void CheckAttributes(IEnumerable<CustomAttributeData> attributes, string owner, List<string> found)
+        {
+            foreach (CustomAttributeData attribute in attributes)
+            {
+                foreach (CustomAttributeTypedArgument argument in attribute.ConstructorArguments)
+                {
+                    CheckValue(argument.Value, owner, found);
+                }
+
+                foreach (System.Reflection.CustomAttributeNamedArgument argument in attribute.NamedArguments)
+                {
+                    CheckValue(argument.TypedValue.Value, owner, found);
+                }
+            }
+        }
+
+        private static void CheckValue(object? value, string owner, List<string> found)
+        {
+            if (value is Type named)
+            {
+                // Arrays and generic arguments can hide a type from another layer, for example typeof(Other[]).
+                if (named.HasElementType)
+                {
+                    CheckValue(named.GetElementType(), owner, found);
+                }
+
+                if (named.IsGenericType)
+                {
+                    foreach (Type argument in named.GetGenericArguments())
+                    {
+                        CheckValue(argument, owner, found);
+                    }
+                }
+
+                if (IsOutsideDomain(named))
+                {
+                    found.Add(owner + " -> " + named.FullName);
+                }
+            }
+            else if (value is System.Collections.IEnumerable items && !(value is string))
+            {
+                foreach (object? item in items)
+                {
+                    if (item is CustomAttributeTypedArgument typed)
+                    {
+                        CheckValue(typed.Value, owner, found);
+                    }
+                }
+            }
         }
 
         private static bool IsOutsideDomain(Type type)
         {
             Layer layer = ArchitectureLayers.Classify(type.Namespace, type.Name);
             return layer == Layer.Application || layer == Layer.Presentation || layer == Layer.Composition || layer == Layer.Infrastructure;
+        }
+
+        /// <summary>A Domain-like probe: it lives in this test assembly, so the scanner is run on it directly.</summary>
+        private sealed class ProbeAttribute : Attribute
+        {
+            public ProbeAttribute(Type named) => Named = named;
+
+            public Type Named { get; }
+        }
+
+        private sealed class ProbeHolder
+        {
+            [Probe(typeof(GeoJsonPropertyBinder))]
+            public int Field = 0;
         }
 
         [Fact]
