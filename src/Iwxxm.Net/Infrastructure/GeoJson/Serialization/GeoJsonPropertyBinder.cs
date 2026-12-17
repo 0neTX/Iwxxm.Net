@@ -19,6 +19,8 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         private static readonly ConcurrentDictionary<Type, IReadOnlyDictionary<string, PropertyInfo>> Members =
             new ConcurrentDictionary<Type, IReadOnlyDictionary<string, PropertyInfo>>();
 
+        private static readonly ConcurrentDictionary<Type, string[]> Required = new ConcurrentDictionary<Type, string[]>();
+
         /// <summary>Creates an instance of <paramref name="type"/> and sets the properties named by the entries.</summary>
         public static object Bind(Type type, IReadOnlyList<(string Key, object? Value)> entries)
         {
@@ -27,6 +29,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
 
             object instance = Activator.CreateInstance(type)!;
             IReadOnlyDictionary<string, PropertyInfo> members = MembersOf(type);
+            var bound = new HashSet<string>(StringComparer.Ordinal);
             foreach ((string key, object? value) in entries)
             {
                 if (value == null)
@@ -40,6 +43,16 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
                 }
 
                 property.SetValue(instance, Convert(value, property.PropertyType, key));
+                bound.Add(key);
+            }
+
+            // A required member keeps its default value when no builder sets it, so the absence is an error here.
+            foreach (string required in RequiredKeysOf(type))
+            {
+                if (!bound.Contains(required))
+                {
+                    throw new InvalidOperationException($"'{required}' is required by {type.Name}, but the GeoJSON feature does not carry it.");
+                }
             }
 
             return instance;
@@ -53,6 +66,14 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
                 .Select(p => (Property: p, Attribute: p.GetCustomAttribute<JsonPropertyNameAttribute>()))
                 .Where(x => x.Attribute != null)
                 .ToDictionary(x => x.Attribute!.Name, x => x.Property, StringComparer.Ordinal));
+
+        private static string[] RequiredKeysOf(Type type) => Required.GetOrAdd(type, t =>
+            t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.GetCustomAttribute<JsonRequiredAttribute>() != null)
+                .Select(p => p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name)
+                .Where(name => name != null)
+                .Select(name => name!)
+                .ToArray());
 
         private static object Convert(object value, Type target, string key)
         {
