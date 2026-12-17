@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-35, 37.73, 15, 52.1],
+  "bbox": [
+    -35,
+    37.73,
+    15,
+    52.1
+  ],
   "metadata": {
     "id": "uuid.sigwx.wafc.egrr.202610281800",
     "reportType": "SignificantWeather",
@@ -18,7 +23,24 @@
       "id": "js-north-atlantic-01",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[-35, 48.5], [-20.5, 50.25], [-10, 51.8], [2.3, 52.1]]
+        "coordinates": [
+          [
+            -35,
+            48.5
+          ],
+          [
+            -20.5,
+            50.25
+          ],
+          [
+            -10,
+            51.8
+          ],
+          [
+            2.3,
+            52.1
+          ]
+        ]
       },
       "properties": {
         "featureType": "JETSTREAM",
@@ -38,7 +60,10 @@
       "id": "js-north-atlantic-01#core-1",
       "geometry": {
         "type": "Point",
-        "coordinates": [-20.5, 50.25]
+        "coordinates": [
+          -20.5,
+          50.25
+        ]
       },
       "properties": {
         "featureType": "JETSTREAM_CORE_POINT",
@@ -64,7 +89,28 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[-9, 43], [-1.5, 43], [-1.5, 46.5], [-9, 46.5], [-9, 43]]
+          [
+            [
+              -9,
+              43
+            ],
+            [
+              -1.5,
+              43
+            ],
+            [
+              -1.5,
+              46.5
+            ],
+            [
+              -9,
+              46.5
+            ],
+            [
+              -9,
+              43
+            ]
+          ]
         ]
       },
       "properties": {
@@ -89,7 +135,10 @@
       "id": "tropo-spot-01#spot-1",
       "geometry": {
         "type": "Point",
-        "coordinates": [-3.7, 40.41]
+        "coordinates": [
+          -3.7,
+          40.41
+        ]
       },
       "properties": {
         "featureType": "TROPOPAUSE_SPOT_HEIGHT",
@@ -108,7 +157,10 @@
       "id": "volcano-etna-01",
       "geometry": {
         "type": "Point",
-        "coordinates": [15, 37.73]
+        "coordinates": [
+          15,
+          37.73
+        ]
       },
       "properties": {
         "featureType": "VOLCANO",

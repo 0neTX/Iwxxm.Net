@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-12, 50, -8, 54],
+  "bbox": [
+    -12,
+    50,
+    -8,
+    54
+  ],
   "metadata": {
     "id": "uuid.8debfaca-7116-4b32-9378-b472ca64e823",
     "reportType": "Sigmet",
@@ -15,7 +20,28 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[-12, 54], [-12, 50], [-8, 50], [-8, 54], [-12, 54]]
+          [
+            [
+              -12,
+              54
+            ],
+            [
+              -12,
+              50
+            ],
+            [
+              -8,
+              50
+            ],
+            [
+              -8,
+              54
+            ],
+            [
+              -12,
+              54
+            ]
+          ]
         ]
       },
       "properties": {

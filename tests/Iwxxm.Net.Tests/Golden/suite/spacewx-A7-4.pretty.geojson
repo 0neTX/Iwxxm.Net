@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-180, -90, 180, 90],
+  "bbox": [
+    -180,
+    -90,
+    180,
+    90
+  ],
   "metadata": {
     "id": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
     "reportType": "SpaceWeatherAdvisory",
@@ -15,7 +20,28 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[180, 60], [180, 90], [-180, 90], [-180, 60], [180, 60]]
+          [
+            [
+              180,
+              60
+            ],
+            [
+              180,
+              90
+            ],
+            [
+              -180,
+              90
+            ],
+            [
+              -180,
+              60
+            ],
+            [
+              180,
+              60
+            ]
+          ]
         ]
       },
       "properties": {
@@ -28,7 +54,9 @@
         "timeIndicator": "OBSERVATION",
         "phenomenonTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
         "intensity": "MOD",
-        "locationIndicatorUris": ["http://codes.wmo.int/49-2/SpaceWxLocation/HNH"]
+        "locationIndicatorUris": [
+          "http://codes.wmo.int/49-2/SpaceWxLocation/HNH"
+        ]
       }
     },
     {
@@ -37,7 +65,28 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[180, -60], [-180, -60], [-180, -90], [180, -90], [180, -60]]
+          [
+            [
+              180,
+              -60
+            ],
+            [
+              -180,
+              -60
+            ],
+            [
+              -180,
+              -90
+            ],
+            [
+              180,
+              -90
+            ],
+            [
+              180,
+              -60
+            ]
+          ]
         ]
       },
       "properties": {
@@ -50,7 +99,9 @@
         "timeIndicator": "OBSERVATION",
         "phenomenonTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
         "intensity": "MOD",
-        "locationIndicatorUris": ["http://codes.wmo.int/49-2/SpaceWxLocation/HSH"]
+        "locationIndicatorUris": [
+          "http://codes.wmo.int/49-2/SpaceWxLocation/HSH"
+        ]
       }
     },
     {
@@ -59,7 +110,28 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[180, 60], [180, 90], [-180, 90], [-180, 60], [180, 60]]
+          [
+            [
+              180,
+              60
+            ],
+            [
+              180,
+              90
+            ],
+            [
+              -180,
+              90
+            ],
+            [
+              -180,
+              60
+            ],
+            [
+              180,
+              60
+            ]
+          ]
         ]
       },
       "properties": {
@@ -72,7 +144,9 @@
         "timeIndicator": "FORECAST",
         "phenomenonTimeUtc": "2020-11-08T07:00:00.0000000+00:00",
         "intensity": "MOD",
-        "locationIndicatorUris": ["http://codes.wmo.int/49-2/SpaceWxLocation/HNH"]
+        "locationIndicatorUris": [
+          "http://codes.wmo.int/49-2/SpaceWxLocation/HNH"
+        ]
       }
     },
     {
@@ -81,7 +155,28 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[180, -60], [-180, -60], [-180, -90], [180, -90], [180, -60]]
+          [
+            [
+              180,
+              -60
+            ],
+            [
+              -180,
+              -60
+            ],
+            [
+              -180,
+              -90
+            ],
+            [
+              180,
+              -90
+            ],
+            [
+              180,
+              -60
+            ]
+          ]
         ]
       },
       "properties": {
@@ -94,7 +189,9 @@
         "timeIndicator": "FORECAST",
         "phenomenonTimeUtc": "2020-11-08T07:00:00.0000000+00:00",
         "intensity": "MOD",
-        "locationIndicatorUris": ["http://codes.wmo.int/49-2/SpaceWxLocation/HSH"]
+        "locationIndicatorUris": [
+          "http://codes.wmo.int/49-2/SpaceWxLocation/HSH"
+        ]
       }
     },
     {

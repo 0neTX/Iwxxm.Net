@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-12.34, 12.34, -12.34, 12.34],
+  "bbox": [
+    -12.34,
+    12.34,
+    -12.34,
+    12.34
+  ],
   "metadata": {
     "id": "uuid.510df5de-fefb-4406-bafd-faab35333ec0",
     "reportType": "Metar",
@@ -14,7 +19,10 @@
       "id": "uuid.510df5de-fefb-4406-bafd-faab35333ec0",
       "geometry": {
         "type": "Point",
-        "coordinates": [-12.34, 12.34]
+        "coordinates": [
+          -12.34,
+          12.34
+        ]
       },
       "properties": {
         "featureType": "METAR_OBSERVATION",
@@ -34,7 +42,10 @@
         "windDirectionDegrees": 240,
         "windSpeed": 4,
         "windSpeedUom": "m/s",
-        "presentWeatherUris": ["http://codes.wmo.int/306/4678/DZ", "http://codes.wmo.int/306/4678/FG"]
+        "presentWeatherUris": [
+          "http://codes.wmo.int/306/4678/DZ",
+          "http://codes.wmo.int/306/4678/FG"
+        ]
       }
     }
   ]

@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [159.27, 54.03, 159.27, 54.03],
+  "bbox": [
+    159.27,
+    54.03,
+    159.27,
+    54.03
+  ],
   "metadata": {
     "id": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
     "reportType": "VolcanoObservatoryNotice",
@@ -14,7 +19,10 @@
       "id": "uuid.a2885938-cbd0-4953-bd07-c813ce918b1d",
       "geometry": {
         "type": "Point",
-        "coordinates": [159.27, 54.03]
+        "coordinates": [
+          159.27,
+          54.03
+        ]
       },
       "properties": {
         "featureType": "VONA_VOLCANO",

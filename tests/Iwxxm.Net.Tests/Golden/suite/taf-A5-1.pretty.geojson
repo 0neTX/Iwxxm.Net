@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-12.34, 12.34, -12.34, 12.34],
+  "bbox": [
+    -12.34,
+    12.34,
+    -12.34,
+    12.34
+  ],
   "metadata": {
     "id": "uuid.d6a85870-f32e-4ea8-8502-c7d9be7e0144",
     "reportType": "Taf",
@@ -14,7 +19,10 @@
       "id": "uuid.d6a85870-f32e-4ea8-8502-c7d9be7e0144",
       "geometry": {
         "type": "Point",
-        "coordinates": [-12.34, 12.34]
+        "coordinates": [
+          -12.34,
+          12.34
+        ]
       },
       "properties": {
         "featureType": "TAF_FORECAST",

@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-19.67, 58, -11.83, 63.98],
+  "bbox": [
+    -19.67,
+    58,
+    -11.83,
+    63.98
+  ],
   "metadata": {
     "id": "uuid.64c3912b-b09a-494a-8731-321f28b759e4",
     "reportType": "VolcanicAshSigmet",
@@ -14,7 +19,10 @@
       "id": "uuid.99646618-9ec7-47c0-8b50-daba5b6b1da9",
       "geometry": {
         "type": "Point",
-        "coordinates": [-19.67, 63.98]
+        "coordinates": [
+          -19.67,
+          63.98
+        ]
       },
       "properties": {
         "featureType": "ERUPTING_VOLCANO",
@@ -34,7 +42,24 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[-11.83, 60], [-16, 60], [-13, 59], [-11.83, 60]]
+          [
+            [
+              -11.83,
+              60
+            ],
+            [
+              -16,
+              60
+            ],
+            [
+              -13,
+              59
+            ],
+            [
+              -11.83,
+              60
+            ]
+          ]
         ]
       },
       "properties": {
@@ -64,7 +89,24 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[-12, 60], [-15.58, 60], [-14, 58], [-12, 60]]
+          [
+            [
+              -12,
+              60
+            ],
+            [
+              -15.58,
+              60
+            ],
+            [
+              -14,
+              58
+            ],
+            [
+              -12,
+              60
+            ]
+          ]
         ]
       },
       "properties": {
