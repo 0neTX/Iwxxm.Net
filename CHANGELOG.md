@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **GeoJSON properties are typed**: every `featureType` has a public properties DTO in `Iwxxm.Net.Reports` (`MetarObservationProperties`, `SigmetEvolvingVolumeProperties`, `JetStreamCorePointProperties`, ...), and `metadata` has `MetadataProperties`. The DTO is the single source of the keys, their order and their types; the JSON Schemas are generated from it. Geometries have DTOs too (`PointGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `PolygonGeometry`, `MultiPolygonGeometry`) and so does the position (`GeoJsonPosition`, which throws for a non-finite coordinate).
+- **GeoJSON is written by `System.Text.Json`** through these DTOs, not by a hand-written writer. Strings use the standard `System.Text.Json` escaping (`JavaScriptEncoder.UnsafeRelaxedJsonEscaping`); the escaping of `"`, `\` and control characters is the same, but the encoding of other characters may differ from earlier releases.
+- **Date-time values** use the standard `System.Text.Json` form of `DateTimeOffset` (`2026-12-17T07:30:00+00:00`, with a fraction only when it is not zero). Earlier releases wrote seven fraction digits (`2026-12-17T07:30:00.0000000+00:00`). Parse the values as instants, not as text.
+- **Member order**: the members of `properties` follow the declaration order of the DTO, which can differ from earlier releases (for example `aerodromeName` now comes after `cloudAndVisibilityOk`). The members and their values are the same.
+- **Non-finite numbers in a property** are written as `null` (the schema allows `["number","null"]`); a non-finite coordinate in a position still throws.
+- **GeoPackage**: the `properties` column is written from the typed contract of the feature (`GeoPackagePropertiesJson` uses the same serializer as the GeoJSON exporter). The generic properties API of the add-on is removed; it reads the features through the typed model.
 - **Dependency policy**: the core package may depend on Microsoft runtime packages only (the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, which `System.Text.Json` brings on `netstandard2.0`). It still has no third-party dependency. The `pack` guard of the container pipeline and the architecture test `CoreAssembly_ReferencesOnlyMicrosoftRuntimeAssemblies` enforce this rule. The dependency rule in the README and the description of the package now say so.
 - **Minimum platform**: .NET Framework **4.6.2** (was 4.6.1). The core, the GeoPackage add-on and the documentation are updated to match.
 
