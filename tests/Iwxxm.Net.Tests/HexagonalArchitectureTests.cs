@@ -524,6 +524,7 @@ namespace Iwxxm.Net.Tests
             ["IwxxmParser"] = Layer.Presentation,
             ["IwxxmSigwxParser"] = Layer.Presentation,
             ["IwxxmGeoJsonExporter"] = Layer.Presentation,
+            ["GeoJsonSchemas"] = Layer.Presentation,
             ["IwxxmCsvExporter"] = Layer.Presentation,
 
             // Composition root (Composition)

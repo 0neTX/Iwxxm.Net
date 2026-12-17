@@ -20,7 +20,7 @@ namespace Iwxxm.Net.Tests.GeoJsonSchema
         private const string UpdateVariable = "IWXXM_UPDATE_SCHEMAS";
 
         [Fact]
-        public void EmbeddedSchemas_AreTheSchemasGeneratedFromTheKeyTable()
+        public void EmbeddedSchemas_AreTheSchemasGeneratedFromTheDtos()
         {
             IReadOnlyDictionary<string, string> generated = GeoJsonSchemaGenerator.GenerateAll();
             var embeddedNames = typeof(IwxxmParser).Assembly.GetManifestResourceNames()

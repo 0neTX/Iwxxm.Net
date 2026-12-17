@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Iwxxm.Net.Reports;
+using Xunit;
+
+namespace Iwxxm.Net.Tests
+{
+    /// <summary>The reading path of the GeoJSON DTOs: a document the library exports can be read back with them.</summary>
+    public sealed class GeoJsonReadTests
+    {
+        [Fact]
+        public void Read_EachGeometry_ReturnsItsConcreteType()
+        {
+            var geometries = new GeoJsonGeometryDto[]
+            {
+                new PointGeometry { Coordinates = new GeoJsonPosition(1, 2) },
+                new LineStringGeometry { Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } },
+                new MultiLineStringGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } } },
+                new PolygonGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } },
+                new MultiPolygonGeometry { Coordinates = new[] { new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } } },
+            };
+
+            foreach (GeoJsonGeometryDto geometry in geometries)
+            {
+                string written = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry, Properties = new object() });
+                GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(written)!;
+
+                Assert.Equal(geometry.GetType(), read.Geometry!.GetType());
+                Assert.Equal(written, JsonSerializer.Serialize(read));
+            }
+        }
+
+        [Fact]
+        public void Read_UnknownGeometryType_IsAJsonException()
+        {
+            string json = "{\"type\":\"Feature\",\"geometry\":{\"type\":\"GeometryCollection\",\"geometries\":[]},\"properties\":{}}";
+
+            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<GeoJsonFeatureDto>(json));
+        }
+
+        [Fact]
+        public void Read_EveryGeneratedFeatureOfTheGoldenFiles_ReadsWithoutError()
+        {
+            int features = 0;
+            foreach (string file in GoldenGeoJsonFiles())
+            {
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(file));
+                foreach (JsonElement feature in document.RootElement.GetProperty("features").EnumerateArray())
+                {
+                    GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(feature.GetRawText())!;
+                    // RFC 7946 allows a null geometry (a report without an area); every other feature keeps its geometry.
+                    if (feature.GetProperty("geometry").ValueKind == JsonValueKind.Null)
+                    {
+                        Assert.Null(read.Geometry);
+                    }
+                    else
+                    {
+                        Assert.NotNull(read.Geometry);
+                    }
+
+                    features++;
+                }
+            }
+
+            Assert.True(features > 0, "The golden files hold no feature to read.");
+        }
+
+        [Fact]
+        public void Read_PropertiesOfAFeature_CanBeReadWithTheDtoOfItsFeatureType()
+        {
+            string json = File.ReadAllText(GoldenGeoJsonFiles().First(f => f.EndsWith("metar-A3-1.compact.geojson", StringComparison.Ordinal)));
+            using JsonDocument document = JsonDocument.Parse(json);
+            JsonElement feature = document.RootElement.GetProperty("features")[0];
+
+            GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(feature.GetRawText())!;
+            var properties = JsonSerializer.Deserialize<MetarObservationProperties>(JsonSerializer.Serialize(read.Properties))!;
+
+            Assert.Equal("YUDO", properties.AerodromeDesignator);
+        }
+
+        [Fact]
+        public void Schemas_ListEveryFeatureTypeAndMetadata()
+        {
+            Assert.Contains("METAR_OBSERVATION", GeoJsonSchemas.Names);
+            Assert.Contains("metadata", GeoJsonSchemas.Names);
+        }
+
+        [Fact]
+        public void Schemas_GetSchema_ReturnsAJsonSchemaDocument()
+        {
+            using JsonDocument schema = JsonDocument.Parse(GeoJsonSchemas.GetSchema("METAR_OBSERVATION"));
+
+            Assert.Equal("https://json-schema.org/draft/2020-12/schema", schema.RootElement.GetProperty("$schema").GetString());
+        }
+
+        [Fact]
+        public void Schemas_GetSchemaOfAnUnknownName_IsAnArgumentException()
+        {
+            Assert.Throws<ArgumentException>(() => GeoJsonSchemas.GetSchema("NOT_A_FEATURE_TYPE"));
+        }
+
+        private static IEnumerable<string> GoldenGeoJsonFiles()
+        {
+            string golden = Path.Combine(RepositoryRoot(), "tests", "Iwxxm.Net.Tests", "Golden");
+            return Directory.GetFiles(golden, "*.geojson", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal);
+        }
+
+        private static string RepositoryRoot()
+        {
+            string? directory = AppContext.BaseDirectory;
+            while (directory != null && !File.Exists(Path.Combine(directory, "Iwxxm.Net.slnx")))
+            {
+                directory = Path.GetDirectoryName(directory);
+            }
+
+            return directory ?? throw new InvalidOperationException("The repository root (Iwxxm.Net.slnx) was not found.");
+        }
+    }
+}
