@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**This is a major release (2.0.0).** It changes the output of the GeoJSON exporter and the GeoPackage API in ways that code can notice: the date-time text (`2026-12-17T07:30:00+00:00` instead of seven fraction digits), the order of the members of `properties`, the string escaping, and the removal of the generic properties API of `Iwxxm.Net.Export.GeoPackage`. Compare values as instants and keys as names, not as text. The minimum platform is .NET Framework 4.6.2.
+
 ### Added
 
 - **GeoJSON property schemas**: one JSON Schema (draft 2020-12) per `featureType` and one for the `metadata` object, embedded in `Iwxxm.Net` (`Resources/GeoJsonSchema`). They are generated from the key table of the writer and the tests check that every feature of the golden files conforms to them. The schemas describe the output as it is; no key is added, renamed or removed.
