@@ -75,6 +75,22 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
                 .Select(name => name!)
                 .ToArray());
 
+        /// <summary>
+        /// Parses an instant that carries its own offset (<c>Z</c> or <c>±hh:mm</c>). A text without an offset would be
+        /// read in the local time zone of the machine, so the same document could bind to different instants.
+        /// </summary>
+        private static DateTimeOffset ParseInstant(string key, string instant)
+        {
+            bool hasOffset = instant.EndsWith("Z", StringComparison.Ordinal)
+                || (instant.Length >= 6 && (instant[instant.Length - 6] == '+' || instant[instant.Length - 6] == '-') && instant[instant.Length - 3] == ':');
+            if (!hasOffset)
+            {
+                throw new InvalidOperationException($"'{key}' is '{instant}', which has no offset; a GeoJSON instant must carry one (Z or ±hh:mm).");
+            }
+
+            return DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        }
+
         private static object Convert(object value, Type target, string key)
         {
             Type underlying = Nullable.GetUnderlyingType(target) ?? target;
@@ -90,7 +106,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
 
             if (underlying == typeof(DateTimeOffset) && value is string instant)
             {
-                return DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+                return ParseInstant(key, instant);
             }
 
             if (underlying == typeof(double[]) && value is IEnumerable<double> reals) return reals.ToArray();

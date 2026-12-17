@@ -47,5 +47,11 @@ namespace Iwxxm.Net.Tests
             Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(new GeoJsonPosition(double.NaN, 0)));
             Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(new GeoJsonPosition(0, double.PositiveInfinity)));
         }
+
+        [Fact]
+        public void Position_WithANonNumericElement_IsAJsonException()
+        {
+            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<GeoJsonPosition>("[\"12\",-3]"));
+        }
     }
 }

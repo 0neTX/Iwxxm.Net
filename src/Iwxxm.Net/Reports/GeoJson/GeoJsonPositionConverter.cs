@@ -20,9 +20,9 @@ namespace Iwxxm.Net.Reports
             }
 
             reader.Read();
-            double lon = reader.GetDouble();
+            double lon = ReadNumber(ref reader);
             reader.Read();
-            double lat = reader.GetDouble();
+            double lat = ReadNumber(ref reader);
             reader.Read();
             if (reader.TokenType != JsonTokenType.EndArray)
             {
@@ -30,6 +30,16 @@ namespace Iwxxm.Net.Reports
             }
 
             return new GeoJsonPosition(lon, lat);
+        }
+
+        private static double ReadNumber(ref Utf8JsonReader reader)
+        {
+            if (reader.TokenType != JsonTokenType.Number)
+            {
+                throw new JsonException("A GeoJSON position holds numbers only.");
+            }
+
+            return reader.GetDouble();
         }
 
         /// <inheritdoc />

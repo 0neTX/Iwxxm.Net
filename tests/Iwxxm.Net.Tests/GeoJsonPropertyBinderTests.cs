@@ -53,5 +53,19 @@ namespace Iwxxm.Net.Tests
 
             Assert.Throws<InvalidOperationException>(() => GeoJsonPropertyBinder.Bind<MetarObservationProperties>(entries));
         }
+
+        [Fact]
+        public void Bind_AnInstantWithoutAnOffset_IsAnError()
+        {
+            // Without an offset the text would be read in the local time zone of the machine.
+            List<(string Key, object? Value)> entries = CompleteMetarEntries();
+            entries.RemoveAll(e => e.Key == "issueTimeUtc");
+            entries.Add(("issueTimeUtc", "2012-08-22T16:30:00"));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+                () => GeoJsonPropertyBinder.Bind<MetarObservationProperties>(entries));
+
+            Assert.Contains("issueTimeUtc", error.Message, StringComparison.Ordinal);
+        }
     }
 }
