@@ -332,7 +332,7 @@ namespace Iwxxm.Net.Tests
         {
             // T+06 .. T+48 from the 00:00Z base time, one chart every three hours (an instant: validFromUtc == validUntilUtc).
             var expected = Enumerable.Range(0, 15)
-                .Select(i => new DateTimeOffset(2099, 1, 1, 6, 0, 0, TimeSpan.Zero).AddHours(3 * i).ToString("O", System.Globalization.CultureInfo.InvariantCulture))
+                .Select(i => new DateTimeOffset(2099, 1, 1, 6, 0, 0, TimeSpan.Zero).AddHours(3 * i).ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture))
                 .ToList();
 
             using (var doc = System.Text.Json.JsonDocument.Parse(RepairedGeoJson.Value))

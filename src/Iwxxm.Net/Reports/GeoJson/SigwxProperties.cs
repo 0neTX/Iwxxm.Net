@@ -13,6 +13,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("JETSTREAM")]
         public string FeatureType { get; set; } = "JETSTREAM";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -35,6 +37,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("JETSTREAM_CORE_POINT")]
         public string FeatureType { get; set; } = "JETSTREAM_CORE_POINT";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -71,6 +75,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("CLOUD")]
         public string FeatureType { get; set; } = "CLOUD";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -110,6 +116,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TURBULENCE")]
         public string FeatureType { get; set; } = "TURBULENCE";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -144,6 +152,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("AIRFRAME_ICING")]
         public string FeatureType { get; set; } = "AIRFRAME_ICING";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -180,6 +190,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPOPAUSE_CONTOUR")]
         public string FeatureType { get; set; } = "TROPOPAUSE_CONTOUR";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -201,6 +213,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPOPAUSE_SPOT_HEIGHT")]
         public string FeatureType { get; set; } = "TROPOPAUSE_SPOT_HEIGHT";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -224,6 +238,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPICAL_CYCLONE")]
         public string FeatureType { get; set; } = "TROPICAL_CYCLONE";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -240,6 +256,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SANDSTORM")]
         public string FeatureType { get; set; } = "SANDSTORM";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -254,6 +272,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("RADIATION_INCIDENT")]
         public string FeatureType { get; set; } = "RADIATION_INCIDENT";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";

@@ -13,6 +13,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("VONA_VOLCANO")]
         public string FeatureType { get; set; } = "VONA_VOLCANO";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -44,6 +46,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("VOLCANO")]
         public string FeatureType { get; set; } = "VOLCANO";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -70,6 +74,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("ASH_CONCENTRATION_CLOUD")]
         public string FeatureType { get; set; } = "ASH_CONCENTRATION_CLOUD";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -98,6 +104,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("OBSERVED_ASH_CLOUD")]
         public string FeatureType { get; set; } = "OBSERVED_ASH_CLOUD";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -135,6 +143,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("FORECAST_ASH_CLOUD")]
         public string FeatureType { get; set; } = "FORECAST_ASH_CLOUD";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -171,6 +181,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("OBSERVED_ASH_CONDITIONS")]
         public string FeatureType { get; set; } = "OBSERVED_ASH_CONDITIONS";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -187,6 +199,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("FORECAST_ASH_CONDITIONS")]
         public string FeatureType { get; set; } = "FORECAST_ASH_CONDITIONS";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -202,6 +216,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("ERUPTING_VOLCANO")]
         public string FeatureType { get; set; } = "ERUPTING_VOLCANO";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";

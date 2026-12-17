@@ -39,15 +39,14 @@ namespace Iwxxm.Net.Tests
             using (json)
             {
                 string[] names = properties.Select(p => p.Name).ToArray();
-                int windSpeedUom = System.Array.IndexOf(names, "windSpeedUom");
-
+                // The members follow the properties DTO, so the isotach members are compared as a set.
                 Assert.Equal(
                     new[]
                     {
                         "lowerIsotachLevel", "lowerIsotachLevelUom", "lowerIsotachLevelReference",
                         "upperIsotachLevel", "upperIsotachLevelUom", "upperIsotachLevelReference"
-                    },
-                    names.Skip(windSpeedUom + 1).ToArray());
+                    }.OrderBy(n => n, System.StringComparer.Ordinal),
+                    names.Where(n => n.Contains("Isotach")).OrderBy(n => n, System.StringComparer.Ordinal));
 
                 Assert.Equal(13716, properties.Single(p => p.Name == "lowerIsotachLevel").Value.GetDouble());
                 Assert.Equal("M", properties.Single(p => p.Name == "lowerIsotachLevelUom").Value.GetString());
@@ -65,7 +64,7 @@ namespace Iwxxm.Net.Tests
             using (json)
             {
                 Assert.DoesNotContain(properties, p => p.Name.Contains("Isotach"));
-                Assert.Equal("windSpeedUom", properties.Last().Name);
+                Assert.Contains(properties, p => p.Name == "windSpeedUom");
             }
         }
 
@@ -127,8 +126,9 @@ namespace Iwxxm.Net.Tests
             {
                 string[] names = properties.Select(p => p.Name).ToArray();
                 Assert.Equal(
-                    new[] { "windSpeedUom", "lowerIsotachLevel", "lowerIsotachLevelUom", "upperIsotachLevel", "upperIsotachLevelUom" },
-                    names.Skip(System.Array.IndexOf(names, "windSpeedUom")).ToArray());
+                    new[] { "windSpeedUom", "lowerIsotachLevel", "lowerIsotachLevelUom", "upperIsotachLevel", "upperIsotachLevelUom" }
+                        .OrderBy(n => n, System.StringComparer.Ordinal),
+                    names.Where(n => n == "windSpeedUom" || n.Contains("Isotach")).OrderBy(n => n, System.StringComparer.Ordinal));
                 Assert.Equal(310, properties.Single(p => p.Name == "lowerIsotachLevel").Value.GetDouble());
                 Assert.Equal("FL", properties.Single(p => p.Name == "lowerIsotachLevelUom").Value.GetString());
                 Assert.Equal(400, properties.Single(p => p.Name == "upperIsotachLevel").Value.GetDouble());
@@ -169,8 +169,8 @@ namespace Iwxxm.Net.Tests
                     {
                         "lowerIsotachLevel", "lowerIsotachLevelUom", "lowerIsotachLevelReference",
                         "upperIsotachLevel", "upperIsotachLevelUom", "upperIsotachLevelReference", "upperIsotachLevelFlightLevel"
-                    },
-                    names.Skip(System.Array.IndexOf(names, "windSpeedUom") + 1).ToArray());
+                    }.OrderBy(n => n, System.StringComparer.Ordinal),
+                    names.Where(n => n.Contains("Isotach")).OrderBy(n => n, System.StringComparer.Ordinal));
                 Assert.Equal(50000, properties.Single(p => p.Name == "upperIsotachLevel").Value.GetDouble());
                 Assert.Equal("FT", properties.Single(p => p.Name == "upperIsotachLevelUom").Value.GetString());
                 Assert.Equal("STD", properties.Single(p => p.Name == "upperIsotachLevelReference").Value.GetString());

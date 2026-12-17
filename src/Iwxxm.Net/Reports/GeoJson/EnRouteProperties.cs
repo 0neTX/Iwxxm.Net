@@ -13,6 +13,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SIGMET_EVOLVING_VOLUME")]
         public string FeatureType { get; set; } = "SIGMET_EVOLVING_VOLUME";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -54,6 +56,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SIGMET_FORECAST_VOLUME")]
         public string FeatureType { get; set; } = "SIGMET_FORECAST_VOLUME";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -94,6 +98,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("AIRMET_EVOLVING_VOLUME")]
         public string FeatureType { get; set; } = "AIRMET_EVOLVING_VOLUME";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -154,6 +160,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TROPICAL_CYCLONE_CENTRE")]
         public string FeatureType { get; set; } = "TROPICAL_CYCLONE_CENTRE";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";

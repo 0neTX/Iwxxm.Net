@@ -13,6 +13,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_OBSERVATION")]
         public string FeatureType { get; set; } = "TC_OBSERVATION";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -32,6 +34,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_FORECAST")]
         public string FeatureType { get; set; } = "TC_FORECAST";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -49,6 +53,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_CUMULONIMBUS_CLOUD")]
         public string FeatureType { get; set; } = "TC_CUMULONIMBUS_CLOUD";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
@@ -81,6 +87,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_TRACK")]
         public string FeatureType { get; set; } = "TC_TRACK";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";

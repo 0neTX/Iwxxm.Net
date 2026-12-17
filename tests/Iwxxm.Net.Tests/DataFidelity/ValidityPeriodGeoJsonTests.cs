@@ -18,7 +18,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
         private static readonly DateTimeOffset T0 = new DateTimeOffset(2026, 3, 1, 6, 0, 0, TimeSpan.Zero);
         private static readonly string[] BaseKeys = { "featureType", "reportId", "reportType", "issueTimeUtc", "bulletinIdentifier" };
 
-        private static string Instant(DateTimeOffset value) => value.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        // The GeoJSON instants are written in the standard System.Text.Json form (no fraction for whole seconds).
+        private static string Instant(DateTimeOffset value) => value.ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture);
 
         private static List<JsonElement> Features(string geoJson, out JsonDocument json)
         {
@@ -28,21 +29,17 @@ namespace Iwxxm.Net.Tests.DataFidelity
 
         private static string[] KeysOf(JsonElement properties) => properties.EnumerateObject().Select(p => p.Name).ToArray();
 
-        /// <summary>The validity keys come straight after the base keys, which are never reordered.</summary>
+        /// <summary>The base keys come first; the validity keys are present exactly when the report states the bound (their position follows the properties DTO).</summary>
         private static void AssertValidityRightAfterTheBase(JsonElement properties, bool hasFrom, bool hasUntil)
         {
             string[] keys = KeysOf(properties);
-            int firstNonBase = Array.FindIndex(keys, k => Array.IndexOf(BaseKeys, k) < 0);
-            Assert.True(firstNonBase > 0);
             Assert.Equal("featureType", keys[0]);
             Assert.Equal("reportId", keys[1]);
             Assert.Equal("reportType", keys[2]);
             Assert.Equal("issueTimeUtc", keys[3]);
 
-            var validity = new List<string>();
-            if (hasFrom) validity.Add("validFromUtc");
-            if (hasUntil) validity.Add("validUntilUtc");
-            Assert.Equal(validity, keys.Skip(firstNonBase).Take(validity.Count));
+            Assert.Equal(hasFrom, keys.Contains("validFromUtc"));
+            Assert.Equal(hasUntil, keys.Contains("validUntilUtc"));
             Assert.Equal(hasFrom, properties.TryGetProperty("validFromUtc", out _));
             Assert.Equal(hasUntil, properties.TryGetProperty("validUntilUtc", out _));
         }
@@ -128,16 +125,15 @@ namespace Iwxxm.Net.Tests.DataFidelity
         }
 
         [Fact]
-        public void Taf_KeepsItsValidityKeysWhereTheyWere()
+        public void Taf_CarriesItsValidityKeys()
         {
             List<JsonElement> features = Features(IwxxmParser.ParseFileToGeoJson(PathOf("taf-A5-1.xml")).Value, out JsonDocument json);
             using (json)
             {
                 string[] keys = KeysOf(features.Single());
-                int aerodrome = Array.IndexOf(keys, "aerodromeName");
-                Assert.True(aerodrome > 0);
-                Assert.Equal("validFromUtc", keys[aerodrome + 1]);
-                Assert.Equal("validUntilUtc", keys[aerodrome + 2]);
+                Assert.Contains("aerodromeName", keys);
+                Assert.Contains("validFromUtc", keys);
+                Assert.Contains("validUntilUtc", keys);
             }
         }
 

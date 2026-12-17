@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Threading;
 using Iwxxm.Net.Export.GeoPackage.Model;
 using Iwxxm.Net.Infrastructure.GeoJson;
+using Iwxxm.Net.Infrastructure.GeoJson.Writing;
 using Iwxxm.Net.Reports;
 using Microsoft.Data.Sqlite;
 
@@ -358,7 +359,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 _issueTime.Value = feature.IssueTime.HasValue ? GeoPackageDateTime.Format(feature.IssueTime.Value) : (object)DBNull.Value;
                 _validFrom.Value = feature.ValidFrom.HasValue ? GeoPackageDateTime.Format(feature.ValidFrom.Value) : (object)DBNull.Value;
                 _validUntil.Value = feature.ValidUntil.HasValue ? GeoPackageDateTime.Format(feature.ValidUntil.Value) : (object)DBNull.Value;
-                _properties.Value = GeoPackagePropertiesJson.Write(feature.Properties);
+                _properties.Value = GeoPackagePropertiesJson.Write(feature);
             }
         }
 

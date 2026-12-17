@@ -59,10 +59,13 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.True(expectedId == actual.FeatureId, where + ": id");
 
                 JsonProperty[] expectedProperties = feature.GetProperty("properties").EnumerateObject().ToArray();
+                // The GeoJSON members follow the properties DTO, not the order the builder adds them, so the members are compared by key.
                 var written = actual.Properties.Where(p => p.Value != null).ToList();
-                Assert.Equal(expectedProperties.Select(p => p.Name), written.Select(p => p.Key));
-                for (int p = 0; p < written.Count; p++)
-                    AssertSameValue(expectedProperties[p].Value, written[p].Value!, where + " / " + written[p].Key);
+                Assert.Equal(
+                    expectedProperties.Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal),
+                    written.Select(p => p.Key).OrderBy(n => n, StringComparer.Ordinal));
+                foreach ((string key, object? value) in written)
+                    AssertSameValue(expectedProperties.First(e => e.Name == key).Value, value!, where + " / " + key);
 
                 AssertColumn(expectedProperties, "featureType", actual.FeatureType, where);
                 AssertColumn(expectedProperties, "reportId", actual.ReportId, where);
@@ -101,7 +104,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.Equal(metadata.GetProperty("permissibleUsage").GetString(), record.PermissibleUsage);
                 Assert.Equal(metadata.TryGetProperty("permissibleUsageReason", out JsonElement reason) ? reason.GetString() : null, record.PermissibleUsageReason);
                 Assert.Equal(metadata.TryGetProperty("permissibleUsageSupplementary", out JsonElement supplementary) ? supplementary.GetString() : null, record.PermissibleUsageSupplementary);
-                Assert.Equal(metadata.GetProperty("issueTimeUtc").GetString(), record.IssueTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+                Assert.True(SameText(metadata.GetProperty("issueTimeUtc").GetString(), record.IssueTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture)));
             }
 
             // Every feature belongs to one of the reports of the document.
@@ -169,7 +172,25 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         private static void AssertColumn(JsonProperty[] expectedProperties, string key, string? actual, string where)
         {
             string? expected = expectedProperties.Where(p => p.Name == key).Select(p => p.Value.GetString()).FirstOrDefault();
-            Assert.True(expected == actual, where + ": column " + key + " expected '" + expected + "' but was '" + actual + "'");
+            Assert.True(SameText(expected, actual), where + ": column " + key + " expected '" + expected + "' but was '" + actual + "'");
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex IsoInstant =
+            new System.Text.RegularExpressions.Regex(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// Equal text, or two ISO 8601 instants that denote the same moment. The GeoJSON writer and the table columns
+        /// format the same instant with different fraction digits, so the instant is what must agree.
+        /// </summary>
+        private static bool SameText(string? expected, string? actual)
+        {
+            if (expected == actual)
+                return true;
+            if (expected == null || actual == null || !IsoInstant.IsMatch(expected) || !IsoInstant.IsMatch(actual))
+                return false;
+            return DateTimeOffset.TryParse(expected, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTimeOffset e)
+                && DateTimeOffset.TryParse(actual, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTimeOffset a)
+                && e == a;
         }
 
         private static void AssertSameValue(JsonElement expected, object actual, string where)
@@ -178,7 +199,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             {
                 case string s:
                     Assert.Equal(JsonValueKind.String, expected.ValueKind);
-                    Assert.True(s == expected.GetString(), where);
+                    Assert.True(SameText(expected.GetString(), s), where);
                     break;
                 case int i:
                     Assert.Equal(i, expected.GetInt32());

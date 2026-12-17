@@ -13,6 +13,8 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPACE_WEATHER_ANALYSIS_NIL")]
         public string FeatureType { get; set; } = "SPACE_WEATHER_ANALYSIS_NIL";
 
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
         [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
@@ -30,6 +32,8 @@ namespace Iwxxm.Net.Reports
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPACE_WEATHER_REGION")]
         public string FeatureType { get; set; } = "SPACE_WEATHER_REGION";
+
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
 
         [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
         [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";

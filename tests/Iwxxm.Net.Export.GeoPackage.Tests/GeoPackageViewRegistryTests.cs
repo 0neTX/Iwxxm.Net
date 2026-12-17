@@ -64,7 +64,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                     if (feature.Geometry == null)
                         continue;
 
-                    records.Add(new Record(Path.GetFileName(path), feature.FeatureType!, GeoPackageDataTables.TableFor(feature.Geometry.Kind), GeoPackagePropertiesJson.Write(feature.Properties)));
+                    records.Add(new Record(Path.GetFileName(path), feature.FeatureType!, GeoPackageDataTables.TableFor(feature.Geometry.Kind), GeoPackagePropertiesJson.Write(feature)));
                 }
             }
 

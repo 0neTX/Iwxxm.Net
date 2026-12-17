@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
-using Iwxxm.Net.Infrastructure.GeoJson.Writing;
+using System.Text.Json;
+using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
 using Iwxxm.Net.Reports;
 using Xunit;
 
 namespace Iwxxm.Net.Tests
 {
-    /// <summary>GeoJSON writer robustness (AUD-L9): round-trip numbers, null-safe string lists, JavaScript-safe escaping, valid holes.</summary>
+    /// <summary>GeoJSON serialization robustness (AUD-L9): round-trip numbers, null-safe string lists, JavaScript-safe escaping, valid holes.</summary>
     public sealed class GeoJsonWriterRobustnessTests
     {
         [Theory]
@@ -22,10 +22,10 @@ namespace Iwxxm.Net.Tests
         [InlineData(double.Epsilon)]
         public void Numbers_RoundTripExactly(double value)
         {
-            string json = Write(w => w.WriteProperty("v", value));
-            string number = json.Substring(json.IndexOf(':') + 1).TrimEnd('}');
+            string json = GeoJsonSerializer.Serialize(new { v = value }, indented: false);
 
-            Assert.Equal(value, double.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture));
+            using JsonDocument parsed = JsonDocument.Parse(json);
+            Assert.Equal(value, parsed.RootElement.GetProperty("v").GetDouble());
         }
 
         [Fact]
@@ -35,7 +35,7 @@ namespace Iwxxm.Net.Tests
             for (int i = 0; i < 20_000; i++)
             {
                 double value = (random.NextDouble() - 0.5) * Math.Pow(10, random.Next(-10, 10));
-                string json = Write(w => w.WriteProperty("v", value));
+                string json = GeoJsonSerializer.Serialize(new { v = value }, indented: false);
                 Assert.Equal(value, double.Parse(json.Substring(5, json.Length - 6), NumberStyles.Float, CultureInfo.InvariantCulture));
             }
         }
@@ -43,7 +43,7 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void StringListWithNull_WritesJsonNull()
         {
-            string json = Write(w => w.WriteDynamicProperty("list", new List<string?> { "a", null, "b" }));
+            string json = GeoJsonSerializer.Serialize(new { list = new List<string?> { "a", null, "b" } }, indented: false);
 
             Assert.Equal("{\"list\":[\"a\",null,\"b\"]}", json);
         }
@@ -51,7 +51,10 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void LineAndParagraphSeparators_AreEscaped()
         {
-            string json = Write(w => w.WriteProperty("s", "a\u2028b\u2029c"));
+            // Built from char codes: the separators must be real characters in the value, not escapes in this source.
+            string value = "a" + (char)0x2028 + "b" + (char)0x2029 + "c";
+
+            string json = GeoJsonSerializer.Serialize(new { s = value }, indented: false);
 
             Assert.Equal("{\"s\":\"a\\u2028b\\u2029c\"}", json);
         }
@@ -65,16 +68,6 @@ namespace Iwxxm.Net.Tests
             Result<GeoPolygon> result = GeoPolygon.Create(exterior, new[] { hole });
 
             Assert.Equal("GEO-POLYGON-HOLE-DEGENERATE", Assert.Single(result.Errors).Code);
-        }
-
-        private static string Write(Action<Rfc8259JsonWriter> write)
-        {
-            var sb = new StringBuilder();
-            var writer = new Rfc8259JsonWriter(sb, indented: false);
-            writer.BeginObject();
-            write(writer);
-            writer.EndObject();
-            return sb.ToString();
         }
     }
 }
