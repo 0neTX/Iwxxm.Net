@@ -659,6 +659,33 @@ feature: TROPICAL_CYCLONE_CENTRE (Point)
 
 **Reading the numbers on 32-bit .NET Framework.** The GeoJSON text is the same on every runtime, but a 32-bit .NET Framework 4.8 program that reads it with `System.Text.Json` may see a difference of one unit in the last place (about 4e-15 degrees at the values seen) in a few coordinates: for 2 of several hundred thousand coordinates of the 14 MB SIGWX sample (for example the texts `-26.709206` and `15.381189`) `JsonElement.GetDouble` returned a value one ulp above the one `double.Parse` gives for the same text, and `double.Parse` gave the value of the model. It was seen once, in one test process on a hosted Windows runner; which of the two parsers rounds correctly, and why they differ, was not determined. The tests of this repository read the numbers with `double.Parse`, the parser the writer uses to check that its text round-trips.
 
+### Validate and read a GeoJSON document
+
+The library exports GeoJSON and offers its schemas; it does not validate. Validate with the JSON Schema validator of your choice, then read with the DTOs:
+
+```csharp
+using System;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+Result<string> exported = IwxxmParser.ParseFileToGeoJson("samples/metar-A3-1.xml", GeoJsonExportOptions.Default);
+string document = exported.Value;
+
+// 1. Validate: the schema of every feature's featureType, and the one of the metadata, with your validator.
+string metadataSchema = GeoJsonSchemas.GetSchema("metadata");
+string metarSchema = GeoJsonSchemas.GetSchema("METAR_OBSERVATION");
+
+// 2. Read: a feature, then its properties with the DTO of its featureType.
+using JsonDocument json = JsonDocument.Parse(document);
+JsonElement feature = json.RootElement.GetProperty("features")[0];
+GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(feature.GetRawText())!;
+var metar = JsonSerializer.Deserialize<MetarObservationProperties>(((JsonElement)read.Properties).GetRawText())!;
+Console.WriteLine(metar.AerodromeDesignator);
+```
+
+`GeoJsonSchemas.Names` lists the names accepted by `GetSchema`. A feature whose geometry is `null` has `Geometry == null` after the read.
+
 ## 8A. CSV export
 
 `Iwxxm.Net` also writes any document as RFC 4180 CSV: one flat table with the same 26 columns for every report type, for spreadsheets and for tools that read delimited text. Like the GeoJSON export it returns a `Result<string>`; the entry points are `IwxxmParser.ParseFileToCsv` (and the `ParseToCsv` and `ProcessToCsv` family) for XML input and `IwxxmCsvExporter.ToCsv(document, options)` for a document you already hold. An exporter failure is a `CSV-EXPORT-ERROR` value; only a `null` document throws.

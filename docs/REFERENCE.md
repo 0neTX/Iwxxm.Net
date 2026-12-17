@@ -467,7 +467,7 @@ qvaci: 7080 characters
 
 ### JSON Schemas of the GeoJSON properties
 
-The package embeds one JSON Schema (draft 2020-12) per GeoJSON `featureType` (`METAR_OBSERVATION.schema.json`, `CLOUD.schema.json`, ...) and one for the `metadata` object of a document, in `Resources/GeoJsonSchema/` of the assembly. Each schema lists the keys of its feature with their JSON type, the `required` keys (the ones the writer emits for every feature of the type), `format: date-time` for the instants, and `additionalProperties: false`, so an undeclared key is a violation. The `featureType` is pinned with `const`. The schemas are generated from the key table of the writer, and a test fails if they drift from it. Keys that appear only for some producers (for example `VOLCANO`, which QVACI, VAA and the SIGWX chart share) are optional in the schema of that type. The package exposes the schemas as embedded resources and does not validate documents itself.
+The package embeds one JSON Schema (draft 2020-12) per GeoJSON `featureType` (`METAR_OBSERVATION.schema.json`, `CLOUD.schema.json`, ...) and one for the `metadata` object of a document, in `Resources/GeoJsonSchema/` of the assembly. Each schema lists the keys of its feature with their JSON type, the `required` keys (the ones the writer emits for every feature of the type), `format: date-time` for the instants, and `additionalProperties: false`, so an undeclared key is a violation. The `featureType` is pinned with `const`. The schemas are generated from the public DTOs (see below), and a test fails if they drift from them. Keys that appear only for some producers (for example `VOLCANO`, which QVACI, VAA and the SIGWX chart share) are optional in the schema of that type. The schemas are reachable through `GeoJsonSchemas.Names` (the featureType names and `metadata`) and `GeoJsonSchemas.GetSchema(name)` (the schema text). The package does not validate documents itself: validate with a JSON Schema validator of your choice, then read the document as described below.
 
 ### Properties DTOs
 
@@ -476,6 +476,8 @@ The `properties` of every GeoJSON feature are public DTOs in `Iwxxm.Net.Reports`
 - Date-time values use the standard `System.Text.Json` form of `DateTimeOffset` (`2026-12-17T07:30:00+00:00`; a fraction only when it is not zero). Read them as instants.
 - A non-finite number in a property is written as `null`. A non-finite coordinate in a position is an error (`InvalidOperationException`).
 - Geometries have DTOs too: `PointGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `PolygonGeometry` and `MultiPolygonGeometry`. Positions are `GeoJsonPosition` (longitude, latitude).
+
+**Reading a document.** `JsonSerializer.Deserialize<GeoJsonFeatureDto>` reads one feature. Its `Geometry` is the DTO of the concrete geometry (switch on its type: `PointGeometry`, ...; `null` for a feature without geometry), and its `Properties` is a `JsonElement` (typed as `object`): read it with the DTO of its `featureType`, for example `JsonSerializer.Deserialize<MetarObservationProperties>(((JsonElement)feature.Properties).GetRawText())`. A geometry type the library does not produce (`MultiPoint`, `GeometryCollection`) is a `JsonException`. The golden files of the tests are read this way, feature by feature.
 - A feature of a polygon whose interior rings were dropped at the antimeridian carries `droppedInteriorRings` (the number of rings), in any feature type with a polygon.
 
 ### Typed SIGWX features
