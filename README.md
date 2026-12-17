@@ -70,7 +70,7 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 
 | Package | Targets | Runtime dependencies |
 | :--- | :--- | :--- |
-| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | none |
+| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` and its Microsoft runtime packages only |
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 

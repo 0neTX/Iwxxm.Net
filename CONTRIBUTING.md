@@ -115,7 +115,7 @@ The same rule applies to `src/Iwxxm.Net.Validation.Saxon/Resources/Schematron/iw
 
 Every GeoJSON document the library exports or reads MUST conform to [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). This applies to the exporter output, to the public DTOs and to any code path that serializes or deserializes GeoJSON. Concretely:
 
-- A position is always a JSON array `[longitude, latitude]` (optionally with altitude as a third element), in every serializer path, including a plain `System.Text.Json` serializer applied to a public type.
+- A position is always a JSON array `[longitude, latitude]` (this library never writes altitude; its reader accepts exactly two elements), in every serializer path, including a plain `System.Text.Json` serializer applied to a public type.
 - A non-finite coordinate is an error, never a value written as text or `null` inside a position.
 - A test must fail if a public GeoJSON type serialized with default options writes anything other than the RFC shape.
 
@@ -135,7 +135,7 @@ All contributions are verified automatically by IL-level tests in [`HexagonalArc
 
 Further rules:
 
-1. **Zero Runtime Dependencies**: Do not add runtime `<PackageReference>` items to `src/Iwxxm.Net/Iwxxm.Net.csproj`. Only build-time packages with `PrivateAssets="all"` are permitted (SourceLink is provided by the .NET SDK and needs no package). The pack stage fails if the `Iwxxm.Net` nuspec declares a dependency. Optional engines go to separate adapter packages (e.g. `Iwxxm.Net.Validation.Saxon`) that implement a public outbound port.
+1. **Microsoft Runtime Dependencies Only**: Do not add runtime `<PackageReference>` items other than `System.*` and `Microsoft.*` packages to `src/Iwxxm.Net/Iwxxm.Net.csproj`. Only build-time packages with `PrivateAssets="all"` are permitted (SourceLink is provided by the .NET SDK and needs no package). The pack stage and the release workflow fail if the `Iwxxm.Net` nuspec declares a dependency outside those families. Optional engines go to separate adapter packages (e.g. `Iwxxm.Net.Validation.Saxon`) that implement a public outbound port.
 2. **Public API**: public types live only in `Iwxxm.Net`, `Iwxxm.Net.Reports` and `Iwxxm.Net.Extensibility`; consumers must never need a layer name in a `using` directive. Outbound ports receive the neutral `IwxxmDocumentContext` (HEX-01) and return `Result<T>` / `ValidationError`, never `System.Xml` types. Input documents are read in exactly one place, `Infrastructure/Xml/SecureXml` (hardened `XmlReaderSettings`, parse-once cache); the facade parses the document before any adapter runs (`HexagonalArchitectureTests.InputXmlReaderSettings_AreCreatedOnlyBySecureXml`). Facades run the pipeline directly over the outbound ports (HEX-02); there are no inbound ports or use cases. Facade constructors are `internal`: consumers obtain a parser only through `IwxxmParser.Default` (and the static helpers) or `IwxxmParserBuilder`, and the only public extension points are `ISchematronValidator` and `IwxxmDocumentContext`; do not add new public ports without a second adapter.
 3. **Error contract**: `ValidationError.Code` strings are the stable contract; `ErrorCategory` names stay technology-agnostic.
 4. **Coding Standards**: Follow [`.editorconfig`](.editorconfig) and write all XML documentation and code comments in **English**. Every public and protected member must carry an XML documentation comment, because warning CS1591 is enforced (the Release build treats warnings as errors); say what the member means in IWXXM or the domain, not just its name.

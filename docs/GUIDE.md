@@ -452,7 +452,7 @@ By default every document passes **two gates** before mapping: XSD validation ag
 
 | Level | Engine | Rules | Package |
 | :--- | :--- | :--- | :--- |
-| **Default** | XSLT 1.0 (`XslCompiledTransform`) | A subset: 11 of the 165 official rule ids, the official code-list membership checks, plus a few library checks | `Iwxxm.Net` (zero dependencies) |
+| **Default** | XSLT 1.0 (`XslCompiledTransform`) | A subset: 11 of the 165 official rule ids, the official code-list membership checks, plus a few library checks | `Iwxxm.Net` (Microsoft runtime packages only) |
 | **Official** | SaxonCS-HE running the unmodified `iwxxm.sch` | All 165 official rule patterns | `Iwxxm.Net.Validation.Saxon` (`net10.0`) |
 | **None** | - | XSD only | `WithoutSchematron()` |
 
@@ -469,7 +469,7 @@ flowchart TD
     NONE --> MAP
 ```
 
-Why two levels? The official `iwxxm.sch` needs XSLT 2.0, which the .NET base library cannot run. Shipping a Schematron engine in the core package would break its "zero dependencies, runs on .NET Framework" promise, so the full rule set lives in an optional package ([FAQ](#15-faq)).
+Why two levels? The official `iwxxm.sch` needs XSLT 2.0, which the .NET base library cannot run. Shipping a Schematron engine in the core package would break its "Microsoft runtime packages only, runs on .NET Framework" promise, so the full rule set lives in an optional package ([FAQ](#15-faq)).
 
 The difference is easy to see. Below, a METAR is edited so that it declares `cloudAndVisibilityOK="true"` (CAVOK) while *still* reporting visibility, RVR and clouds, which the official rule `METAR_SPECI.MeteorologicalAerodromeObservation-1` forbids:
 
@@ -1775,7 +1775,7 @@ Input from a network is *expected* to be bad sometimes. A malformed message is n
 The official rules need an XSLT 2.0+ processor. The core library is dependency-free and targets `netstandard2.0`, so it can run on .NET Framework; it can only ship an XSLT 1.0 subset. Full coverage uses SaxonCS-HE (MPL-2.0), which brings its own dependencies and needs .NET 10, so it is opt-in through `Iwxxm.Net.Validation.Saxon`.
 
 **Why is the GeoPackage export a separate package?**
-It needs SQLite, which is native code with its own packages and licences (about 19 MB on restore). Keeping it in `Iwxxm.Net.Export.GeoPackage` leaves the core with no dependencies, and an application that only parses or writes GeoJSON never downloads SQLite. CSV and GeoJSON need nothing outside the core and stay in it.
+It needs SQLite, which is native code with its own packages and licences (about 19 MB on restore). Keeping it in `Iwxxm.Net.Export.GeoPackage` leaves the core with only Microsoft runtime packages, and an application that only parses or writes GeoJSON never downloads SQLite. CSV and GeoJSON need nothing outside the core and stay in it.
 
 **Why `null` instead of sensible defaults?**
 In aeronautical meteorology, a default is a lie that looks like data. A report without a status must not become `NORMAL`; a SIGMET without a lower limit must not become `FL000`; a missing wind unit must not become knots. `null` (and nullable reference types) make the compiler remind you that the information may be absent.
