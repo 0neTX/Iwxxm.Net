@@ -2,15 +2,14 @@ using System;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Iwxxm.Net.Reports;
 
-namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
+namespace Iwxxm.Net.Reports
 {
     /// <summary>
     /// Writes a <see cref="GeoJsonPosition"/> as <c>[longitude, latitude]</c>. A non-finite element is an error: RFC 8259 has
     /// no text for it and a position without its coordinate is not a position (decision D13: only property numbers become null).
     /// </summary>
-    internal sealed class GeoJsonPositionConverter : JsonConverter<GeoJsonPosition>
+    public sealed class GeoJsonPositionConverter : JsonConverter<GeoJsonPosition>
     {
         /// <inheritdoc />
         public override GeoJsonPosition Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

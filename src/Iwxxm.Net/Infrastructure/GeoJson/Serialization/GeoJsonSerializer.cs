@@ -26,7 +26,6 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
                 Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             };
             options.Converters.Add(new NonFiniteAsNullDoubleConverter());
-            options.Converters.Add(new GeoJsonPositionConverter());
             return options;
         }
     }
