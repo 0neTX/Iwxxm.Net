@@ -85,6 +85,38 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
+        public void Domain_AttributesDoNotNameOtherLayers()
+        {
+            // A type named in an attribute argument (for example [JsonConverter(typeof(...))]) is a dependency too.
+            var offenders = new List<string>();
+            foreach (Type type in CoreAssembly.GetTypes().Where(t => ArchitectureLayers.Classify(t.Namespace, t.Name) == Layer.Domain))
+            {
+                IEnumerable<CustomAttributeData> attributes = type.GetCustomAttributesData()
+                    .Concat(type.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
+                        .SelectMany(p => p.GetCustomAttributesData()));
+
+                foreach (CustomAttributeData attribute in attributes)
+                {
+                    foreach (CustomAttributeTypedArgument argument in attribute.ConstructorArguments)
+                    {
+                        if (argument.Value is Type named && IsOutsideDomain(named))
+                        {
+                            offenders.Add(type.FullName + " -> " + named.FullName);
+                        }
+                    }
+                }
+            }
+
+            Assert.True(offenders.Count == 0, "Domain types whose attributes name another layer: " + string.Join(", ", offenders));
+        }
+
+        private static bool IsOutsideDomain(Type type)
+        {
+            Layer layer = ArchitectureLayers.Classify(type.Namespace, type.Name);
+            return layer == Layer.Application || layer == Layer.Presentation || layer == Layer.Composition || layer == Layer.Infrastructure;
+        }
+
+        [Fact]
         public void Application_DependsOnlyOnDomain()
         {
             string[] forbidden = ArchitectureLayers.NamesOf(Layer.Presentation, Layer.Composition, Layer.Infrastructure)

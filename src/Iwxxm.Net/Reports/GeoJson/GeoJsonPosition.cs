@@ -1,6 +1,4 @@
 using System;
-using System.Text.Json.Serialization;
-using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
 
 namespace Iwxxm.Net.Reports
 {
@@ -8,7 +6,6 @@ namespace Iwxxm.Net.Reports
     /// <remarks>
     /// Serialized as a two-element JSON array. A non-finite value cannot be written in a position: serialization fails.
     /// </remarks>
-    [JsonConverter(typeof(GeoJsonPositionConverter))]
     public readonly struct GeoJsonPosition : IEquatable<GeoJsonPosition>
     {
         /// <summary>Initializes a position.</summary>
