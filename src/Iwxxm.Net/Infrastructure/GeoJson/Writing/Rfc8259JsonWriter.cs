@@ -10,7 +10,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
     /// Lightweight, zero-dependency RFC 8259 JSON / RFC 7946 GeoJSON writer backed by <see cref="StringBuilder"/>.
     /// Enforces RFC 7946 Section 3.1.1 <c>[longitude, latitude]</c> coordinate tuple ordering.
     /// </summary>
-    internal sealed class Rfc8259JsonWriter
+    internal sealed class Rfc8259JsonWriter : IGeoJsonWriter
     {
         private readonly StringBuilder _sb;
         private readonly bool _indented;
@@ -239,6 +239,11 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         {
             WriteCommaIfNeeded();
             BeginArray();
+        }
+
+        /// <summary>Nothing to flush: the output is written to the <see cref="StringBuilder"/> as it is produced.</summary>
+        public void Complete()
+        {
         }
 
         private void WriteCommaIfNeeded()

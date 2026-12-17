@@ -23,7 +23,9 @@ namespace Iwxxm.Net.Export.GeoPackage
                 throw new ArgumentNullException(nameof(properties));
 
             var builder = new StringBuilder(Math.Max(64, properties.Count * 32));
-            GeoJsonFeatureCollectionWriter.WriteProperties(new Rfc8259JsonWriter(builder, indented: false), properties);
+            var writer = new Utf8GeoJsonWriter(builder, indented: false);
+            GeoJsonFeatureCollectionWriter.WriteProperties(writer, properties);
+            writer.Complete();
             return builder.ToString();
         }
     }

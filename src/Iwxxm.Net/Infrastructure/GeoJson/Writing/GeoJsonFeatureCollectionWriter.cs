@@ -12,10 +12,21 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
     /// </summary>
     internal static class GeoJsonFeatureCollectionWriter
     {
-        public static string Write(IwxxmDocument document, IReadOnlyList<GeoJsonFeature> features, GeoJsonExportOptions options)
+        public static string Write(IwxxmDocument document, IReadOnlyList<GeoJsonFeature> features, GeoJsonExportOptions options) =>
+            Write(document, features, options, (sb, indented) => new Utf8GeoJsonWriter(sb, indented));
+
+        /// <summary>
+        /// Writes the collection with the writer created by <paramref name="createWriter"/>. The production path uses
+        /// <see cref="Utf8GeoJsonWriter"/>; the comparison test runs the reference <see cref="Rfc8259JsonWriter"/> on the same features.
+        /// </summary>
+        internal static string Write(
+            IwxxmDocument document,
+            IReadOnlyList<GeoJsonFeature> features,
+            GeoJsonExportOptions options,
+            Func<StringBuilder, bool, IGeoJsonWriter> createWriter)
         {
             var sb = new StringBuilder(Math.Max(512, features.Count * 256));
-            var writer = new Rfc8259JsonWriter(sb, options.Indented);
+            IGeoJsonWriter writer = createWriter(sb, options.Indented);
 
             writer.BeginObject();
             writer.WriteProperty("type", "FeatureCollection");
@@ -43,10 +54,11 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             writer.EndArray();
             writer.EndObject();
 
+            writer.Complete();
             return sb.ToString();
         }
 
-        private static void WriteMetadata(Rfc8259JsonWriter writer, IwxxmDocument document)
+        private static void WriteMetadata(IGeoJsonWriter writer, IwxxmDocument document)
         {
             writer.WritePropertyName("metadata");
             writer.BeginObject();
@@ -99,7 +111,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         /// For a bulletin that contains SIGWX charts (a bulletin has no vertical extent of its own), one summary per chart:
         /// its identifier, validity period and vertical bounds. Omitted when the bulletin has no SIGWX chart.
         /// </summary>
-        private static void WriteSigwxSummaries(Rfc8259JsonWriter writer, MeteorologicalBulletin bulletin)
+        private static void WriteSigwxSummaries(IGeoJsonWriter writer, MeteorologicalBulletin bulletin)
         {
             bool opened = false;
             foreach (IwxxmReport member in bulletin.Reports)
@@ -130,7 +142,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             }
         }
 
-        private static void WriteFeature(Rfc8259JsonWriter writer, GeoJsonFeature feature)
+        private static void WriteFeature(IGeoJsonWriter writer, GeoJsonFeature feature)
         {
             writer.BeginObject();
             writer.WriteProperty("type", "Feature");
@@ -158,14 +170,14 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         /// Writes the <c>properties</c> object of a feature: the entries with a non-null value, in insertion order. Also used
         /// by the GeoPackage add-on, so that both formats carry the same JSON text.
         /// </summary>
-        internal static void WriteProperties(Rfc8259JsonWriter writer, IReadOnlyList<(string Key, object? Value)> properties)
+        internal static void WriteProperties(IGeoJsonWriter writer, IReadOnlyList<(string Key, object? Value)> properties)
         {
             writer.BeginObject();
             WritePropertyEntries(writer, properties);
             writer.EndObject();
         }
 
-        private static void WritePropertyEntries(Rfc8259JsonWriter writer, IReadOnlyList<(string Key, object? Value)> properties)
+        private static void WritePropertyEntries(IGeoJsonWriter writer, IReadOnlyList<(string Key, object? Value)> properties)
         {
             for (int i = 0; i < properties.Count; i++)
             {
@@ -177,7 +189,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             }
         }
 
-        private static void WriteGeometry(Rfc8259JsonWriter writer, GeoJsonGeometry geometry)
+        private static void WriteGeometry(IGeoJsonWriter writer, GeoJsonGeometry geometry)
         {
             writer.BeginObject();
             writer.WriteProperty("type", geometry.TypeName);
@@ -215,14 +227,14 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             writer.EndObject();
         }
 
-        private static void WriteRings(Rfc8259JsonWriter writer, IReadOnlyList<IReadOnlyList<GeoJsonPosition>> rings)
+        private static void WriteRings(IGeoJsonWriter writer, IReadOnlyList<IReadOnlyList<GeoJsonPosition>> rings)
         {
             writer.BeginArray();
             WriteRingElements(writer, rings);
             writer.EndArray();
         }
 
-        private static void WriteRingElements(Rfc8259JsonWriter writer, IReadOnlyList<IReadOnlyList<GeoJsonPosition>> rings)
+        private static void WriteRingElements(IGeoJsonWriter writer, IReadOnlyList<IReadOnlyList<GeoJsonPosition>> rings)
         {
             for (int r = 0; r < rings.Count; r++)
             {
