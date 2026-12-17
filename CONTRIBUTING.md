@@ -111,6 +111,16 @@ The same rule applies to `src/Iwxxm.Net.Validation.Saxon/Resources/Schematron/iw
 
 ---
 
+## GeoJSON Conformance Rule
+
+Every GeoJSON document the library exports or reads MUST conform to [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). This applies to the exporter output, to the public DTOs and to any code path that serializes or deserializes GeoJSON. Concretely:
+
+- A position is always a JSON array `[longitude, latitude]` (optionally with altitude as a third element), in every serializer path, including a plain `System.Text.Json` serializer applied to a public type.
+- A non-finite coordinate is an error, never a value written as text or `null` inside a position.
+- A test must fail if a public GeoJSON type serialized with default options writes anything other than the RFC shape.
+
+A change that breaks this rule is not accepted, whatever the consumer convenience.
+
 ## Hexagonal Architecture Rules
 
 All contributions are verified automatically by IL-level tests in [`HexagonalArchitectureTests`](tests/Iwxxm.Net.Tests/HexagonalArchitectureTests.cs) (NetArchTest.Rules / Mono.Cecil, test-only). Layers are identified by folder-aligned internal namespaces plus an explicit catalog of the public root-namespace types (`ArchitectureLayers`); a new public root type fails the build until it is assigned to a layer.
