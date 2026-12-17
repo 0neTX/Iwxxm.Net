@@ -469,6 +469,15 @@ qvaci: 7080 characters
 
 The package embeds one JSON Schema (draft 2020-12) per GeoJSON `featureType` (`METAR_OBSERVATION.schema.json`, `CLOUD.schema.json`, ...) and one for the `metadata` object of a document, in `Resources/GeoJsonSchema/` of the assembly. Each schema lists the keys of its feature with their JSON type, the `required` keys (the ones the writer emits for every feature of the type), `format: date-time` for the instants, and `additionalProperties: false`, so an undeclared key is a violation. The `featureType` is pinned with `const`. The schemas are generated from the key table of the writer, and a test fails if they drift from it. Keys that appear only for some producers (for example `VOLCANO`, which QVACI, VAA and the SIGWX chart share) are optional in the schema of that type. The package exposes the schemas as embedded resources and does not validate documents itself.
 
+### Properties DTOs
+
+The `properties` of every GeoJSON feature are public DTOs in `Iwxxm.Net.Reports`: one class per `featureType` (`MetarObservationProperties`, `SigmetEvolvingVolumeProperties`, `JetStreamCorePointProperties`, ...) and `MetadataProperties` for the document `metadata`. The DTO declares the keys, their JSON names, their types and their order, and the schemas above are generated from it. Optional keys are `null` and not written. The DTOs are data only; they are serialized by the same serializer as the GeoJSON exporter, so the key order of the output is the declaration order of the DTO.
+
+- Date-time values use the standard `System.Text.Json` form of `DateTimeOffset` (`2026-12-17T07:30:00+00:00`; a fraction only when it is not zero). Read them as instants.
+- A non-finite number in a property is written as `null`. A non-finite coordinate in a position is an error (`InvalidOperationException`).
+- Geometries have DTOs too: `PointGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `PolygonGeometry` and `MultiPolygonGeometry`. Positions are `GeoJsonPosition` (longitude, latitude).
+- A feature of a polygon whose interior rings were dropped at the antimeridian carries `droppedInteriorRings` (the number of rings), in any feature type with a polygon.
+
 ### Typed SIGWX features
 
 `SigwxFeatureFactory.Create(sigwx, bulletinIdentifier)` returns the features of a WAFS chart as `SigwxFeature` objects in `Iwxxm.Net.Reports`. The base holds `Id` (the GeoJSON `id`), `FeatureType`, `ReportId`, `IssueTimeUtc`, `ValidFromUtc`, `ValidUntilUtc` and `BulletinIdentifier`. The sealed subclasses are one per `featureType`:
