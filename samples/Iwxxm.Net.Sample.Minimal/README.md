@@ -16,7 +16,7 @@ The exit status is 0 when the document was parsed, 1 when it has errors or the e
 
 ## Run it
 
-The repository pins SDK 10 in `global.json`. The sample targets `net10.0`; the library itself targets `netstandard2.0` and `netstandard2.1`, so a classic .NET Framework project (4.6.1 and later) or any modern project references it in the same way (`dotnet add package Iwxxm.Net`).
+The repository pins SDK 10 in `global.json`. The sample targets `net10.0`; the library itself targets `netstandard2.0` and `netstandard2.1`, so a classic .NET Framework project (4.6.2 and later) or any modern project references it in the same way (`dotnet add package Iwxxm.Net`).
 
 ```bash
 dotnet run --project samples/Iwxxm.Net.Sample.Minimal -c Release -- tests/Iwxxm.Net.Tests/Samples/wmo-examples/sigmet-A6-2-TC.xml

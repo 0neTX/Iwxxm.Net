@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Multi-target .NET Standard 2.0 (.NET Framework 4.6.1-4.8) and .NET Standard 2.1 (.NET Core 3.0+ / .NET 5-9+) -->
+    <!-- Multi-target .NET Standard 2.0 (.NET Framework 4.6.2-4.8) and .NET Standard 2.1 (.NET Core 3.0+ / .NET 5-9+) -->
     <TargetFrameworks>netstandard2.0;netstandard2.1</TargetFrameworks>
     <RootNamespace>Iwxxm.Net</RootNamespace>
     <AssemblyName>Iwxxm.Net</AssemblyName>
@@ -11,7 +11,7 @@
     <PackageId>Iwxxm.Net</PackageId>
     <Title>Iwxxm.Net — ICAO/WMO IWXXM Aeronautical Meteorology Processor for .NET</Title>
     <Product>Iwxxm.Net</Product>
-    <Description>Zero-dependency .NET Standard 2.0 &amp; 2.1 library for ICAO/WMO IWXXM 2025-2: XSD validation against the embedded, unmodified official WMO IWXXM 2025-2 schemas (with official GML 3.2.1, AIXM 5.1.1, METCE and COLLECT imports), partial built-in business-rule validation (an XSLT 1.0 subset of the official Schematron: 11 of 165 official rule IDs, plus official WMO RDF code-list membership checks; the complete official Schematron is available through the optional Iwxxm.Net.Validation.Saxon package and pluggable validation ports), Domain-Driven Design (DDD) parsing, and Native RFC 7946 GeoJSON export of the full ICAO/WMO IWXXM 2025-2 aeronautical meteorological suite (SIGWX/WAFS, METAR, SPECI, TAF, SIGMET, AIRMET, VONA, QVACI, Volcanic Ash/Tropical Cyclone/Space Weather Advisories, and SWIM Collect Bulletins).</Description>
+    <Description>.NET Standard 2.0 &amp; 2.1 library with no third-party dependency (Microsoft runtime packages only) for ICAO/WMO IWXXM 2025-2: XSD validation against the embedded, unmodified official WMO IWXXM 2025-2 schemas (with official GML 3.2.1, AIXM 5.1.1, METCE and COLLECT imports), partial built-in business-rule validation (an XSLT 1.0 subset of the official Schematron: 11 of 165 official rule IDs, plus official WMO RDF code-list membership checks; the complete official Schematron is available through the optional Iwxxm.Net.Validation.Saxon package and pluggable validation ports), Domain-Driven Design (DDD) parsing, and Native RFC 7946 GeoJSON export of the full ICAO/WMO IWXXM 2025-2 aeronautical meteorological suite (SIGWX/WAFS, METAR, SPECI, TAF, SIGMET, AIRMET, VONA, QVACI, Volcanic Ash/Tropical Cyclone/Space Weather Advisories, and SWIM Collect Bulletins).</Description>
     <PackageTags>IWXXM;IWXXM-2025-2;Iwxxm.Net;SIGWX;WAFS;METAR;SPECI;TAF;SIGMET;AIRMET;VONA;QVACI;WMO;ICAO;SWIM;GML;AIXM;XSD;Schematron;Aviation;Meteorology;XML</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
@@ -19,7 +19,7 @@
   <!-- 
     =========================================================================
     ARCHITECTURAL CONSTRAINT: VANILLA C# AT RUNTIME
-    Zero third-party runtime dependencies are included. SourceLink is provided by the
+    No third-party runtime dependency is included; Microsoft runtime packages only (System.Text.Json, decision D1). SourceLink is provided by the
     .NET SDK itself (no package reference): the PDBs in the .snupkg map to the GitHub
     sources at build time without adding any NuGet dependency to the package.
     =========================================================================
@@ -33,6 +33,17 @@
     <InternalsVisibleTo Include="Iwxxm.Net.Validation.Saxon" />
     <!-- The optional GeoPackage package is meant to reuse the internal GeoJSON feature builders (same properties, same antimeridian-split geometries). -->
     <InternalsVisibleTo Include="Iwxxm.Net.Export.GeoPackage" />
+  </ItemGroup>
+
+  <!--
+    =========================================================================
+    RUNTIME DEPENDENCY (decision D1 of docs/specs/json-schema-upgrade.md)
+    System.Text.Json is a Microsoft runtime package. It is the only package
+    reference of the core; the pack guard accepts the System.* family only.
+    =========================================================================
+  -->
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 
   <!--
@@ -61,6 +72,10 @@
       <LogicalName>Iwxxm.Net/$([System.String]::Copy('%(RelativeDir)').Replace('\', '/'))%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Codelists\**\*.rdf">
+      <LogicalName>Iwxxm.Net/$([System.String]::Copy('%(RelativeDir)').Replace('\', '/'))%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <!-- JSON Schemas of the GeoJSON properties (one per featureType, plus metadata), generated from GeoJsonKeyTable by the tests -->
+    <EmbeddedResource Include="Resources\GeoJsonSchema\*.json">
       <LogicalName>Iwxxm.Net/$([System.String]::Copy('%(RelativeDir)').Replace('\', '/'))%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>

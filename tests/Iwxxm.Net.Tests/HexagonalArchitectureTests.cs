@@ -24,8 +24,10 @@ namespace Iwxxm.Net.Tests
         private static readonly Assembly CoreAssembly = typeof(IwxxmParser).Assembly;
 
         [Fact]
-        public void CoreAssembly_HasZeroThirdPartyRuntimeDependencies()
+        public void CoreAssembly_ReferencesOnlyMicrosoftRuntimeAssemblies()
         {
+            // Policy: the core has no third-party runtime dependency. Microsoft runtime packages are allowed:
+            // the System.* family and Microsoft.Bcl.AsyncInterfaces (System.Text.Json for netstandard2.0).
             AssemblyName[] referencedAssemblies = CoreAssembly.GetReferencedAssemblies();
 
             Assert.All(referencedAssemblies, asm =>
@@ -33,9 +35,10 @@ namespace Iwxxm.Net.Tests
                 string name = asm.Name ?? string.Empty;
                 bool isBcl = name.Equals("netstandard", StringComparison.OrdinalIgnoreCase) ||
                              name.Equals("mscorlib", StringComparison.OrdinalIgnoreCase) ||
-                             name.StartsWith("System", StringComparison.OrdinalIgnoreCase);
+                             name.StartsWith("System", StringComparison.OrdinalIgnoreCase) ||
+                             name.Equals("Microsoft.Bcl.AsyncInterfaces", StringComparison.OrdinalIgnoreCase);
 
-                Assert.True(isBcl, $"Unexpected non-BCL runtime dependency detected: '{name}'.");
+                Assert.True(isBcl, $"Unexpected non-Microsoft runtime dependency detected: '{name}'.");
             });
         }
 

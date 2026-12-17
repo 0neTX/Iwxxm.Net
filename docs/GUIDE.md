@@ -28,7 +28,7 @@ A guided tour of the library, from "what is this XML?" to reading jet streams an
 
 ## 1. Before you start
 
-You need the **.NET 10 SDK** to build this guide's examples (the library itself targets `netstandard2.0` and `netstandard2.1`, so your own application can be much older, down to .NET Framework 4.6.1).
+You need the **.NET 10 SDK** to build this guide's examples (the library itself targets `netstandard2.0` and `netstandard2.1`, so your own application can be much older, down to .NET Framework 4.6.2).
 
 ```bash
 dotnet new console -n IwxxmTour
@@ -918,7 +918,7 @@ ogr2ogr -f GeoJSON polygons.geojson sigmet-A6-2-TC.gpkg iwxxm_polygons
 
 ### .NET Framework and native SQLite
 
-The package targets `netstandard2.0`, so it is meant to run from .NET Framework 4.6.1 to .NET 10. SQLite itself is native code, which `Microsoft.Data.Sqlite` brings as `e_sqlite3` binaries under `runtimes/<rid>/native/`. On .NET 10 nothing needs to be done: the library finds the file for the current platform and no initialization call is needed (run on Linux with glibc and with musl, and on Windows x64 in CI; the macOS binaries come from the same package and are expected to load the same way, which has not been run). On .NET Framework the loader needs a little more care.
+The package targets `netstandard2.0`, so it is meant to run from .NET Framework 4.6.2 to .NET 10. SQLite itself is native code, which `Microsoft.Data.Sqlite` brings as `e_sqlite3` binaries under `runtimes/<rid>/native/`. On .NET 10 nothing needs to be done: the library finds the file for the current platform and no initialization call is needed (run on Linux with glibc and with musl, and on Windows x64 in CI; the macOS binaries come from the same package and are expected to load the same way, which has not been run). On .NET Framework the loader needs a little more care.
 
 **Status.** Run on a real .NET Framework 4.8 in CI (hosted `windows-latest` runner): the package's 787 tests passed as a 64-bit process and as a 32-bit process (the step that prints the native load showed SQLite 3.53.3 in a 64-bit and in a 32-bit process, on .NET Framework 4.8.9363.0), loading `runtimes\win-x64\native\e_sqlite3.dll` and `runtimes\win-x86\native\e_sqlite3.dll` from the output folder, with shadow copy turned off for the test runner (see the list below). Also run under Mono on Linux (the `net48-test` container stage, which needed a `dllmap` for `libdl` on a current distribution). **Not verified:** .NET Framework on Windows ARM64, the macOS native binaries, `packages.config` projects, and hosts other than the xUnit runners (ASP.NET and other hosts that shadow-copy).
 
@@ -1761,7 +1761,7 @@ The same pattern exists for `Airmet` (`IsCancelReport`, `CancelledReportSequence
 7. **Expecting cloud bases to be numbers.** `Cloud.Base` may be `null`, a nil limit or a number. Check `IsNil`, `Amount` and `SpecialValue`.
 8. **Looking for turbulence and icing inside `Cloud`.** They are separate features (`Sigwx.Turbulences`, `Sigwx.AirframeIcings`).
 9. **Treating default validation as certification.** The default rule set is a subset (11 of 165 official rules). Use `UseOfficialSchematron()` when you must reject non-conformant messages.
-10. **Forgetting that `Saxon` is `net10.0` only.** The core library runs from .NET Framework 4.6.1; the official-rules package needs .NET 10.
+10. **Forgetting that `Saxon` is `net10.0` only.** The core library runs from .NET Framework 4.6.2; the official-rules package needs .NET 10.
 11. **Culture-sensitive output.** Interpolated doubles use the current culture (`10,5` in Spain). Pass `CultureInfo.InvariantCulture` when you write machine-readable text.
 12. **Assuming a cancellation is a hazard.** Test `IsCancelReport` on `Sigmet`, `Airmet` and `Taf`.
 13. **Building a parser per message.** Schemas and rules are compiled lazily and cached for the process; the parsers are immutable and thread-safe. Reuse `IwxxmParser.Default` or a single built instance.

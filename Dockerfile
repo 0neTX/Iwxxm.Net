@@ -87,11 +87,14 @@ RUN for project in src/Iwxxm.Net/Iwxxm.Net.csproj src/Iwxxm.Net.Validation.Saxon
     done && \
     ls -la /workspace/artifacts/*.nupkg /workspace/artifacts/*.snupkg
 
-# Guard: the core package must declare zero runtime dependencies in its nuspec
+# Guard: the core package may declare only Microsoft runtime packages (the System.* family and
+# Microsoft.Bcl.AsyncInterfaces, which System.Text.Json brings for netstandard2.0). Any other dependency fails the build.
 RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         'unzip $ARGV[0] => \my $nuspec, Name => "Iwxxm.Net.nuspec" or die "nuspec not found: $UnzipError\n"; \
-         if ($nuspec =~ /<dependency\s/) { print STDERR "ERROR: Iwxxm.Net declares runtime dependencies\n"; exit 1 } \
-         print "Iwxxm.Net nuspec: zero dependencies\n";' \
+         my @ids = $nuspec =~ /<dependency\s+id="([^"]+)"/g; \
+         my @bad = grep { !/^System\./ && $_ ne "Microsoft.Bcl.AsyncInterfaces" } @ids; \
+         if (@bad) { print STDERR "ERROR: Iwxxm.Net declares non-Microsoft runtime dependencies: @bad\n"; exit 1 } \
+         print @ids ? "Iwxxm.Net nuspec: Microsoft runtime dependencies only (@ids)\n" : "Iwxxm.Net nuspec: zero dependencies\n";' \
         /workspace/artifacts/Iwxxm.Net.${PACKAGE_VERSION}.nupkg
 
 # Guard: the symbol package keeps SourceLink (provided by the SDK; needs .git in the build context, see .dockerignore)

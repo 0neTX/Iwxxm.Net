@@ -6,7 +6,7 @@
 [![Target frameworks](https://img.shields.io/badge/targets-netstandard2.0%20%7C%20netstandard2.1-purple)](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
 [![.NET SDK](https://img.shields.io/badge/build%20SDK-.NET%2010-512bd4)](global.json)
 
-`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. It has **no third-party runtime dependencies** and runs from .NET Framework 4.6.1 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
+`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` and its transitive `System.*` packages on `netstandard2.0`; none on `netstandard2.1`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
 
 New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressive tour with runnable examples, diagrams, and worked examples that read jet streams and cumulonimbus clouds from an official WAFS chart.
 
@@ -187,7 +187,7 @@ Consumers never need a layer name in a `using` directive; `Iwxxm.Net.Application
 
 ## Build, test and package
 
-The reference build is the container pipeline, which runs `restore`, `build` (warnings as errors), `test` (with coverage, including the IL-level architecture tests and the official Schematron tests) and `pack` (both `.nupkg` and `.snupkg`, with a guard that `Iwxxm.Net` declares no dependency):
+The reference build is the container pipeline, which runs `restore`, `build` (warnings as errors), `test` (with coverage, including the IL-level architecture tests and the official Schematron tests) and `pack` (both `.nupkg` and `.snupkg`, with a guard that `Iwxxm.Net` declares only Microsoft runtime packages, the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`):
 
 ```bash
 podman build --target test -t iwxxm-net-test .        # or: docker build --target test .
