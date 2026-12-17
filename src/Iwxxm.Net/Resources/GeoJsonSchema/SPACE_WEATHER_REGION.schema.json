@@ -6,6 +6,9 @@
       "type": "string",
       "const": "SPACE_WEATHER_REGION"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

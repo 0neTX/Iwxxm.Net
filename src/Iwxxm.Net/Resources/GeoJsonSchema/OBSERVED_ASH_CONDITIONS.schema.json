@@ -6,6 +6,9 @@
       "type": "string",
       "const": "OBSERVED_ASH_CONDITIONS"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

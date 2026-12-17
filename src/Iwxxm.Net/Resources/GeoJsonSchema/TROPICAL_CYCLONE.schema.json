@@ -6,6 +6,9 @@
       "type": "string",
       "const": "TROPICAL_CYCLONE"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

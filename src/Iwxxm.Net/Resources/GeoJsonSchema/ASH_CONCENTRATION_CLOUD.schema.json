@@ -6,6 +6,9 @@
       "type": "string",
       "const": "ASH_CONCENTRATION_CLOUD"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

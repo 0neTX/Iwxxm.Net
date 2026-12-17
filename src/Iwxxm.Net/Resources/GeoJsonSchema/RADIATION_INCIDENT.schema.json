@@ -6,6 +6,9 @@
       "type": "string",
       "const": "RADIATION_INCIDENT"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

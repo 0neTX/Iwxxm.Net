@@ -6,6 +6,9 @@
       "type": "string",
       "const": "AIRFRAME_ICING"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

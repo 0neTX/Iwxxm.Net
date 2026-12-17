@@ -6,6 +6,9 @@
       "type": "string",
       "const": "CLOUD"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

@@ -6,6 +6,9 @@
       "type": "string",
       "const": "TURBULENCE"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

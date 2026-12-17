@@ -6,6 +6,9 @@
       "type": "string",
       "const": "FORECAST_ASH_CLOUD"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

@@ -6,6 +6,9 @@
       "type": "string",
       "const": "JETSTREAM_CORE_POINT"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

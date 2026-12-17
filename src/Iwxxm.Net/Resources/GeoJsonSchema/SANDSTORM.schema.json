@@ -6,6 +6,9 @@
       "type": "string",
       "const": "SANDSTORM"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

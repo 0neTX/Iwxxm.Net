@@ -9,7 +9,7 @@
   "metadata": {
     "id": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
     "reportType": "QuantitativeVolcanicAshConcentration",
-    "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+    "issueTimeUtc": "2021-12-16T23:47:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL"
   },
@@ -28,7 +28,7 @@
         "featureType": "VOLCANO",
         "reportId": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
         "reportType": "QuantitativeVolcanicAshConcentration",
-        "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+        "issueTimeUtc": "2021-12-16T23:47:00+00:00",
         "name": "KRAKATAU",
         "iavceiNumber": "262000",
         "sourceElevation": 155,
@@ -103,8 +103,9 @@
         "featureType": "ASH_CONCENTRATION_CLOUD",
         "reportId": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
         "reportType": "QuantitativeVolcanicAshConcentration",
-        "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+        "issueTimeUtc": "2021-12-16T23:47:00+00:00",
         "ashDensityEqualsOrExceedsMgPerM3": 10,
+        "interiorHoleCount": 0,
         "lowerLimit": 300,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -113,8 +114,7 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL400",
-        "interiorHoleCount": 0,
-        "phenomenonTimeUtc": "2021-12-17T12:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2021-12-17T12:00:00+00:00"
       }
     },
     {
@@ -187,8 +187,9 @@
         "featureType": "ASH_CONCENTRATION_CLOUD",
         "reportId": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
         "reportType": "QuantitativeVolcanicAshConcentration",
-        "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+        "issueTimeUtc": "2021-12-16T23:47:00+00:00",
         "ashDensityEqualsOrExceedsMgPerM3": 5,
+        "interiorHoleCount": 0,
         "lowerLimit": 250,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -197,8 +198,7 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL400",
-        "interiorHoleCount": 0,
-        "phenomenonTimeUtc": "2021-12-17T12:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2021-12-17T12:00:00+00:00"
       }
     },
     {
@@ -251,8 +251,9 @@
         "featureType": "ASH_CONCENTRATION_CLOUD",
         "reportId": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
         "reportType": "QuantitativeVolcanicAshConcentration",
-        "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+        "issueTimeUtc": "2021-12-16T23:47:00+00:00",
         "ashDensityEqualsOrExceedsMgPerM3": 5,
+        "interiorHoleCount": 0,
         "lowerLimit": 200,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -261,8 +262,7 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL350",
-        "interiorHoleCount": 0,
-        "phenomenonTimeUtc": "2021-12-17T12:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2021-12-17T12:00:00+00:00"
       }
     },
     {
@@ -391,8 +391,9 @@
         "featureType": "ASH_CONCENTRATION_CLOUD",
         "reportId": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
         "reportType": "QuantitativeVolcanicAshConcentration",
-        "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+        "issueTimeUtc": "2021-12-16T23:47:00+00:00",
         "ashDensityEqualsOrExceedsMgPerM3": 2,
+        "interiorHoleCount": 0,
         "lowerLimit": 150,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -401,8 +402,7 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL400",
-        "interiorHoleCount": 0,
-        "phenomenonTimeUtc": "2021-12-17T12:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2021-12-17T12:00:00+00:00"
       }
     },
     {
@@ -553,8 +553,9 @@
         "featureType": "ASH_CONCENTRATION_CLOUD",
         "reportId": "uuid.bf9c0a92-c909-4efc-8558-472d8aad209f",
         "reportType": "QuantitativeVolcanicAshConcentration",
-        "issueTimeUtc": "2021-12-16T23:47:00.0000000+00:00",
+        "issueTimeUtc": "2021-12-16T23:47:00+00:00",
         "ashDensityEqualsOrExceedsMgPerM3": 0.2,
+        "interiorHoleCount": 1,
         "lowerLimit": 150,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -563,8 +564,7 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL450",
-        "interiorHoleCount": 1,
-        "phenomenonTimeUtc": "2021-12-17T12:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2021-12-17T12:00:00+00:00"
       }
     }
   ]

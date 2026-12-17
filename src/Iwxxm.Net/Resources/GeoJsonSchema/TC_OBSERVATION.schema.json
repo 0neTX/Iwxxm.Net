@@ -6,6 +6,9 @@
       "type": "string",
       "const": "TC_OBSERVATION"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

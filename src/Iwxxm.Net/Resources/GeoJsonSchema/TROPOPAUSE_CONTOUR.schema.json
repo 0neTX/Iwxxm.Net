@@ -6,6 +6,9 @@
       "type": "string",
       "const": "TROPOPAUSE_CONTOUR"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

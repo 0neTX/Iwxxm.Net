@@ -9,7 +9,7 @@
   "metadata": {
     "id": "uuid.f12194be-0d82-49ad-ad97-41e46f724dec",
     "reportType": "TropicalCycloneSigmet",
-    "issueTimeUtc": "2012-08-25T16:00:00.0000000+00:00",
+    "issueTimeUtc": "2012-08-25T16:00:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL"
   },
@@ -288,14 +288,12 @@
         "featureType": "SIGMET_EVOLVING_VOLUME",
         "reportId": "uuid.f12194be-0d82-49ad-ad97-41e46f724dec",
         "reportType": "TropicalCycloneSigmet",
-        "issueTimeUtc": "2012-08-25T16:00:00.0000000+00:00",
-        "validFromUtc": "2012-08-25T16:00:00.0000000+00:00",
-        "validUntilUtc": "2012-08-25T22:00:00.0000000+00:00",
+        "issueTimeUtc": "2012-08-25T16:00:00+00:00",
         "firDesignator": "YUCC",
         "sequenceNumber": "3",
         "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/TC",
         "timeIndicator": "OBSERVATION",
-        "phenomenonTimeUtc": "2012-08-25T16:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2012-08-25T16:00:00+00:00",
         "upperLimit": 500,
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
@@ -306,7 +304,9 @@
         ],
         "radius": 250,
         "radiusUom": "[nmi_i]",
-        "circleSegments": 64
+        "circleSegments": 64,
+        "validFromUtc": "2012-08-25T16:00:00+00:00",
+        "validUntilUtc": "2012-08-25T22:00:00+00:00"
       }
     },
     {
@@ -323,12 +323,12 @@
         "featureType": "TROPICAL_CYCLONE_CENTRE",
         "reportId": "uuid.f12194be-0d82-49ad-ad97-41e46f724dec",
         "reportType": "TropicalCycloneSigmet",
-        "issueTimeUtc": "2012-08-25T16:00:00.0000000+00:00",
-        "validFromUtc": "2012-08-25T16:00:00.0000000+00:00",
-        "validUntilUtc": "2012-08-25T22:00:00.0000000+00:00",
+        "issueTimeUtc": "2012-08-25T16:00:00+00:00",
         "firDesignator": "YUCC",
         "sequenceNumber": "3",
-        "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/TC"
+        "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/TC",
+        "validFromUtc": "2012-08-25T16:00:00+00:00",
+        "validUntilUtc": "2012-08-25T22:00:00+00:00"
       }
     },
     {
@@ -345,12 +345,12 @@
         "featureType": "TROPICAL_CYCLONE_CENTRE",
         "reportId": "uuid.f12194be-0d82-49ad-ad97-41e46f724dec",
         "reportType": "TropicalCycloneSigmet",
-        "issueTimeUtc": "2012-08-25T16:00:00.0000000+00:00",
-        "validFromUtc": "2012-08-25T16:00:00.0000000+00:00",
-        "validUntilUtc": "2012-08-25T22:00:00.0000000+00:00",
+        "issueTimeUtc": "2012-08-25T16:00:00+00:00",
         "firDesignator": "YUCC",
         "sequenceNumber": "3",
-        "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/TC"
+        "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/TC",
+        "validFromUtc": "2012-08-25T16:00:00+00:00",
+        "validUntilUtc": "2012-08-25T22:00:00+00:00"
       }
     }
   ]

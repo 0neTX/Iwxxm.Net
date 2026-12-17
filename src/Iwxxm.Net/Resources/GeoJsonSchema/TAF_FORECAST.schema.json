@@ -6,6 +6,9 @@
       "type": "string",
       "const": "TAF_FORECAST"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },

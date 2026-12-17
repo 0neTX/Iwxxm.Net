@@ -6,6 +6,9 @@
       "type": "string",
       "const": "ERUPTING_VOLCANO"
     },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
     "reportId": {
       "type": "string"
     },
