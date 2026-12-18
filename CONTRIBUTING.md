@@ -113,7 +113,7 @@ The same rule applies to `src/Iwxxm.Net.Validation.Saxon/Resources/Schematron/iw
 
 ## GeoJSON Conformance Rule
 
-Every GeoJSON document the library exports MUST conform to [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). This applies to the exporter output, to the public DTOs and to any code path that serializes GeoJSON. The library does not read GeoJSON documents; `tests/Iwxxm.Net.Tests/GeoJsonRfc7946Tests.cs` validates every golden GeoJSON file against the structural rules. Concretely:
+Every GeoJSON document the library exports MUST conform to [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). This applies to the exporter output, to the public DTOs and to any code path that serializes GeoJSON. The conformance is checked on the output: `tests/Iwxxm.Net.Tests/GeoJsonRfc7946Tests.cs` validates every golden GeoJSON file against the structural rules. The reading path accepts the shapes the exporter writes and rejects the others. Concretely:
 
 - A position is always a JSON array `[longitude, latitude]` (this library never writes altitude; its position reader accepts exactly two elements), in every serializer path, including a plain `System.Text.Json` serializer applied to a public type.
 - A non-finite coordinate is an error, never a value written as text or `null` inside a position.

@@ -17,7 +17,7 @@ New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressi
 - **Failures are values**: every operation returns a `Result<T>` with structured, stable error codes (`IwxxmErrorCodes` for the ones you branch on) and warnings; only argument mistakes throw.
 - **Safe by default**: no DTDs, no external resolution, size and character limits, no network or file-system access at runtime. All schemas, rules and code lists are embedded.
 - **Native RFC 7946 GeoJSON export**, with circles, polygon holes, antimeridian handling and measures written as reported, and an RFC 4180 CSV export with OGC WKT geometries.
-- **Optional OGC GeoPackage export** (`Iwxxm.Net.Export.GeoPackage`): the features of the GeoJSON export in a `.gpkg` file that QGIS and GDAL open, one table per geometry kind plus the reports and the document metadata. It brings SQLite as a dependency; the core stays dependency-free.
+- **Optional OGC GeoPackage export** (`Iwxxm.Net.Export.GeoPackage`): the features of the GeoJSON export in a `.gpkg` file that QGIS and GDAL open, one table per geometry kind plus the reports and the document metadata. It brings SQLite as a dependency; the core depends only on Microsoft runtime packages.
 - **Hexagonal architecture** with a public Schematron port (`Iwxxm.Net.Extensibility`) to replace the business-rule engine (the other adapters are internal); the layer rules are enforced by tests.
 
 ### Validation scope

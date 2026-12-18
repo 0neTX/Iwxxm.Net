@@ -477,32 +477,8 @@ The `properties` of every GeoJSON feature are public DTOs in `Iwxxm.Net.Reports`
 - A non-finite number in a property is written as `null`. A non-finite coordinate in a position is an error (`InvalidOperationException`).
 - Geometries have DTOs too: `PointGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `PolygonGeometry` and `MultiPolygonGeometry`. Positions are `GeoJsonPosition` (longitude, latitude).
 
-**Reading a document.** `JsonSerializer.Deserialize<GeoJsonFeatureDto>` reads one feature. Its `Geometry` is the DTO of the concrete geometry (switch on its type: `PointGeometry`, ...; `null` for a feature without geometry), and its `Properties` is a `JsonElement` (typed as `object`): read it with the DTO of its `featureType`, for example `JsonSerializer.Deserialize<MetarObservationProperties>(((JsonElement)feature.Properties).GetRawText())`. A geometry type the library does not produce (`MultiPoint`, `GeometryCollection`) is a `JsonException`. The golden files of the tests are read this way, feature by feature.
+**Reading a document.** `JsonSerializer.Deserialize<GeoJsonFeatureDto>` reads one feature. Its `Geometry` is the DTO of the concrete geometry (switch on its type: `PointGeometry`, ...; `null` for a feature without geometry). Its `Properties` is typed as `object` and holds a `JsonElement` after a read: `feature.GetProperties<MetarObservationProperties>()` returns the DTO of the featureType you ask for. A geometry type the library does not produce (`MultiPoint`, `GeometryCollection`) is a `JsonException`. An instant without an offset (`Z` or `±hh:mm`) is a `JsonException` too: `System.Text.Json` would read it in the local time zone. The golden files of the tests are read this way, feature by feature.
 - A feature of a polygon whose interior rings were dropped at the antimeridian carries `droppedInteriorRings` (the number of rings), in any feature type with a polygon.
-
-### Typed SIGWX features
-
-`SigwxFeatureFactory.Create(sigwx, bulletinIdentifier)` returns the features of a WAFS chart as `SigwxFeature` objects in `Iwxxm.Net.Reports`. The base holds `Id` (the GeoJSON `id`), `FeatureType`, `ReportId`, `IssueTimeUtc`, `ValidFromUtc`, `ValidUntilUtc` and `BulletinIdentifier`. The sealed subclasses are one per `featureType`:
-
-| Class | GeoJSON `featureType` | Values (domain types) |
-|-------|------------------------|------------------------|
-| `JetStreamFeature` | `JETSTREAM` | `AxisTrajectory`, `CoreLevel`, `MaxWindSpeed` |
-| `JetStreamCorePointFeature` | `JETSTREAM_CORE_POINT` | `ParentJetStreamId`, `Location`, `Level`, `WindSpeed`, `LowerIsotachLevel`, `UpperIsotachLevel` |
-| `CloudFeature` | `CLOUD` | `Areas`, `Distribution`, `CloudType`, `Base`, `Top` |
-| `TurbulenceFeature` | `TURBULENCE` | `Areas`, `Degree`, `Base`, `Top` |
-| `AirframeIcingFeature` | `AIRFRAME_ICING` | `Areas`, `Degree`, `Base`, `Top` |
-| `TropopauseContourFeature` | `TROPOPAUSE_CONTOUR` | `Contour`, `LevelModification`, `Level` |
-| `TropopauseSpotHeightFeature` | `TROPOPAUSE_SPOT_HEIGHT` | `Location`, `LevelModification`, `Level` |
-| `VolcanoFeature` | `VOLCANO` | `Position`, `Name`, `IavceiNumber` |
-| `TropicalCycloneFeature` | `TROPICAL_CYCLONE` | `Position`, `Name` |
-| `SandstormFeature` | `SANDSTORM` | `Position` |
-| `RadiationIncidentFeature` | `RADIATION_INCIDENT` | `Position`, `SiteName` |
-
-The features come in the order of the GeoJSON output and have the same ids, so a feature can be matched with its GeoJSON counterpart. The conditions that create a feature are the same as in the GeoJSON output (a tropopause without contour has no `TROPOPAUSE_CONTOUR`). The GeoJSON output does not change.
-
-## GeoPackage tables and columns
-
-The optional package `Iwxxm.Net.Export.GeoPackage` writes an OGC GeoPackage (see [section 8B of the guide](GUIDE.md#8b-geopackage-export) for the API, the options and the notes for .NET Framework). This section is the layout of the file. Every table is in WGS 84 (EPSG:4326, x = longitude, y = latitude), and rows are written in the order of the features of the GeoJSON export, so `fid` follows that order (1, 2, 3, ...) within a table.
 
 ### File header and mandatory tables
 

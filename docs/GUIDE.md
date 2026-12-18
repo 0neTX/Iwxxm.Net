@@ -655,7 +655,7 @@ feature: TROPICAL_CYCLONE_CENTRE (Point)
 feature: TROPICAL_CYCLONE_CENTRE (Point)
 ```
 
-`System.Text.Json` is in the box on modern .NET; Iwxxm.Net itself has no JSON dependency and returns the GeoJSON as a plain `string` inside a `Result<string>`. If you already hold a parsed document, call `IwxxmGeoJsonExporter.ToGeoJson(document, options)`: it returns a `Result<string>` too (an exporter failure is a `GEOJSON-EXPORT-ERROR` value; only a `null` document throws). `GeoJsonExportOptions.Pretty` indents the output; `Default` is compact.
+`System.Text.Json` is in the box on modern .NET; Iwxxm.Net depends only on Microsoft runtime packages (`System.Text.Json` among them) and returns the GeoJSON as a plain `string` inside a `Result<string>`. If you already hold a parsed document, call `IwxxmGeoJsonExporter.ToGeoJson(document, options)`: it returns a `Result<string>` too (an exporter failure is a `GEOJSON-EXPORT-ERROR` value; only a `null` document throws). `GeoJsonExportOptions.Pretty` indents the output; `Default` is compact.
 
 **Reading the numbers on 32-bit .NET Framework.** The GeoJSON text is the same on every runtime, but a 32-bit .NET Framework 4.8 program that reads it with `System.Text.Json` may see a difference of one unit in the last place (about 4e-15 degrees at the values seen) in a few coordinates: for 2 of several hundred thousand coordinates of the 14 MB SIGWX sample (for example the texts `-26.709206` and `15.381189`) `JsonElement.GetDouble` returned a value one ulp above the one `double.Parse` gives for the same text, and `double.Parse` gave the value of the model. It was seen once, in one test process on a hosted Windows runner; which of the two parsers rounds correctly, and why they differ, was not determined. The tests of this repository read the numbers with `double.Parse`, the parser the writer uses to check that its text round-trips.
 
@@ -729,7 +729,7 @@ What to know:
 
 ## 8B. GeoPackage export
 
-A [GeoPackage](https://www.geopackage.org/) (`.gpkg`) is an OGC standard SQLite file that desktop GIS, GDAL and most spatial databases open directly. `Iwxxm.Net.Export.GeoPackage` is an **optional package** that writes any parsed document to one: the same features as the GeoJSON export, in tables, plus the reports and the document metadata. The core package stays dependency-free; this one depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and it is the only package of the family that brings native binaries (see [.NET Framework](#net-framework-and-native-sqlite) and the size note in the [README](../README.md#installation)).
+A [GeoPackage](https://www.geopackage.org/) (`.gpkg`) is an OGC standard SQLite file that desktop GIS, GDAL and most spatial databases open directly. `Iwxxm.Net.Export.GeoPackage` is an **optional package** that writes any parsed document to one: the same features as the GeoJSON export, in tables, plus the reports and the document metadata. The core package depends only on Microsoft runtime packages; this one depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and it is the only package of the family that brings native binaries (see [.NET Framework](#net-framework-and-native-sqlite) and the size note in the [README](../README.md#installation)).
 
 Files written by the default options for five sample documents, to open before you write any code, are in [examples](examples/README.md); recipes for GDAL and QGIS (one chart of a multi-chart bulletin, flight levels or metres, what to watch for) are in [QGIS.md](QGIS.md).
 
@@ -1799,7 +1799,7 @@ The same pattern exists for `Airmet` (`IsCancelReport`, `CancelledReportSequence
 Input from a network is *expected* to be bad sometimes. A malformed message is not an exceptional event for a gateway; it is Tuesday. A result type makes the failure path visible in the signature, carries several structured errors (not just the first), and allows warnings next to a success. Only programmer mistakes (a null stream) throw.
 
 **Why is Schematron in a separate package?**
-The official rules need an XSLT 2.0+ processor. The core library is dependency-free and targets `netstandard2.0`, so it can run on .NET Framework; it can only ship an XSLT 1.0 subset. Full coverage uses SaxonCS-HE (MPL-2.0), which brings its own dependencies and needs .NET 10, so it is opt-in through `Iwxxm.Net.Validation.Saxon`.
+The official rules need an XSLT 2.0+ processor. The core library depends only on Microsoft runtime packages and targets `netstandard2.0`, so it can run on .NET Framework; it can only ship an XSLT 1.0 subset. Full coverage uses SaxonCS-HE (MPL-2.0), which brings its own dependencies and needs .NET 10, so it is opt-in through `Iwxxm.Net.Validation.Saxon`.
 
 **Why is the GeoPackage export a separate package?**
 It needs SQLite, which is native code with its own packages and licences (about 19 MB on restore). Keeping it in `Iwxxm.Net.Export.GeoPackage` leaves the core with only Microsoft runtime packages, and an application that only parses or writes GeoJSON never downloads SQLite. CSV and GeoJSON need nothing outside the core and stay in it.
