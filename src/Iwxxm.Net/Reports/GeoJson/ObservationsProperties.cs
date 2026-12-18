@@ -11,30 +11,30 @@ namespace Iwxxm.Net.Reports
     public sealed class MetarObservationProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("METAR_OBSERVATION")]
-        public string FeatureType { get; set; } = "METAR_OBSERVATION";
+        public string FeatureType { get; init; } = "METAR_OBSERVATION";
 
-        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
 
-        [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
-        [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
-        [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
-        [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; set; }
-        [JsonPropertyName("aerodromeDesignator"), JsonRequired] public string AerodromeDesignator { get; set; } = "";
-        [JsonPropertyName("observationTimeUtc"), JsonRequired] public DateTimeOffset ObservationTimeUtc { get; set; }
-        [JsonPropertyName("isAutomatedStation"), JsonRequired] public bool IsAutomatedStation { get; set; }
-        [JsonPropertyName("isNilObservation"), JsonRequired] public bool IsNilObservation { get; set; }
-        [JsonPropertyName("cloudAndVisibilityOk"), JsonRequired] public bool CloudAndVisibilityOk { get; set; }
-        [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; set; }
-        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? AirTemperatureCelsius { get; set; }
-        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? DewpointTemperatureCelsius { get; set; }
-        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? QnhHpa { get; set; }
-        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? PrevailingVisibilityMeters { get; set; }
-        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindDirectionDegrees { get; set; }
-        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; set; }
-        [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; set; }
-        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindGust { get; set; }
-        [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; set; }
-        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; set; }
+        [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; init; } = "";
+        [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; init; } = "";
+        [JsonPropertyName("issueTimeUtc"), JsonRequired] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset IssueTimeUtc { get; init; }
+        [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; init; }
+        [JsonPropertyName("aerodromeDesignator"), JsonRequired] public string AerodromeDesignator { get; init; } = "";
+        [JsonPropertyName("observationTimeUtc"), JsonRequired] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset ObservationTimeUtc { get; init; }
+        [JsonPropertyName("isAutomatedStation"), JsonRequired] public bool IsAutomatedStation { get; init; }
+        [JsonPropertyName("isNilObservation"), JsonRequired] public bool IsNilObservation { get; init; }
+        [JsonPropertyName("cloudAndVisibilityOk"), JsonRequired] public bool CloudAndVisibilityOk { get; init; }
+        [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; init; }
+        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? AirTemperatureCelsius { get; init; }
+        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? DewpointTemperatureCelsius { get; init; }
+        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? QnhHpa { get; init; }
+        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? PrevailingVisibilityMeters { get; init; }
+        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindDirectionDegrees { get; init; }
+        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; init; }
+        [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; init; }
+        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindGust { get; init; }
+        [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; init; }
+        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; init; }
     }
 
     /// <summary>GeoJSON properties of featureType SPECI_OBSERVATION.</summary>
@@ -42,30 +42,30 @@ namespace Iwxxm.Net.Reports
     public sealed class SpeciObservationProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPECI_OBSERVATION")]
-        public string FeatureType { get; set; } = "SPECI_OBSERVATION";
+        public string FeatureType { get; init; } = "SPECI_OBSERVATION";
 
-        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
 
-        [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
-        [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
-        [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
-        [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; set; }
-        [JsonPropertyName("aerodromeDesignator"), JsonRequired] public string AerodromeDesignator { get; set; } = "";
-        [JsonPropertyName("observationTimeUtc"), JsonRequired] public DateTimeOffset ObservationTimeUtc { get; set; }
-        [JsonPropertyName("isAutomatedStation"), JsonRequired] public bool IsAutomatedStation { get; set; }
-        [JsonPropertyName("isNilObservation"), JsonRequired] public bool IsNilObservation { get; set; }
-        [JsonPropertyName("cloudAndVisibilityOk"), JsonRequired] public bool CloudAndVisibilityOk { get; set; }
-        [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; set; }
-        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? AirTemperatureCelsius { get; set; }
-        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? DewpointTemperatureCelsius { get; set; }
-        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? QnhHpa { get; set; }
-        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? PrevailingVisibilityMeters { get; set; }
-        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindDirectionDegrees { get; set; }
-        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; set; }
-        [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; set; }
-        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindGust { get; set; }
-        [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; set; }
-        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; set; }
+        [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; init; } = "";
+        [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; init; } = "";
+        [JsonPropertyName("issueTimeUtc"), JsonRequired] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset IssueTimeUtc { get; init; }
+        [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; init; }
+        [JsonPropertyName("aerodromeDesignator"), JsonRequired] public string AerodromeDesignator { get; init; } = "";
+        [JsonPropertyName("observationTimeUtc"), JsonRequired] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset ObservationTimeUtc { get; init; }
+        [JsonPropertyName("isAutomatedStation"), JsonRequired] public bool IsAutomatedStation { get; init; }
+        [JsonPropertyName("isNilObservation"), JsonRequired] public bool IsNilObservation { get; init; }
+        [JsonPropertyName("cloudAndVisibilityOk"), JsonRequired] public bool CloudAndVisibilityOk { get; init; }
+        [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; init; }
+        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? AirTemperatureCelsius { get; init; }
+        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? DewpointTemperatureCelsius { get; init; }
+        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? QnhHpa { get; init; }
+        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? PrevailingVisibilityMeters { get; init; }
+        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindDirectionDegrees { get; init; }
+        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; init; }
+        [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; init; }
+        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindGust { get; init; }
+        [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; init; }
+        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; init; }
     }
 
     /// <summary>GeoJSON properties of featureType TAF_FORECAST.</summary>
@@ -73,20 +73,20 @@ namespace Iwxxm.Net.Reports
     public sealed class TafForecastProperties : IGeoJsonProperties
     {
         [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TAF_FORECAST")]
-        public string FeatureType { get; set; } = "TAF_FORECAST";
+        public string FeatureType { get; init; } = "TAF_FORECAST";
 
-        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; set; }
+        [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
 
-        [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; set; } = "";
-        [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; set; } = "";
-        [JsonPropertyName("issueTimeUtc"), JsonRequired] public DateTimeOffset IssueTimeUtc { get; set; }
-        [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; set; }
-        [JsonPropertyName("aerodromeDesignator"), JsonRequired] public string AerodromeDesignator { get; set; } = "";
-        [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; set; }
-        [JsonPropertyName("isCancelReport"), JsonRequired] public bool IsCancelReport { get; set; }
-        [JsonPropertyName("isNilForecast"), JsonRequired] public bool IsNilForecast { get; set; }
-        [JsonPropertyName("changeForecastCount"), JsonRequired] public int ChangeForecastCount { get; set; }
-        [JsonPropertyName("validFromUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? ValidFromUtc { get; set; }
-        [JsonPropertyName("validUntilUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? ValidUntilUtc { get; set; }
+        [JsonPropertyName("reportId"), JsonRequired] public string ReportId { get; init; } = "";
+        [JsonPropertyName("reportType"), JsonRequired] public string ReportType { get; init; } = "";
+        [JsonPropertyName("issueTimeUtc"), JsonRequired] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset IssueTimeUtc { get; init; }
+        [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; init; }
+        [JsonPropertyName("aerodromeDesignator"), JsonRequired] public string AerodromeDesignator { get; init; } = "";
+        [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; init; }
+        [JsonPropertyName("isCancelReport"), JsonRequired] public bool IsCancelReport { get; init; }
+        [JsonPropertyName("isNilForecast"), JsonRequired] public bool IsNilForecast { get; init; }
+        [JsonPropertyName("changeForecastCount"), JsonRequired] public int ChangeForecastCount { get; init; }
+        [JsonPropertyName("validFromUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? ValidFromUtc { get; init; }
+        [JsonPropertyName("validUntilUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? ValidUntilUtc { get; init; }
     }
 }

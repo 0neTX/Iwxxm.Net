@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
 using Iwxxm.Net.Reports;
 using Xunit;
 
@@ -100,6 +101,55 @@ namespace Iwxxm.Net.Tests
         public void Schemas_GetSchemaOfAnUnknownName_IsAnArgumentException()
         {
             Assert.Throws<ArgumentException>(() => GeoJsonSchemas.GetSchema("NOT_A_FEATURE_TYPE"));
+        }
+
+        [Fact]
+        public void Read_PropertiesOfEveryGoldenFeature_RoundTripWithTheDtoOfTheirFeatureType()
+        {
+            // The DTO of each featureType reads the properties and writes them back byte for byte.
+            int checkedFeatures = 0;
+            // The compact files hold the properties exactly as the serializer writes them (the pretty ones are indented).
+            foreach (string file in GoldenGeoJsonFiles().Where(f => f.EndsWith(".compact.geojson", StringComparison.Ordinal)))
+            {
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(file));
+                foreach (JsonElement feature in document.RootElement.GetProperty("features").EnumerateArray())
+                {
+                    string raw = feature.GetProperty("properties").GetRawText();
+                    string featureType = feature.GetProperty("properties").GetProperty("featureType").GetString()!;
+                    Type dto = GeoJsonPropertyTypes.For(featureType);
+
+                    object? properties = JsonSerializer.Deserialize(raw, dto);
+
+                    Assert.NotNull(properties);
+                    Assert.Equal(raw, GeoJsonSerializer.Serialize(properties!, indented: false));
+                    checkedFeatures++;
+                }
+            }
+
+            Assert.True(checkedFeatures > 0, "The golden files hold no feature to check.");
+        }
+
+        [Fact]
+        public void GetProperties_ReturnsTheDtoOfTheFeatureType()
+        {
+            string json = File.ReadAllText(GoldenGeoJsonFiles().First(f => f.EndsWith("metar-A3-1.compact.geojson", StringComparison.Ordinal)));
+            using JsonDocument document = JsonDocument.Parse(json);
+            GeoJsonFeatureDto feature = JsonSerializer.Deserialize<GeoJsonFeatureDto>(document.RootElement.GetProperty("features")[0].GetRawText())!;
+
+            MetarObservationProperties metar = feature.GetProperties<MetarObservationProperties>();
+
+            Assert.Equal("YUDO", metar.AerodromeDesignator);
+            Assert.Equal(new DateTimeOffset(2012, 8, 22, 16, 30, 0, TimeSpan.Zero), metar.ObservationTimeUtc);
+        }
+
+        [Fact]
+        public void Read_InstantWithoutAnOffset_IsAJsonException()
+        {
+            // System.Text.Json would read this instant in the local time zone of the machine; the DTO refuses it.
+            string json = "{\"featureType\":\"METAR_OBSERVATION\",\"reportId\":\"x\",\"reportType\":\"Metar\",\"issueTimeUtc\":\"2025-01-01T00:00:00\","
+                + "\"aerodromeDesignator\":\"YUDO\",\"observationTimeUtc\":\"2025-01-01T00:00:00+00:00\",\"isAutomatedStation\":false,\"isNilObservation\":false,\"cloudAndVisibilityOk\":false}";
+
+            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<MetarObservationProperties>(json));
         }
 
         private static IEnumerable<string> GoldenGeoJsonFiles()

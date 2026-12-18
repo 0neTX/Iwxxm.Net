@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
     /// identifier of the GeoJSON feature it corresponds to, and the same conditions decide which features exist
     /// (for example, a tropopause without contour has no <c>TROPOPAUSE_CONTOUR</c>).
     /// </summary>
-    public static class SigwxFeatureFactory
+    internal static class SigwxFeatureFactory
     {
         /// <summary>Returns the typed features of a chart, in the order of the GeoJSON output.</summary>
         /// <param name="sigwx">The chart.</param>

@@ -17,49 +17,49 @@ namespace Iwxxm.Net.Reports
     public sealed class PointGeometry : GeoJsonGeometryDto
     {
         [JsonPropertyName("type"), JsonRequired, GeoJsonConst("Point")]
-        public string Type { get; set; } = "Point";
+        public string Type { get; init; } = "Point";
 
         [JsonPropertyName("coordinates"), JsonRequired]
-        public GeoJsonPosition Coordinates { get; set; }
+        public GeoJsonPosition Coordinates { get; init; }
     }
 
     /// <summary>An RFC 7946 <c>LineString</c> geometry.</summary>
     public sealed class LineStringGeometry : GeoJsonGeometryDto
     {
         [JsonPropertyName("type"), JsonRequired, GeoJsonConst("LineString")]
-        public string Type { get; set; } = "LineString";
+        public string Type { get; init; } = "LineString";
 
         [JsonPropertyName("coordinates"), JsonRequired]
-        public GeoJsonPosition[] Coordinates { get; set; } = System.Array.Empty<GeoJsonPosition>();
+        public GeoJsonPosition[] Coordinates { get; init; } = System.Array.Empty<GeoJsonPosition>();
     }
 
     /// <summary>An RFC 7946 <c>MultiLineString</c> geometry.</summary>
     public sealed class MultiLineStringGeometry : GeoJsonGeometryDto
     {
         [JsonPropertyName("type"), JsonRequired, GeoJsonConst("MultiLineString")]
-        public string Type { get; set; } = "MultiLineString";
+        public string Type { get; init; } = "MultiLineString";
 
         [JsonPropertyName("coordinates"), JsonRequired]
-        public GeoJsonPosition[][] Coordinates { get; set; } = System.Array.Empty<GeoJsonPosition[]>();
+        public GeoJsonPosition[][] Coordinates { get; init; } = System.Array.Empty<GeoJsonPosition[]>();
     }
 
     /// <summary>An RFC 7946 <c>Polygon</c> geometry: the exterior ring first, then the holes.</summary>
     public sealed class PolygonGeometry : GeoJsonGeometryDto
     {
         [JsonPropertyName("type"), JsonRequired, GeoJsonConst("Polygon")]
-        public string Type { get; set; } = "Polygon";
+        public string Type { get; init; } = "Polygon";
 
         [JsonPropertyName("coordinates"), JsonRequired]
-        public GeoJsonPosition[][] Coordinates { get; set; } = System.Array.Empty<GeoJsonPosition[]>();
+        public GeoJsonPosition[][] Coordinates { get; init; } = System.Array.Empty<GeoJsonPosition[]>();
     }
 
     /// <summary>An RFC 7946 <c>MultiPolygon</c> geometry.</summary>
     public sealed class MultiPolygonGeometry : GeoJsonGeometryDto
     {
         [JsonPropertyName("type"), JsonRequired, GeoJsonConst("MultiPolygon")]
-        public string Type { get; set; } = "MultiPolygon";
+        public string Type { get; init; } = "MultiPolygon";
 
         [JsonPropertyName("coordinates"), JsonRequired]
-        public GeoJsonPosition[][][] Coordinates { get; set; } = System.Array.Empty<GeoJsonPosition[][]>();
+        public GeoJsonPosition[][][] Coordinates { get; init; } = System.Array.Empty<GeoJsonPosition[][]>();
     }
 }

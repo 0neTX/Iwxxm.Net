@@ -7,7 +7,7 @@ namespace Iwxxm.Net.Reports
     /// of the same <see cref="Id"/>: the common report properties and the validity period, plus the values of its
     /// <see cref="FeatureType"/>, in the domain's own types (vertical limits, speeds, coordinates, code-list values).
     /// </summary>
-    public abstract class SigwxFeature
+    internal abstract class SigwxFeature
     {
         /// <summary>Creates the common part of a SIGWX feature.</summary>
         /// <param name="id">The identifier of the feature (the GeoJSON <c>id</c>).</param>

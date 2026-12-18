@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Iwxxm.Net.Reports
 {
     /// <summary>A WAFS jet stream: its axis, its core level and its maximum wind (GeoJSON <c>JETSTREAM</c>).</summary>
-    public sealed class JetStreamFeature : SigwxFeature
+    internal sealed class JetStreamFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public JetStreamFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -31,7 +31,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A point of the core of a WAFS jet stream (GeoJSON <c>JETSTREAM_CORE_POINT</c>).</summary>
-    public sealed class JetStreamCorePointFeature : SigwxFeature
+    internal sealed class JetStreamCorePointFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public JetStreamCorePointFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -70,7 +70,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A cloud area of a WAFS chart (GeoJSON <c>CLOUD</c>).</summary>
-    public sealed class CloudFeature : SigwxFeature
+    internal sealed class CloudFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public CloudFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -106,7 +106,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A turbulence area of a WAFS chart (GeoJSON <c>TURBULENCE</c>).</summary>
-    public sealed class TurbulenceFeature : SigwxFeature
+    internal sealed class TurbulenceFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public TurbulenceFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -137,7 +137,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>An airframe icing area of a WAFS chart (GeoJSON <c>AIRFRAME_ICING</c>).</summary>
-    public sealed class AirframeIcingFeature : SigwxFeature
+    internal sealed class AirframeIcingFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public AirframeIcingFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -168,7 +168,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>The contour of a tropopause level of a WAFS chart (GeoJSON <c>TROPOPAUSE_CONTOUR</c>).</summary>
-    public sealed class TropopauseContourFeature : SigwxFeature
+    internal sealed class TropopauseContourFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public TropopauseContourFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -195,7 +195,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A spot height of a tropopause of a WAFS chart (GeoJSON <c>TROPOPAUSE_SPOT_HEIGHT</c>).</summary>
-    public sealed class TropopauseSpotHeightFeature : SigwxFeature
+    internal sealed class TropopauseSpotHeightFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public TropopauseSpotHeightFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -222,7 +222,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A volcano of a WAFS chart (GeoJSON <c>VOLCANO</c>).</summary>
-    public sealed class VolcanoFeature : SigwxFeature
+    internal sealed class VolcanoFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public VolcanoFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -248,7 +248,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A tropical cyclone of a WAFS chart (GeoJSON <c>TROPICAL_CYCLONE</c>).</summary>
-    public sealed class TropicalCycloneFeature : SigwxFeature
+    internal sealed class TropicalCycloneFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public TropicalCycloneFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -270,7 +270,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A sandstorm of a WAFS chart (GeoJSON <c>SANDSTORM</c>).</summary>
-    public sealed class SandstormFeature : SigwxFeature
+    internal sealed class SandstormFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public SandstormFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,
@@ -288,7 +288,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>A radiation incident of a WAFS chart (GeoJSON <c>RADIATION_INCIDENT</c>).</summary>
-    public sealed class RadiationIncidentFeature : SigwxFeature
+    internal sealed class RadiationIncidentFeature : SigwxFeature
     {
         /// <summary>Creates the feature. See <see cref="SigwxFeature"/> for the common arguments.</summary>
         public RadiationIncidentFeature(string id, string reportId, DateTimeOffset issueTimeUtc, DateTimeOffset validFromUtc,

@@ -24,13 +24,12 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         /// <summary>Creates an instance of <paramref name="type"/> and sets the properties named by the entries.</summary>
         public static object Bind(Type type, IReadOnlyList<(string Key, object? Value)> entries)
         {
+            if (type == null) throw new ArgumentNullException(nameof(type));
+            if (entries == null) throw new ArgumentNullException(nameof(entries));
             if (!typeof(Iwxxm.Net.Reports.IGeoJsonProperties).IsAssignableFrom(type))
             {
                 throw new ArgumentException(type.FullName + " is not a GeoJSON properties DTO (IGeoJsonProperties).", nameof(type));
             }
-
-            if (type == null) throw new ArgumentNullException(nameof(type));
-            if (entries == null) throw new ArgumentNullException(nameof(entries));
 
             object instance = Activator.CreateInstance(type)!;
             IReadOnlyDictionary<string, PropertyInfo> members = MembersOf(type);
@@ -86,14 +85,14 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         /// </summary>
         private static DateTimeOffset ParseInstant(string key, string instant)
         {
-            bool hasOffset = instant.EndsWith("Z", StringComparison.Ordinal)
-                || (instant.Length >= 6 && (instant[instant.Length - 6] == '+' || instant[instant.Length - 6] == '-') && instant[instant.Length - 3] == ':');
-            if (!hasOffset)
+            try
             {
-                throw new InvalidOperationException($"'{key}' is '{instant}', which has no offset; a GeoJSON instant must carry one (Z or ±hh:mm).");
+                return Iwxxm.Net.Reports.GeoJsonInstantConverter.Parse(instant);
             }
-
-            return DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            catch (System.Text.Json.JsonException error)
+            {
+                throw new InvalidOperationException($"'{key}' is not a GeoJSON instant with an offset: {error.Message}", error);
+            }
         }
 
         private static object Convert(object value, Type target, string key)

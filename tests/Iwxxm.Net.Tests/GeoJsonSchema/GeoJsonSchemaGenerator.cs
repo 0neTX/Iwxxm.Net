@@ -76,12 +76,20 @@ namespace Iwxxm.Net.Tests.GeoJsonSchema
 
         private static JsonNode Transform(JsonSchemaExporterContext context, JsonNode node)
         {
+            Type type = context.TypeInfo.Type;
+
+            // An instant has a converter of its own (GeoJsonInstantConverter), so the exporter gives it no schema node:
+            // it is written as the same string with the date-time format as before.
+            if (node is JsonValue && (type == typeof(DateTimeOffset) || Nullable.GetUnderlyingType(type) == typeof(DateTimeOffset)))
+            {
+                return new JsonObject { ["type"] = "string", ["format"] = "date-time" };
+            }
+
             if (node is not JsonObject schema)
             {
                 return node;
             }
 
-            Type type = context.TypeInfo.Type;
             if (context.PropertyInfo == null)
             {
                 GeoJsonSchemaAttribute? named = type.GetCustomAttribute<GeoJsonSchemaAttribute>();
