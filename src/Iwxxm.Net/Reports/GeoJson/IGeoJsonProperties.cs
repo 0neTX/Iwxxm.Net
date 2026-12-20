@@ -1,8 +1,9 @@
 namespace Iwxxm.Net.Reports
 {
     /// <summary>
-    /// Marks a DTO whose members are the <c>properties</c> of a GeoJSON feature (or of the root <c>metadata</c>).
-    /// The GeoJSON binder accepts only these types, so a builder cannot bind to an arbitrary class.
+    /// Marks the DTOs that hold the <c>properties</c> of a GeoJSON feature (one per <c>featureType</c>, for example
+    /// <see cref="MetarObservationProperties"/>) and the root <c>metadata</c> object (<see cref="MetadataProperties"/>).
+    /// <see cref="GeoJsonFeatureDto.GetProperties()"/> returns it.
     /// </summary>
     public interface IGeoJsonProperties
     {
