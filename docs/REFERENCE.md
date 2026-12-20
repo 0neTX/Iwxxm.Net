@@ -475,9 +475,50 @@ The `properties` of every GeoJSON feature are public DTOs in `Iwxxm.Net.Reports`
 
 - Date-time values use the standard `System.Text.Json` form of `DateTimeOffset` (`2026-12-17T07:30:00+00:00`; a fraction only when it is not zero). Read them as instants.
 - A non-finite number in a property is written as `null`. A non-finite coordinate in a position is an error (`InvalidOperationException`).
-- Geometries have DTOs too: `PointGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `PolygonGeometry` and `MultiPolygonGeometry`. Positions are `GeoJsonPosition` (longitude, latitude).
+- Geometries have DTOs too: `GeoJsonPointGeometryDto`, `GeoJsonLineStringGeometryDto`, `GeoJsonMultiLineStringGeometryDto`, `GeoJsonPolygonGeometryDto` and `GeoJsonMultiPolygonGeometryDto`. Positions are `GeoJsonPosition` (longitude, latitude).
 
-**Reading a document.** `JsonSerializer.Deserialize<GeoJsonFeatureDto>` reads one feature. Its `Geometry` is the DTO of the concrete geometry (switch on its type: `PointGeometry`, ...; `null` for a feature without geometry). Its `Properties` is typed as `object` and holds a `JsonElement` after a read: `feature.GetProperties<MetarObservationProperties>()` returns the DTO of the featureType you ask for. A geometry type the library does not produce (`MultiPoint`, `GeometryCollection`) is a `JsonException`. An instant without an offset (`Z` or `±hh:mm`) is a `JsonException` too: `System.Text.Json` would read it in the local time zone. The golden files of the tests are read this way, feature by feature.
+**Reading a document.** `JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)` reads a whole exported document: `Metadata` (`MetadataProperties`, including `SigwxReports`, which round-trips), the optional `BoundingBox` and `Features`. `Deserialize<GeoJsonFeatureDto>` reads one feature. A feature has:
+
+- `Geometry`: the DTO of the concrete geometry (switch on its type: `GeoJsonPointGeometryDto`, ...; `null` for a feature without geometry). A geometry type the library does not produce (`MultiPoint`, `GeometryCollection`) is a `JsonException`.
+- `Properties`: typed as `object` because the DTO depends on the `featureType`; it holds a `JsonElement` after a read (and an empty object in a feature built by hand). Do not cast it. `feature.GetProperties()` returns the DTO of the feature's `featureType` as `IGeoJsonProperties` (switch on the concrete type), and `feature.GetProperties<MetarObservationProperties>()` returns the DTO you ask for. Both throw a `JsonException` when the properties have no `featureType`, the `featureType` is unknown (`GeoJsonSchemas.Names` lists the known ones) or the members do not match the DTO. `GetProperties<T>()` also throws a `JsonException` that names the expected and the actual `featureType` when they differ, so a `SPECI_OBSERVATION` feature is never read as `MetarObservationProperties` even though both share their keys; `T` must be the DTO of a featureType, otherwise it is an `InvalidOperationException`.
+- An instant without an offset (`Z` or `±hh:mm`) is a `JsonException`: `System.Text.Json` would read it in the local time zone. The golden files of the tests are read this way, feature by feature, and a document written back is byte-identical to the text that was read.
+
+```csharp
+using System.Text.Json;
+using Iwxxm.Net.Reports;
+
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(geoJsonText)!;
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    if (feature.GetProperties() is MetarObservationProperties metar)
+    {
+        System.Console.WriteLine(metar.AerodromeDesignator);
+    }
+}
+```
+
+**`GeoJsonFeatureType`.** An enumeration of the `featureType` values of this library's own GeoJSON vocabulary (not defined by IWXXM), one member per name of `GeoJsonSchemas.Names` except `metadata`, which is not a featureType: `Unknown = 0`, then `SigmetEvolvingVolume`, `MetarObservation`, `Jetstream`, `JetstreamCorePoint`, ... (the wire name is the UPPER_SNAKE string, for example `JETSTREAM_CORE_POINT`). It sits next to the string: `FeatureType` on the properties DTOs, the JSON output, the schemas and the golden files are unchanged. A test fails when the members and `GeoJsonSchemas.Names` drift apart.
+
+- `GeoJsonFeatureDto.GetFeatureType()` returns the member for a feature read from JSON, a feature built with a properties DTO, and a feature without properties; it never throws and returns `Unknown` when the `featureType` is absent, not a string or not known to this version. `GetProperties()` still throws a `JsonException` for such a feature.
+- `GeoJsonFeatureTypes.ToName(member)` returns the wire name (`ArgumentOutOfRangeException` for `Unknown` or an undefined value). `Parse(text)` returns the member, or `Unknown` for `null`, an empty text, another case or a name this version does not know. `TryParse(text, out member)` returns `false` in those cases. The match is case-sensitive and ordinal, and the table is explicit (no reflection).
+- **Compatibility.** New members may be added in any 2.x release and the numbers are never changed or reused, so a `switch` must have a `default` branch and a stored value should be the wire name. There is no `JsonStringEnumConverter` and no public converter for the enumeration: the JSON keeps the string.
+
+```csharp
+GeoJsonFeatureType type = feature.GetFeatureType();
+string? name = type == GeoJsonFeatureType.Unknown ? null : GeoJsonFeatureTypes.ToName(type); // "JETSTREAM"
+GeoJsonFeatureType again = GeoJsonFeatureTypes.Parse(name);                                  // Jetstream
+```
+
+**Validating a `.geojson` file.** The schemas validate the GeoJSON output; they do not validate the IWXXM input, which the parser (XSD) and `Iwxxm.Net.Validation.Saxon` (official Schematron) check. No JSON Schema validator is a dependency of the library: validate `metadata` with `GeoJsonSchemas.GetSchema("metadata")` and the `properties` of each feature with `GeoJsonSchemas.GetSchema(featureType)`, using any validator of draft 2020-12 (with `format` assertion on, so that a time without an offset is rejected). The [guide](GUIDE.md#validate-a-geojson-file-against-the-schemas) has a tested example with `Corvus.Text.Json.Validator` (Apache-2.0, added to your own project).
+
+**Naming convention.** `GeoJsonFeatureCollectionDto`, `GeoJsonFeatureDto` and the geometries (`GeoJsonPointGeometryDto`, `GeoJsonLineStringGeometryDto`, `GeoJsonMultiLineStringGeometryDto`, `GeoJsonPolygonGeometryDto`, `GeoJsonMultiPolygonGeometryDto`, with the abstract base `GeoJsonGeometryDto`) are the generic GeoJSON structure: prefix `GeoJson`, suffix `Dto`. The DTO of the `properties` of a `featureType` is named after the feature (`MetarObservationProperties`, `CloudProperties`, ...) with the suffix `Properties` and implements `IGeoJsonProperties`; `MetadataProperties` and its entry `SigwxReportMetadata` follow the same interface. `GeoJsonPosition` is the value type of a position.
+
+**Writing and options.** The exporter writes with `System.Text.Json` and options it owns. `GeoJsonSerializerOptions.Create(indented)` returns a new `JsonSerializerOptions` with the same settings (relaxed JSON escaping and a non-finite `double` written as `null`) for code that reads or writes the DTOs itself; `GeoJsonSerializerOptions.Configure(options)` adds only the non-finite rule to your own options. The converters of the contract (positions, geometries, instants) are attached to the DTOs by attributes and are not public. A custom `JsonSerializerContext` (source generation) is not supported: the DTOs are serialized by reflection, so the GeoJSON DTOs are not compatible with Native AOT or trimming (a trimmed application must preserve the public members of the DTOs of `Iwxxm.Net.Reports`).
+
+**To a stream or a writer.** `IwxxmGeoJsonExporter.ExportTo(document, TextWriter | Stream, options)` and `ExportToAsync(...)` write the text of `Export` to a destination (UTF-8 without a byte order mark for a stream) and return the number of characters or bytes written. The text is produced in full before anything is written (it is not streamed token by token), so a failed export writes nothing and returns the failure of `Export`; the destination is neither flushed nor disposed, and an error of the destination is an `IOException`, not an export failure.
+
+**Schema `$id`.** Every schema has the `$id` `urn:iwxxm.net:geojson-properties:1:{name}`, where `{name}` is the `featureType` (`METAR_OBSERVATION`) or `metadata`, and `1` is the version of the properties contract. The version is raised when a document that conformed to the earlier schema can stop conforming in a way that a reader can notice: a key is removed or renamed, its JSON type or `format` changes, a key becomes required, or the `const` of a `featureType` changes. Adding an optional key is not a change of version, but the schemas have `additionalProperties: false`, so a document of a newer library can fail an older copy of the schema: validate with the schemas of the library version that wrote the document (`GeoJsonSchemas.GetSchema`), and read the `CHANGELOG` for the keys that each version adds.
+
 - A feature of a polygon whose interior rings were dropped at the antimeridian carries `droppedInteriorRings` (the number of rings), in any feature type with a polygon.
 
 ### File header and mandatory tables

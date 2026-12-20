@@ -661,7 +661,7 @@ feature: TROPICAL_CYCLONE_CENTRE (Point)
 
 ### Validate and read a GeoJSON document
 
-The library exports GeoJSON and offers its schemas; it does not validate. Validate with the JSON Schema validator of your choice, then read with the DTOs:
+The library exports GeoJSON and offers its schemas; it does not validate. Validate with a JSON Schema validator (a [complete example](#validate-a-geojson-file-against-the-schemas) follows), then read the whole document with the DTOs:
 
 ```csharp
 using System;
@@ -670,21 +670,175 @@ using Iwxxm.Net;
 using Iwxxm.Net.Reports;
 
 Result<string> exported = IwxxmParser.ParseFileToGeoJson("samples/metar-A3-1.xml", GeoJsonExportOptions.Default);
-string document = exported.Value;
+string text = exported.Value;
 
 // 1. Validate: the schema of every feature's featureType, and the one of the metadata, with your validator.
 string metadataSchema = GeoJsonSchemas.GetSchema("metadata");
 string metarSchema = GeoJsonSchemas.GetSchema("METAR_OBSERVATION");
 
-// 2. Read: a feature, then its properties with the DTO of its featureType.
-using JsonDocument json = JsonDocument.Parse(document);
-JsonElement feature = json.RootElement.GetProperty("features")[0];
-GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(feature.GetRawText())!;
-var metar = JsonSerializer.Deserialize<MetarObservationProperties>(((JsonElement)read.Properties).GetRawText())!;
-Console.WriteLine(metar.AerodromeDesignator);
+// 2. Read the whole document: GeoJsonFeatureCollectionDto is the root (metadata, optional bbox, features).
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)!;
+Console.WriteLine($"{document.Metadata.ReportType} {document.Metadata.Id} issued {document.Metadata.IssueTimeUtc:u}");
+
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    // 3. The properties as the DTO of the feature's featureType: switch on the type...
+    switch (feature.GetProperties())
+    {
+        case MetarObservationProperties metar:
+            Console.WriteLine($"METAR {metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
+            break;
+        default:
+            Console.WriteLine("Another featureType.");
+            break;
+    }
+}
+
+// ...or ask for one featureType. It throws a JsonException when the feature has another one
+// (a SPECI_OBSERVATION feature is not read as MetarObservationProperties).
+MetarObservationProperties first = document.Features[0].GetProperties<MetarObservationProperties>();
 ```
 
-`GeoJsonSchemas.Names` lists the names accepted by `GetSchema`. A feature whose geometry is `null` has `Geometry == null` after the read.
+`GeoJsonFeatureDto.Properties` is an `object` (a `JsonElement` after a read) because its DTO depends on the featureType: do not cast it, use `GetProperties()` or `GetProperties<T>()`. `GeoJsonSchemas.Names` lists the names accepted by `GetSchema`. A feature whose geometry is `null` has `Geometry == null` after the read; otherwise `Geometry` is the DTO of the concrete type (`GeoJsonPointGeometryDto`, `GeoJsonPolygonGeometryDto`, ...).
+
+`GeoJsonSerializerOptions.Create()` gives the options of the exporter if you want to write the DTOs back with the same text format, or to add settings of your own (`GeoJsonSerializerOptions.Configure(options)` adds the one rule that attributes cannot carry, a non-finite `double` written as `null`). Custom `JsonSerializerContext` classes (source generation) are not supported.
+
+#### The featureType as an enumeration
+
+`GeoJsonFeatureDto.GetFeatureType()` returns the `featureType` of a feature as the enumeration `GeoJsonFeatureType` (`MetarObservation`, `Jetstream`, `JetstreamCorePoint`, ...), so that you do not compare strings. The enumeration sits next to the string: the `FeatureType` property of the DTOs, the JSON and the schemas keep the strings (`JETSTREAM`). The names are the vocabulary of this library, not IWXXM's.
+
+```csharp
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    switch (feature.GetFeatureType())
+    {
+        case GeoJsonFeatureType.MetarObservation:
+            Console.WriteLine(feature.GetProperties<MetarObservationProperties>().AerodromeDesignator);
+            break;
+        case GeoJsonFeatureType.Jetstream:
+            Console.WriteLine("A jet stream.");
+            break;
+        default:
+            // Unknown, or a featureType added by a later 2.x release: never assume the list is complete.
+            break;
+    }
+}
+```
+
+**Always write a `default` branch.** New members may be added in any 2.x release (the numbers never change and are never reused). `Unknown` (0) means that the properties have no `featureType`, or that it is not known to this version of the library; `GetFeatureType()` never throws, while `GetProperties()` still throws a `JsonException` for such a feature. `GeoJsonFeatureTypes.ToName(member)` gives the wire name (`Jetstream` is `JETSTREAM`; it throws for `Unknown`), and `GeoJsonFeatureTypes.Parse(text)` and `TryParse(text, out member)` convert back (case-sensitive; `Parse` returns `Unknown` instead of throwing). Persist the wire name, not the number. `metadata` is not a featureType and has no member.
+
+#### Validate a `.geojson` file against the schemas
+
+There are two different validations, and they check different things:
+
+| What | Checks | With |
+| --- | --- | --- |
+| The **input** IWXXM XML | The official XSD and the official Schematron rules | The parser, and `Iwxxm.Net.Validation.Saxon` for the official Schematron ([section 5](#5-validation-levels)) |
+| The **output** `.geojson` | The keys, types and `featureType` of every `properties` object | The JSON Schemas of `GeoJsonSchemas`, with a draft 2020-12 JSON Schema validator ([example below](#validate-a-geojson-file-against-the-schemas)) |
+
+The JSON Schemas are standard draft 2020-12, so any validator of that draft works. The example below uses [`Corvus.Text.Json.Validator`](https://www.nuget.org/packages/Corvus.Text.Json.Validator) (Apache-2.0; targets .NET Standard 2.0 and 2.1 and .NET 9 and 10, so it also runs on .NET Framework 4.6.2 and later). **It is not a dependency of Iwxxm.Net**: the core package keeps no third-party dependency, and you add the validator to your own project (`dotnet add package Corvus.Text.Json.Validator`; the example was run with 5.8.15). It compiles each schema in memory in milliseconds, with no Roslyn and no code generation at run time.
+
+The steps are the same with any validator:
+
+1. Parse the file as JSON.
+2. Validate `metadata` against `GeoJsonSchemas.GetSchema("metadata")`.
+3. For every feature, read `properties.featureType` and validate `properties` against `GeoJsonSchemas.GetSchema(featureType)`. A name that is not in `GeoJsonSchemas.Names` is a violation (or a file written by a newer library: use the schemas of the library version that wrote it).
+4. Read the file with the DTOs (`JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>`) only after it has passed.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Corvus.Text.Json;
+using Corvus.Text.Json.Validator;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+// Corvus.Text.Json has its own JsonElement: name the System.Text.Json types you read the file with.
+using JsonDocument = System.Text.Json.JsonDocument;
+using JsonElement = System.Text.Json.JsonElement;
+using JsonValueKind = System.Text.Json.JsonValueKind;
+
+public static class GeoJsonValidation
+{
+    // One compiled validator per schema, built once. The schemas are in-memory documents with a urn: $id: nothing is fetched.
+    // alwaysAssertFormat makes "format": "date-time" a check. Draft 2020-12 treats format as an annotation unless asserted;
+    // the option states the intent, so the check does not depend on a default of the validator.
+    private static readonly Dictionary<string, JsonSchema> Validators = GeoJsonSchemas.Names.ToDictionary(
+        name => name,
+        name => JsonSchema.FromText(GeoJsonSchemas.GetSchema(name), options: new JsonSchema.Options(alwaysAssertFormat: true)));
+
+    /// <summary>Returns the violations of a GeoJSON document written by Iwxxm.Net; an empty list means that it is valid.</summary>
+    public static List<string> Validate(string geoJson)
+    {
+        var violations = new List<string>();
+        using JsonDocument document = JsonDocument.Parse(geoJson);
+        JsonElement root = document.RootElement;
+
+        Check("metadata", "metadata", root.GetProperty("metadata").GetRawText(), violations);
+
+        int index = 0;
+        foreach (JsonElement feature in root.GetProperty("features").EnumerateArray())
+        {
+            JsonElement properties = feature.GetProperty("properties");
+            string text = properties.GetRawText();
+            string where = "features[" + index++ + "]";
+
+            // The featureType of the feature, as the enumeration (Unknown: absent, or not known to this version of Iwxxm.Net).
+            string? name = properties.TryGetProperty("featureType", out JsonElement value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+            switch (name == null ? GeoJsonFeatureType.Unknown : GeoJsonFeatureTypes.Parse(name))
+            {
+                case GeoJsonFeatureType.Unknown:
+                    violations.Add(where + ": the featureType is missing or not known to this version of Iwxxm.Net.");
+                    break;
+                case GeoJsonFeatureType featureType:
+                    Check(where, GeoJsonFeatureTypes.ToName(featureType), text, violations);
+                    break;
+            }
+        }
+
+        return violations;
+    }
+
+    private static void Check(string where, string schemaName, string json, List<string> violations)
+    {
+        using JsonSchemaResultsCollector results = JsonSchemaResultsCollector.Create(JsonSchemaResultsLevel.Detailed);
+        if (Validators[schemaName].Validate(json, results))
+        {
+            return;
+        }
+
+        int before = violations.Count;
+        foreach (JsonSchemaResultsCollector.Result result in results.EnumerateResults())
+        {
+            // Every failure also produces generic "did not match the subschema" entries: skip them. An empty message is
+            // what an undeclared property (additionalProperties: false) reports.
+            string message = result.GetMessageText();
+            if (!result.IsMatch && !message.StartsWith("The value was expected to match", StringComparison.Ordinal))
+            {
+                violations.Add(where + result.GetDocumentEvaluationLocationText() + ": " + (message.Length > 0 ? message : "this property is not allowed"));
+            }
+        }
+
+        if (violations.Count == before)
+        {
+            violations.Add(where + ": does not match the schema " + schemaName + ".");
+        }
+    }
+}
+```
+
+Things to know:
+
+- **Assert `format`.** Every date-time key has `"format": "date-time"`, and draft 2020-12 treats `format` as an annotation unless the validator is told to assert it. `alwaysAssertFormat: true` makes a time without an offset (`2024-01-01T10:00:00`) or a text that is not a time a violation, which is what the contract requires (every instant carries an offset). Keep it whatever your validator is: a validator that does not assert `format` accepts those values.
+- **The `urn:` `$id` needs no network.** The schemas have the `$id` `urn:iwxxm.net:geojson-properties:1:{name}` and no `$ref`, so each one is loaded from its text with `JsonSchema.FromText`, with nothing fetched. Compiled schemas are cached by `$id`: build the validators once, as above, and reuse them.
+- **Messages.** `Validate(json)` alone returns a `bool`. The example passes a results collector to get the key and the reason (`features[0]/reportId: Required property not present 'reportId'`); an undeclared key (the schemas have `additionalProperties: false`) is reported with an empty message, which the example turns into `this property is not allowed`.
+- **Speed.** In a run on .NET 10, the 32 schemas compiled in about 100 ms, and the 5.8 MiB GeoJSON of the SIGWX sample (6,102 features) validated in about 0.2 s once warm.
+- **Checked.** In a scratch project outside this repository, with the package above, the GeoJSON of the 32 sample XMLs that the library exports (6,204 features of 30 of the 31 featureTypes: METAR, SPECI, TAF, SIGMET, AIRMET, SIGWX, tropical cyclone, volcanic ash, space weather and VONA among them) passed with no violation, and a removed required key, an undeclared key, a date-time without an offset, a text that is not a date-time and a value of the wrong type were each reported in the `properties` of a METAR and of a SIGMET, and a removed key and an undeclared key in their `metadata`. This repository's own tests do not use this validator: they use a small hand-written one that supports only the keywords of the generated schemas (`tests/Iwxxm.Net.Tests/GeoJsonSchema`).
+
+Validating the XML does not validate the GeoJSON, and the reverse: a file that passes the schemas has the shape the library writes, not the meteorological correctness of the report, which the Schematron rules check on the XML.
 
 ## 8A. CSV export
 

@@ -6,7 +6,7 @@
 [![Target frameworks](https://img.shields.io/badge/targets-netstandard2.0%20%7C%20netstandard2.1-purple)](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
 [![.NET SDK](https://img.shields.io/badge/build%20SDK-.NET%2010-512bd4)](global.json)
 
-`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` and its transitive `System.*` packages on `netstandard2.0`; none on `netstandard2.1`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
+`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` 9.0.10 and its transitive packages, the same seven on `netstandard2.0` and on `netstandard2.1`: `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines`, `System.Text.Encodings.Web`, `System.Buffers`, `System.Memory`, `System.Runtime.CompilerServices.Unsafe` and `System.Threading.Tasks.Extensions`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
 
 New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressive tour with runnable examples, diagrams, and worked examples that read jet streams and cumulonimbus clouds from an official WAFS chart.
 
@@ -70,7 +70,7 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 
 | Package | Targets | Runtime dependencies |
 | :--- | :--- | :--- |
-| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` and its Microsoft runtime packages only |
+| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` 9.0.10 and its transitive Microsoft packages (the same seven on both targets, see above); no third-party package |
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 
@@ -136,6 +136,43 @@ The facade constructors are `internal`; `ISchematronValidator` and `IwxxmDocumen
 
 To export GeoJSON, CSV or GeoPackage, validate with the full official rule set, or tighten the security limits, see the guide's sections on [GeoJSON](docs/GUIDE.md#8-geojson-export), [CSV](docs/GUIDE.md#8a-csv-export), [GeoPackage](docs/GUIDE.md#8b-geopackage-export), [validation levels](docs/GUIDE.md#5-validation-levels) and [options](docs/GUIDE.md#6-options-and-security-limits).
 
+### Read an exported GeoJSON document
+
+The GeoJSON of an export is read back with typed DTOs and `System.Text.Json`; the JSON Schemas are in `GeoJsonSchemas`.
+
+```csharp
+using System;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+string text = IwxxmParser.ParseFileToGeoJson("samples/metar-A3-1.xml").Value;
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)!;
+
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    if (feature.GetProperties() is MetarObservationProperties metar)
+    {
+        Console.WriteLine($"{metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
+    }
+}
+```
+
+The `featureType` is also available as an enumeration. New members may be added in any 2.x release, so always write a `default` branch:
+
+```csharp
+switch (feature.GetFeatureType())
+{
+    case GeoJsonFeatureType.MetarObservation:
+        Console.WriteLine(feature.GetProperties<MetarObservationProperties>().AerodromeDesignator);
+        break;
+    default: // Unknown, or a featureType added by a later release
+        break;
+}
+```
+
+Validating the XML input (official Schematron) is the job of `Iwxxm.Net.Validation.Saxon`; the schemas of `GeoJsonSchemas` validate the GeoJSON output, with a draft 2020-12 validator that you add yourself (the guide shows `Corvus.Text.Json.Validator`, Apache-2.0; it is not a dependency of `Iwxxm.Net`). See the [guide](docs/GUIDE.md#validate-a-geojson-file-against-the-schemas).
+
 ### Export to GeoPackage
 
 With `Iwxxm.Net.Export.GeoPackage` installed, parse and write a `.gpkg` file in one call. The result holds the full path of the file, or the usual failure values (`GEOPACKAGE-EXPORT-ERROR` when the file cannot be written):
@@ -177,8 +214,8 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 
 | Namespace | Contents |
 | :--- | :--- |
-| `Iwxxm.Net` | Facades (`IwxxmParser`, `IwxxmGeoJsonExporter`, `IwxxmCsvExporter`, and the optional SIGWX-only `IwxxmSigwxParser`), the composition root `IwxxmParserBuilder`, options, `Result<T>`, `ValidationError`, `ErrorCategory`, `IwxxmErrorCodes` |
-| `Iwxxm.Net.Reports` | The domain model: the closed document hierarchy and every value object |
+| `Iwxxm.Net` | Facades (`IwxxmParser`, `IwxxmGeoJsonExporter`, `IwxxmCsvExporter`, and the optional SIGWX-only `IwxxmSigwxParser`), the composition root `IwxxmParserBuilder`, `GeoJsonSchemas`, options, `Result<T>`, `ValidationError`, `ErrorCategory`, `IwxxmErrorCodes` |
+| `Iwxxm.Net.Reports` | The domain model: the closed document hierarchy and every value object; also the GeoJSON DTOs (`GeoJsonFeatureCollectionDto`, `GeoJsonFeatureDto`, the `*Properties` DTOs, the `GeoJson*GeometryDto` types) and `GeoJsonSerializerOptions` |
 | `Iwxxm.Net.Extensibility` | `ISchematronValidator` and `IwxxmDocumentContext`, the extension point for custom business-rule engines |
 | `Iwxxm.Net.Validation.Saxon` | `OfficialSchematronValidator` (optional package) |
 | `Iwxxm.Net.Export.GeoPackage` | `IwxxmGeoPackageExporter`, `GeoPackageExportOptions`, `GeoPackageVersion`, `GeoPackageContent`, `GeoPackageErrorCodes` (optional package; its parser members are in `IwxxmParserGeoPackageExtensions`, namespace `Iwxxm.Net`) |
