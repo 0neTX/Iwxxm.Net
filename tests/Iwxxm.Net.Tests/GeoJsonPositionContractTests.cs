@@ -22,7 +22,7 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void Geometry_WithDefaultOptions_WritesEveryPositionAsAnArray()
         {
-            var line = new LineStringGeometry
+            var line = new GeoJsonLineStringGeometryDto
             {
                 Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(10, 5) },
             };
@@ -54,11 +54,11 @@ namespace Iwxxm.Net.Tests
             // The geometry property is declared as the base type; the converter must still write the runtime type.
             var geometries = new (GeoJsonGeometryDto Geometry, string Type)[]
             {
-                (new PointGeometry { Coordinates = new GeoJsonPosition(1, 2) }, "Point"),
-                (new LineStringGeometry { Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } }, "LineString"),
-                (new MultiLineStringGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } } }, "MultiLineString"),
-                (new PolygonGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } }, "Polygon"),
-                (new MultiPolygonGeometry { Coordinates = new[] { new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } } }, "MultiPolygon"),
+                (new GeoJsonPointGeometryDto { Coordinates = new GeoJsonPosition(1, 2) }, "Point"),
+                (new GeoJsonLineStringGeometryDto { Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } }, "LineString"),
+                (new GeoJsonMultiLineStringGeometryDto { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } } }, "MultiLineString"),
+                (new GeoJsonPolygonGeometryDto { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } }, "Polygon"),
+                (new GeoJsonMultiPolygonGeometryDto { Coordinates = new[] { new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } } }, "MultiPolygon"),
             };
 
             foreach ((GeoJsonGeometryDto geometry, string type) in geometries)

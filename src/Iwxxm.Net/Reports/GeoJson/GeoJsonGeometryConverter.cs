@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
     /// Writes a <see cref="GeoJsonGeometryDto"/> as the geometry it is at run time. It is attached to the property that
     /// holds the geometry, so the geometries themselves are written with the default rules, and each one keeps its <c>type</c>.
     /// </summary>
-    public sealed class GeoJsonGeometryConverter : JsonConverter<GeoJsonGeometryDto>
+    internal sealed class GeoJsonGeometryConverter : JsonConverter<GeoJsonGeometryDto>
     {
         /// <inheritdoc />
         /// <remarks>The geometry is read as the DTO of its <c>type</c> member (RFC 7946 §3.1).</remarks>
@@ -29,11 +29,11 @@ namespace Iwxxm.Net.Reports
         {
             switch (type)
             {
-                case "Point": return typeof(PointGeometry);
-                case "LineString": return typeof(LineStringGeometry);
-                case "MultiLineString": return typeof(MultiLineStringGeometry);
-                case "Polygon": return typeof(PolygonGeometry);
-                case "MultiPolygon": return typeof(MultiPolygonGeometry);
+                case "Point": return typeof(GeoJsonPointGeometryDto);
+                case "LineString": return typeof(GeoJsonLineStringGeometryDto);
+                case "MultiLineString": return typeof(GeoJsonMultiLineStringGeometryDto);
+                case "Polygon": return typeof(GeoJsonPolygonGeometryDto);
+                case "MultiPolygon": return typeof(GeoJsonMultiPolygonGeometryDto);
                 default:
                     throw new JsonException("The GeoJSON geometry type '" + type + "' is not one the library produces (Point, LineString, MultiLineString, Polygon, MultiPolygon).");
             }

@@ -10,7 +10,7 @@ namespace Iwxxm.Net.Reports
     /// <c>System.Text.Json</c> would read it in the local time zone of the machine, so the same document could mean
     /// different instants on different machines. Writing uses the standard <c>System.Text.Json</c> form.
     /// </summary>
-    public sealed class GeoJsonInstantConverter : JsonConverter<DateTimeOffset>
+    internal sealed class GeoJsonInstantConverter : JsonConverter<DateTimeOffset>
     {
         /// <inheritdoc />
         public override DateTimeOffset Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -31,7 +31,7 @@ namespace Iwxxm.Net.Reports
 
         /// <summary>Parses an instant that carries its own offset.</summary>
         /// <exception cref="JsonException">The text has no offset or is not an instant.</exception>
-        public static DateTimeOffset Parse(string instant)
+        internal static DateTimeOffset Parse(string instant)
         {
             bool hasOffset = instant.EndsWith("Z", StringComparison.Ordinal)
                 || (instant.Length >= 6 && (instant[instant.Length - 6] == '+' || instant[instant.Length - 6] == '-') && instant[instant.Length - 3] == ':');

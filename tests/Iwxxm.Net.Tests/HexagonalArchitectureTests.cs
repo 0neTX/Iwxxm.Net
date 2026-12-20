@@ -242,7 +242,7 @@ namespace Iwxxm.Net.Tests
         private static HashSet<string> GeoJsonContractTypeNames()
         {
             var names = new HashSet<string>(StringComparer.Ordinal);
-            var declaration = new Regex(@"^\s*public\s+(?:sealed\s+|abstract\s+|static\s+|readonly\s+)*(?:partial\s+)?(?:class|struct|interface|enum)\s+(\w+)", RegexOptions.Multiline);
+            var declaration = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+|abstract\s+|static\s+|readonly\s+)*(?:partial\s+)?(?:class|struct|interface|enum)\s+(\w+)", RegexOptions.Multiline);
             string folder = Path.Combine(RepositoryRoot(), "src", "Iwxxm.Net", "Reports", "GeoJson");
             foreach (string file in Directory.GetFiles(folder, "*.cs"))
             {

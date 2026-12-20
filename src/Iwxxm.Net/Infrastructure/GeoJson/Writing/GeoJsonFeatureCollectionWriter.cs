@@ -55,15 +55,15 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             switch (geometry.Type)
             {
                 case GeoJsonGeometryType.Point:
-                    return new PointGeometry { Coordinates = geometry.Point };
+                    return new GeoJsonPointGeometryDto { Coordinates = geometry.Point };
                 case GeoJsonGeometryType.LineString:
-                    return new LineStringGeometry { Coordinates = geometry.Lines![0].ToArray() };
+                    return new GeoJsonLineStringGeometryDto { Coordinates = geometry.Lines![0].ToArray() };
                 case GeoJsonGeometryType.MultiLineString:
-                    return new MultiLineStringGeometry { Coordinates = geometry.Lines!.Select(line => line.ToArray()).ToArray() };
+                    return new GeoJsonMultiLineStringGeometryDto { Coordinates = geometry.Lines!.Select(line => line.ToArray()).ToArray() };
                 case GeoJsonGeometryType.Polygon:
-                    return new PolygonGeometry { Coordinates = Rings(geometry.Polygons![0]) };
+                    return new GeoJsonPolygonGeometryDto { Coordinates = Rings(geometry.Polygons![0]) };
                 case GeoJsonGeometryType.MultiPolygon:
-                    return new MultiPolygonGeometry { Coordinates = geometry.Polygons!.Select(Rings).ToArray() };
+                    return new GeoJsonMultiPolygonGeometryDto { Coordinates = geometry.Polygons!.Select(Rings).ToArray() };
                 default:
                     throw new InvalidOperationException("Unknown GeoJSON geometry type: " + geometry.Type + ".");
             }
@@ -106,13 +106,12 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 entries.AddRange(SigwxBounds(sigwx));
             }
 
-            MetadataProperties metadata = GeoJsonPropertyBinder.Bind<MetadataProperties>(entries);
             if (document is MeteorologicalBulletin members)
             {
-                metadata.SigwxReports = SigwxSummaries(members);
+                entries.Add(("sigwxReports", SigwxSummaries(members)));
             }
 
-            return metadata;
+            return GeoJsonPropertyBinder.Bind<MetadataProperties>(entries);
         }
 
         /// <summary>

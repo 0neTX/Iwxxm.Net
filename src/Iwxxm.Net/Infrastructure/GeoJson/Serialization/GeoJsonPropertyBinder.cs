@@ -26,7 +26,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         {
             if (type == null) throw new ArgumentNullException(nameof(type));
             if (entries == null) throw new ArgumentNullException(nameof(entries));
-            if (!typeof(Iwxxm.Net.Reports.IGeoJsonProperties).IsAssignableFrom(type))
+            if (!typeof(IGeoJsonProperties).IsAssignableFrom(type))
             {
                 throw new ArgumentException(type.FullName + " is not a GeoJSON properties DTO (IGeoJsonProperties).", nameof(type));
             }
@@ -87,7 +87,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
         {
             try
             {
-                return Iwxxm.Net.Reports.GeoJsonInstantConverter.Parse(instant);
+                return GeoJsonInstantConverter.Parse(instant);
             }
             catch (System.Text.Json.JsonException error)
             {
@@ -115,6 +115,8 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
 
             if (underlying == typeof(double[]) && value is IEnumerable<double> reals) return reals.ToArray();
             if (underlying == typeof(string[]) && value is IEnumerable<string?> texts) return texts.ToArray();
+
+            if (target.IsInstanceOfType(value)) return value;
 
             throw new InvalidOperationException($"'{key}' holds a {value.GetType().Name}, which the GeoJSON contract does not accept as {target.Name}.");
         }

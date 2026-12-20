@@ -9,7 +9,7 @@ namespace Iwxxm.Net.Reports
     /// Writes a <see cref="GeoJsonPosition"/> as <c>[longitude, latitude]</c>. A non-finite element is an error: RFC 8259 has
     /// no text for it and a position without its coordinate is not a position (decision D13: only property numbers become null).
     /// </summary>
-    public sealed class GeoJsonPositionConverter : JsonConverter<GeoJsonPosition>
+    internal sealed class GeoJsonPositionConverter : JsonConverter<GeoJsonPosition>
     {
         /// <inheritdoc />
         public override GeoJsonPosition Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

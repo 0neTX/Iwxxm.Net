@@ -17,11 +17,11 @@ namespace Iwxxm.Net.Tests
         {
             var geometries = new GeoJsonGeometryDto[]
             {
-                new PointGeometry { Coordinates = new GeoJsonPosition(1, 2) },
-                new LineStringGeometry { Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } },
-                new MultiLineStringGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } } },
-                new PolygonGeometry { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } },
-                new MultiPolygonGeometry { Coordinates = new[] { new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } } },
+                new GeoJsonPointGeometryDto { Coordinates = new GeoJsonPosition(1, 2) },
+                new GeoJsonLineStringGeometryDto { Coordinates = new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } },
+                new GeoJsonMultiLineStringGeometryDto { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 1) } } },
+                new GeoJsonPolygonGeometryDto { Coordinates = new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } },
+                new GeoJsonMultiPolygonGeometryDto { Coordinates = new[] { new[] { new[] { new GeoJsonPosition(0, 0), new GeoJsonPosition(1, 0), new GeoJsonPosition(1, 1), new GeoJsonPosition(0, 0) } } } },
             };
 
             foreach (GeoJsonGeometryDto geometry in geometries)

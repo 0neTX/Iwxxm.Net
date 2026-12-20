@@ -31,7 +31,7 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("upperElevationSpecialValue"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationSpecialValue { get; init; }
         [JsonPropertyName("upperElevationNilReason"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationNilReason { get; init; }
         [JsonPropertyName("upperElevationFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationFlightLevel { get; init; }
-        [JsonPropertyName("sigwxReports"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SigwxReportMetadata[]? SigwxReports { get; internal set; }
+        [JsonPropertyName("sigwxReports"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SigwxReportMetadata[]? SigwxReports { get; init; }
     }
 
     /// <summary>One entry of <c>metadata.sigwxReports</c>: one SIGWX chart of a bulletin.</summary>
