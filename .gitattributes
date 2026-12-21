@@ -1,3 +1,5 @@
 # Example outputs: binary GeoPackage files, GeoJSON with LF line endings on every platform.
 docs/examples/*.gpkg binary
 docs/examples/*.geojson text eol=lf
+# Embedded JSON Schemas are compared byte for byte with the generated ones: LF on every platform.
+src/Iwxxm.Net/Resources/GeoJsonSchema/*.json text eol=lf

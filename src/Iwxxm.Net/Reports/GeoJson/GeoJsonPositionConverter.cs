@@ -48,8 +48,8 @@ namespace Iwxxm.Net.Reports
             CheckFinite(value.Lon);
             CheckFinite(value.Lat);
             writer.WriteStartArray();
-            writer.WriteNumberValue(value.Lon);
-            writer.WriteNumberValue(value.Lat);
+            GeoJsonNumberText.Write(writer, value.Lon);
+            GeoJsonNumberText.Write(writer, value.Lat);
             writer.WriteEndArray();
         }
 
