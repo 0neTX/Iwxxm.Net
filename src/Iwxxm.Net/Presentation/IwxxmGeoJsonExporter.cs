@@ -1,4 +1,8 @@
 using System;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Iwxxm.Net.Application.Ports.Out;
 using Iwxxm.Net.Extensibility;
 using Iwxxm.Net.Reports;
@@ -22,6 +26,8 @@ namespace Iwxxm.Net
     {
         private static readonly Lazy<IwxxmGeoJsonExporter> DefaultInstance =
             new Lazy<IwxxmGeoJsonExporter>(() => new IwxxmParserBuilder().BuildGeoJsonExporter(), isThreadSafe: true);
+
+        private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
         private readonly IGeoJsonExporter _exporter;
 
@@ -69,6 +75,137 @@ namespace Iwxxm.Net
                     ErrorCategory.DomainMapping,
                     document.Id);
             }
+        }
+
+        /// <summary>
+        /// Writes the GeoJSON of <paramref name="document"/> to <paramref name="writer"/>. The text is produced in full before
+        /// anything is written (the document is not streamed), so a failed export writes nothing.
+        /// </summary>
+        /// <param name="document">The document to export.</param>
+        /// <param name="writer">The destination; it is not flushed or disposed.</param>
+        /// <param name="options">The export options; <see cref="GeoJsonExportOptions.Default"/> when <c>null</c>.</param>
+        /// <returns>The number of characters written, or the failure of <see cref="Export"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="writer"/> is <c>null</c>.</exception>
+        /// <exception cref="IOException">The writer failed; an error of the destination is not an export failure.</exception>
+        public Result<long> ExportTo(IwxxmDocument document, TextWriter writer, GeoJsonExportOptions? options = null)
+        {
+            RequireArguments(document, writer, nameof(writer));
+
+            Result<string> exported = Export(document, options);
+            if (exported.IsFailure)
+                return Result<long>.Failure(exported.Errors);
+
+            writer.Write(exported.Value);
+            return Result<long>.Success(exported.Value.Length);
+        }
+
+        /// <summary>
+        /// Writes the GeoJSON of <paramref name="document"/> to <paramref name="stream"/> as UTF-8 without a byte order mark.
+        /// The text is produced in full before anything is written (the document is not streamed), so a failed export writes nothing.
+        /// </summary>
+        /// <param name="document">The document to export.</param>
+        /// <param name="stream">The destination; it is not flushed or disposed.</param>
+        /// <param name="options">The export options; <see cref="GeoJsonExportOptions.Default"/> when <c>null</c>.</param>
+        /// <returns>The number of bytes written, or the failure of <see cref="Export"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="stream"/> is <c>null</c>.</exception>
+        /// <exception cref="IOException">The stream is not writable (read-only or closed), or it failed; an error of the destination is not an export failure.</exception>
+        public Result<long> ExportTo(IwxxmDocument document, Stream stream, GeoJsonExportOptions? options = null)
+        {
+            RequireArguments(document, stream, nameof(stream));
+            RequireWritable(stream);
+
+            Result<string> exported = Export(document, options);
+            if (exported.IsFailure)
+                return Result<long>.Failure(exported.Errors);
+
+            byte[] bytes = Utf8.GetBytes(exported.Value);
+            stream.Write(bytes, 0, bytes.Length);
+            return Result<long>.Success(bytes.Length);
+        }
+
+        /// <summary>Asynchronous form of <see cref="ExportTo(IwxxmDocument, TextWriter, GeoJsonExportOptions?)"/>.</summary>
+        /// <param name="document">The document to export.</param>
+        /// <param name="writer">The destination; it is not flushed or disposed.</param>
+        /// <param name="options">The export options; <see cref="GeoJsonExportOptions.Default"/> when <c>null</c>.</param>
+        /// <param name="cancellationToken">
+        /// Checked before the text is produced and again before it is written; the text itself is produced synchronously.
+        /// </param>
+        /// <returns>The number of characters written, or the failure of <see cref="Export"/>.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="document"/> or <paramref name="writer"/> is <c>null</c>; thrown at the call, not through the returned task.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The token was cancelled before the write started (a cancellation is raised, never returned as a failed
+        /// <see cref="Result{T}"/>); nothing was written. A <see cref="TextWriter"/> write cannot be cancelled once started.
+        /// </exception>
+        /// <exception cref="IOException">The writer failed; an error of the destination is not an export failure.</exception>
+        public Task<Result<long>> ExportToAsync(IwxxmDocument document, TextWriter writer, GeoJsonExportOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            RequireArguments(document, writer, nameof(writer));
+            return ExportToCoreAsync(document, writer, options, cancellationToken);
+        }
+
+        /// <summary>Asynchronous form of <see cref="ExportTo(IwxxmDocument, Stream, GeoJsonExportOptions?)"/>.</summary>
+        /// <param name="document">The document to export.</param>
+        /// <param name="stream">The destination; it is not flushed or disposed.</param>
+        /// <param name="options">The export options; <see cref="GeoJsonExportOptions.Default"/> when <c>null</c>.</param>
+        /// <param name="cancellationToken">
+        /// Checked before the text is produced and passed to the write; the text itself is produced synchronously.
+        /// </param>
+        /// <returns>The number of bytes written, or the failure of <see cref="Export"/>.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="document"/> or <paramref name="stream"/> is <c>null</c>; thrown at the call, not through the returned task.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The token was cancelled (a cancellation is raised, never returned as a failed <see cref="Result{T}"/>). A token
+        /// cancelled before the call writes nothing; one cancelled during the write can leave the stream partly written.
+        /// </exception>
+        /// <exception cref="IOException">The stream is not writable (read-only or closed), or it failed; an error of the destination is not an export failure.</exception>
+        public Task<Result<long>> ExportToAsync(IwxxmDocument document, Stream stream, GeoJsonExportOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            RequireArguments(document, stream, nameof(stream));
+            return ExportToCoreAsync(document, stream, options, cancellationToken);
+        }
+
+        private async Task<Result<long>> ExportToCoreAsync(IwxxmDocument document, TextWriter writer, GeoJsonExportOptions? options, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Result<string> exported = Export(document, options);
+            if (exported.IsFailure)
+                return Result<long>.Failure(exported.Errors);
+
+            cancellationToken.ThrowIfCancellationRequested();
+            await writer.WriteAsync(exported.Value).ConfigureAwait(false);
+            return Result<long>.Success(exported.Value.Length);
+        }
+
+        private async Task<Result<long>> ExportToCoreAsync(IwxxmDocument document, Stream stream, GeoJsonExportOptions? options, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            RequireWritable(stream);
+
+            Result<string> exported = Export(document, options);
+            if (exported.IsFailure)
+                return Result<long>.Failure(exported.Errors);
+
+            byte[] bytes = Utf8.GetBytes(exported.Value);
+            await stream.WriteAsync(bytes, 0, bytes.Length, cancellationToken).ConfigureAwait(false);
+            return Result<long>.Success(bytes.Length);
+        }
+
+        private static void RequireArguments(IwxxmDocument document, object destination, string destinationName)
+        {
+            if (document == null)
+                throw new ArgumentNullException(nameof(document));
+            if (destination == null)
+                throw new ArgumentNullException(destinationName);
+        }
+
+        private static void RequireWritable(Stream stream)
+        {
+            if (!stream.CanWrite)
+                throw new IOException("The destination stream is not writable (it is read-only or closed).");
         }
 
         /// <summary>Serializes <paramref name="document"/> to an RFC 7946 GeoJSON <c>FeatureCollection</c> using <see cref="Default"/>.</summary>

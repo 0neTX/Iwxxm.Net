@@ -74,7 +74,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
                 .Single(f => f.GetProperty("properties").GetProperty("featureType").GetString() == "FORECAST_ASH_CONDITIONS");
             Assert.Equal(JsonValueKind.Null, noAsh.GetProperty("geometry").ValueKind);
             Assert.Equal("NO_VOLCANIC_ASH_EXPECTED", noAsh.GetProperty("properties").GetProperty("status").GetString());
-            Assert.Equal("2024-09-23T19:00:00.0000000+00:00", noAsh.GetProperty("properties").GetProperty("phenomenonTimeUtc").GetString());
+            Assert.Equal("2024-09-23T19:00:00+00:00", noAsh.GetProperty("properties").GetProperty("phenomenonTimeUtc").GetString());
         }
 
         [Fact]

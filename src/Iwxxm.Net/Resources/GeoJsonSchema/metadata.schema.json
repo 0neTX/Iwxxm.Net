@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reportStatus": {
+      "type": "string"
+    },
+    "permissibleUsage": {
+      "type": "string"
+    },
+    "permissibleUsageReason": {
+      "type": "string"
+    },
+    "permissibleUsageSupplementary": {
+      "type": "string"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "reportCount": {
+      "type": "integer"
+    },
+    "lowerElevation": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lowerElevationUom": {
+      "type": "string"
+    },
+    "lowerElevationReference": {
+      "type": "string"
+    },
+    "lowerElevationSpecialValue": {
+      "type": "string"
+    },
+    "lowerElevationNilReason": {
+      "type": "string"
+    },
+    "lowerElevationFlightLevel": {
+      "type": "string"
+    },
+    "upperElevation": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "upperElevationUom": {
+      "type": "string"
+    },
+    "upperElevationReference": {
+      "type": "string"
+    },
+    "upperElevationSpecialValue": {
+      "type": "string"
+    },
+    "upperElevationNilReason": {
+      "type": "string"
+    },
+    "upperElevationFlightLevel": {
+      "type": "string"
+    },
+    "sigwxReports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "validFromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntilUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lowerElevation": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lowerElevationUom": {
+            "type": "string"
+          },
+          "lowerElevationReference": {
+            "type": "string"
+          },
+          "lowerElevationSpecialValue": {
+            "type": "string"
+          },
+          "lowerElevationNilReason": {
+            "type": "string"
+          },
+          "lowerElevationFlightLevel": {
+            "type": "string"
+          },
+          "upperElevation": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "upperElevationUom": {
+            "type": "string"
+          },
+          "upperElevationReference": {
+            "type": "string"
+          },
+          "upperElevationSpecialValue": {
+            "type": "string"
+          },
+          "upperElevationNilReason": {
+            "type": "string"
+          },
+          "upperElevationFlightLevel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "reportType",
+    "issueTimeUtc",
+    "reportStatus",
+    "permissibleUsage"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:metadata",
+  "additionalProperties": false
+}

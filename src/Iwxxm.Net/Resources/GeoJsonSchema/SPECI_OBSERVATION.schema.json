@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "SPECI_OBSERVATION"
+    },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "aerodromeDesignator": {
+      "type": "string"
+    },
+    "observationTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "isAutomatedStation": {
+      "type": "boolean"
+    },
+    "isNilObservation": {
+      "type": "boolean"
+    },
+    "cloudAndVisibilityOk": {
+      "type": "boolean"
+    },
+    "aerodromeName": {
+      "type": "string"
+    },
+    "airTemperatureCelsius": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "dewpointTemperatureCelsius": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "qnhHpa": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "prevailingVisibilityMeters": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "windDirectionDegrees": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "windSpeed": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "windSpeedUom": {
+      "type": "string"
+    },
+    "windGust": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "windGustUom": {
+      "type": "string"
+    },
+    "presentWeatherUris": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc",
+    "aerodromeDesignator",
+    "observationTimeUtc",
+    "isAutomatedStation",
+    "isNilObservation",
+    "cloudAndVisibilityOk"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:SPECI_OBSERVATION",
+  "additionalProperties": false
+}

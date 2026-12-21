@@ -4,32 +4,6 @@ using Iwxxm.Net.Reports;
 
 namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 {
-    /// <summary>An RFC 7946 position <c>[longitude, latitude]</c> (degrees).</summary>
-    internal readonly struct GeoJsonPosition : IEquatable<GeoJsonPosition>
-    {
-        public GeoJsonPosition(double lon, double lat)
-        {
-            Lon = lon;
-            Lat = lat;
-        }
-
-        public double Lon { get; }
-
-        public double Lat { get; }
-
-        public static GeoJsonPosition From(GeoCoordinate coordinate) => new GeoJsonPosition(coordinate.Lon, coordinate.Lat);
-
-        /// <summary>Rounds a computed position to the <see cref="GeoCoordinate.Precision"/> grid used by the Domain.</summary>
-        public static GeoJsonPosition Computed(double lon, double lat) =>
-            new GeoJsonPosition(GeoCoordinate.Quantize(lon), GeoCoordinate.Quantize(lat));
-
-        public bool Equals(GeoJsonPosition other) => Lon.Equals(other.Lon) && Lat.Equals(other.Lat);
-
-        public override bool Equals(object? obj) => obj is GeoJsonPosition other && Equals(other);
-
-        public override int GetHashCode() => unchecked((Lon.GetHashCode() * 397) ^ Lat.GetHashCode());
-    }
-
     /// <summary>RFC 7946 geometry types written by the exporter.</summary>
     internal enum GeoJsonGeometryType
     {

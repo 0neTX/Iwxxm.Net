@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "VOLCANO"
+    },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "iavceiNumber": {
+      "type": "string"
+    },
+    "activityStatus": {
+      "type": "string"
+    },
+    "sourceElevation": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sourceElevationUom": {
+      "type": "string"
+    },
+    "sourceElevationReference": {
+      "type": "string"
+    },
+    "sourceElevationSpecialValue": {
+      "type": "string"
+    },
+    "sourceElevationNilReason": {
+      "type": "string"
+    },
+    "sourceElevationFlightLevel": {
+      "type": "string"
+    },
+    "originatingCentreName": {
+      "type": "string"
+    },
+    "issuingVaacName": {
+      "type": "string"
+    },
+    "advisoryNumber": {
+      "type": "string"
+    },
+    "validFromUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validUntilUtc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:VOLCANO",
+  "additionalProperties": false
+}

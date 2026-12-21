@@ -1,10 +1,15 @@
 {
   "type": "FeatureCollection",
-  "bbox": [-180, 60, 180, 90],
+  "bbox": [
+    -180,
+    60,
+    180,
+    90
+  ],
   "metadata": {
     "id": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
     "reportType": "SpaceWeatherAdvisory",
-    "issueTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+    "issueTimeUtc": "2020-11-08T01:00:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL"
   },
@@ -15,18 +20,51 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[-180, 80], [-75, 70], [15, 60], [75, 70], [180, 80], [180, 90], [-180, 90], [-180, 80]]
+          [
+            [
+              -180,
+              80
+            ],
+            [
+              -75,
+              70
+            ],
+            [
+              15,
+              60
+            ],
+            [
+              75,
+              70
+            ],
+            [
+              180,
+              80
+            ],
+            [
+              180,
+              90
+            ],
+            [
+              -180,
+              90
+            ],
+            [
+              -180,
+              80
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "SPACE_WEATHER_REGION",
         "reportId": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
         "reportType": "SpaceWeatherAdvisory",
-        "issueTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+        "issueTimeUtc": "2020-11-08T01:00:00+00:00",
         "issuingSwxcName": "DONLON",
         "advisoryNumber": "2020/15",
         "timeIndicator": "OBSERVATION",
-        "phenomenonTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2020-11-08T01:00:00+00:00",
         "intensity": "MOD",
         "lowerLimit": 400,
         "lowerLimitUom": "FL",
@@ -43,11 +81,11 @@
         "featureType": "SPACE_WEATHER_ANALYSIS_NIL",
         "reportId": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
         "reportType": "SpaceWeatherAdvisory",
-        "issueTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+        "issueTimeUtc": "2020-11-08T01:00:00+00:00",
         "issuingSwxcName": "DONLON",
         "advisoryNumber": "2020/15",
         "timeIndicator": "FORECAST",
-        "phenomenonTimeUtc": "2020-11-08T07:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2020-11-08T07:00:00+00:00",
         "nilReason": "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
       }
     },
@@ -59,11 +97,11 @@
         "featureType": "SPACE_WEATHER_ANALYSIS_NIL",
         "reportId": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
         "reportType": "SpaceWeatherAdvisory",
-        "issueTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+        "issueTimeUtc": "2020-11-08T01:00:00+00:00",
         "issuingSwxcName": "DONLON",
         "advisoryNumber": "2020/15",
         "timeIndicator": "FORECAST",
-        "phenomenonTimeUtc": "2020-11-08T13:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2020-11-08T13:00:00+00:00",
         "nilReason": "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
       }
     },
@@ -75,11 +113,11 @@
         "featureType": "SPACE_WEATHER_ANALYSIS_NIL",
         "reportId": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
         "reportType": "SpaceWeatherAdvisory",
-        "issueTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+        "issueTimeUtc": "2020-11-08T01:00:00+00:00",
         "issuingSwxcName": "DONLON",
         "advisoryNumber": "2020/15",
         "timeIndicator": "FORECAST",
-        "phenomenonTimeUtc": "2020-11-08T19:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2020-11-08T19:00:00+00:00",
         "nilReason": "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
       }
     },
@@ -91,11 +129,11 @@
         "featureType": "SPACE_WEATHER_ANALYSIS_NIL",
         "reportId": "uuid.dea6234c-f57f-4ccf-be7a-bb00a0265af2",
         "reportType": "SpaceWeatherAdvisory",
-        "issueTimeUtc": "2020-11-08T01:00:00.0000000+00:00",
+        "issueTimeUtc": "2020-11-08T01:00:00+00:00",
         "issuingSwxcName": "DONLON",
         "advisoryNumber": "2020/15",
         "timeIndicator": "FORECAST",
-        "phenomenonTimeUtc": "2016-11-09T01:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2016-11-09T01:00:00+00:00",
         "nilReason": "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
       }
     }

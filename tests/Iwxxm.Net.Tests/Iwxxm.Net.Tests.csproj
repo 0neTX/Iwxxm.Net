@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!--
-      AUD-M17: the core library also targets netstandard2.0 (.NET Framework 4.6.1+), so the suite additionally runs on
+      AUD-M17: the core library also targets netstandard2.0 (.NET Framework 4.6.2+), so the suite additionally runs on
       net48 when building on Windows (the Windows CI job) or when IWXXM_TEST_NET48=true is set. Outside Windows the opt-in target is
       compiled against the Microsoft.NETFramework.ReferenceAssemblies package and, in the container pipeline (the net48-test stage), also
       run under Mono (see CONTRIBUTING.md); the default Linux/macOS build is net10.0 only.

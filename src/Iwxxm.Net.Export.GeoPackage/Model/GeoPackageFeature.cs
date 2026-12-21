@@ -34,7 +34,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Model
         }
 
         /// <summary>The GeoJSON feature the values were read from. Only its properties are used; the geometry to write is <see cref="Geometry"/>.</summary>
-        private GeoJsonFeature Feature { get; }
+        internal GeoJsonFeature Feature { get; }
 
         /// <summary>The same feature with another geometry (a test builds a feature the encoder rejects this way).</summary>
         internal GeoPackageFeature WithGeometry(GeoPackageGeometry? geometry) => new GeoPackageFeature(Feature, geometry);

@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
-using System.Text;
 using System.Xml.Linq;
-using Iwxxm.Net.Infrastructure.GeoJson.Writing;
+using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
+using Iwxxm.Net.Reports;
 using Xunit;
 using static Iwxxm.Net.Tests.DataFidelity.SampleDocuments;
 
@@ -65,28 +65,23 @@ namespace Iwxxm.Net.Tests.DataFidelity
         }
 
         [Fact]
-        public void Writer_NonFiniteProperty_IsWrittenAsNull()
+        public void Serializer_NonFiniteProperty_IsWrittenAsNull()
         {
-            var sb = new StringBuilder();
-            var writer = new Rfc8259JsonWriter(sb, indented: false);
-            writer.BeginObject();
-            writer.WriteProperty("a", double.NaN);
-            writer.WriteProperty("b", double.PositiveInfinity);
-            writer.WriteDynamicProperty("c", new[] { 1.0, double.NegativeInfinity });
-            writer.EndObject();
+            string json = GeoJsonSerializer.Serialize(
+                new { a = double.NaN, b = double.PositiveInfinity, c = new[] { 1.0, double.NegativeInfinity } }, indented: false);
 
-            Assert.Equal("{\"a\":null,\"b\":null,\"c\":[1,null]}", sb.ToString());
-            Assert.DoesNotContain("NaN", sb.ToString());
-            Assert.DoesNotContain("Infinity", sb.ToString());
+            Assert.Equal("{\"a\":null,\"b\":null,\"c\":[1,null]}", json);
+            Assert.DoesNotContain("NaN", json);
+            Assert.DoesNotContain("Infinity", json);
         }
 
         [Fact]
-        public void Writer_NonFinitePosition_IsAnInternalErrorNotABareToken()
+        public void Serializer_NonFinitePosition_IsAnInternalErrorNotABareToken()
         {
-            var writer = new Rfc8259JsonWriter(new StringBuilder(), indented: false);
-
-            Assert.Throws<InvalidOperationException>(() => writer.WritePosition(new GeoJsonPosition(double.NaN, 0.0)));
-            Assert.Throws<InvalidOperationException>(() => writer.WriteInlineNumber(double.PositiveInfinity));
+            Assert.Throws<InvalidOperationException>(() =>
+                GeoJsonSerializer.Serialize(new { c = new GeoJsonPosition(double.NaN, 0.0) }, indented: false));
+            Assert.Throws<InvalidOperationException>(() =>
+                GeoJsonSerializer.Serialize(new { c = new GeoJsonPosition(0.0, double.PositiveInfinity) }, indented: false));
         }
     }
 }

@@ -28,7 +28,7 @@ A guided tour of the library, from "what is this XML?" to reading jet streams an
 
 ## 1. Before you start
 
-You need the **.NET 10 SDK** to build this guide's examples (the library itself targets `netstandard2.0` and `netstandard2.1`, so your own application can be much older, down to .NET Framework 4.6.1).
+You need the **.NET 10 SDK** to build this guide's examples (the library itself targets `netstandard2.0` and `netstandard2.1`, so your own application can be much older, down to .NET Framework 4.6.2).
 
 ```bash
 dotnet new console -n IwxxmTour
@@ -452,7 +452,7 @@ By default every document passes **two gates** before mapping: XSD validation ag
 
 | Level | Engine | Rules | Package |
 | :--- | :--- | :--- | :--- |
-| **Default** | XSLT 1.0 (`XslCompiledTransform`) | A subset: 11 of the 165 official rule ids, the official code-list membership checks, plus a few library checks | `Iwxxm.Net` (zero dependencies) |
+| **Default** | XSLT 1.0 (`XslCompiledTransform`) | A subset: 11 of the 165 official rule ids, the official code-list membership checks, plus a few library checks | `Iwxxm.Net` (Microsoft runtime packages only) |
 | **Official** | SaxonCS-HE running the unmodified `iwxxm.sch` | All 165 official rule patterns | `Iwxxm.Net.Validation.Saxon` (`net10.0`) |
 | **None** | - | XSD only | `WithoutSchematron()` |
 
@@ -469,7 +469,7 @@ flowchart TD
     NONE --> MAP
 ```
 
-Why two levels? The official `iwxxm.sch` needs XSLT 2.0, which the .NET base library cannot run. Shipping a Schematron engine in the core package would break its "zero dependencies, runs on .NET Framework" promise, so the full rule set lives in an optional package ([FAQ](#15-faq)).
+Why two levels? The official `iwxxm.sch` needs XSLT 2.0, which the .NET base library cannot run. Shipping a Schematron engine in the core package would break its "Microsoft runtime packages only, runs on .NET Framework" promise, so the full rule set lives in an optional package ([FAQ](#15-faq)).
 
 The difference is easy to see. Below, a METAR is edited so that it declares `cloudAndVisibilityOK="true"` (CAVOK) while *still* reporting visibility, RVR and clouds, which the official rule `METAR_SPECI.MeteorologicalAerodromeObservation-1` forbids:
 
@@ -655,9 +655,190 @@ feature: TROPICAL_CYCLONE_CENTRE (Point)
 feature: TROPICAL_CYCLONE_CENTRE (Point)
 ```
 
-`System.Text.Json` is in the box on modern .NET; Iwxxm.Net itself has no JSON dependency and returns the GeoJSON as a plain `string` inside a `Result<string>`. If you already hold a parsed document, call `IwxxmGeoJsonExporter.ToGeoJson(document, options)`: it returns a `Result<string>` too (an exporter failure is a `GEOJSON-EXPORT-ERROR` value; only a `null` document throws). `GeoJsonExportOptions.Pretty` indents the output; `Default` is compact.
+`System.Text.Json` is in the box on modern .NET; Iwxxm.Net depends only on Microsoft runtime packages (`System.Text.Json` among them) and returns the GeoJSON as a plain `string` inside a `Result<string>`. If you already hold a parsed document, call `IwxxmGeoJsonExporter.ToGeoJson(document, options)`: it returns a `Result<string>` too (an exporter failure is a `GEOJSON-EXPORT-ERROR` value; only a `null` document throws). `GeoJsonExportOptions.Pretty` indents the output; `Default` is compact.
 
 **Reading the numbers on 32-bit .NET Framework.** The GeoJSON text is the same on every runtime, but a 32-bit .NET Framework 4.8 program that reads it with `System.Text.Json` may see a difference of one unit in the last place (about 4e-15 degrees at the values seen) in a few coordinates: for 2 of several hundred thousand coordinates of the 14 MB SIGWX sample (for example the texts `-26.709206` and `15.381189`) `JsonElement.GetDouble` returned a value one ulp above the one `double.Parse` gives for the same text, and `double.Parse` gave the value of the model. It was seen once, in one test process on a hosted Windows runner; which of the two parsers rounds correctly, and why they differ, was not determined. The tests of this repository read the numbers with `double.Parse`, the parser the writer uses to check that its text round-trips.
+
+### Validate and read a GeoJSON document
+
+The library exports GeoJSON and offers its schemas; it does not validate. Validate with a JSON Schema validator (a [complete example](#validate-a-geojson-file-against-the-schemas) follows), then read the whole document with the DTOs:
+
+```csharp
+using System;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+Result<string> exported = IwxxmParser.ParseFileToGeoJson("samples/metar-A3-1.xml", GeoJsonExportOptions.Default);
+string text = exported.Value;
+
+// 1. Validate: the schema of every feature's featureType, and the one of the metadata, with your validator.
+string metadataSchema = GeoJsonSchemas.GetSchema("metadata");
+string metarSchema = GeoJsonSchemas.GetSchema("METAR_OBSERVATION");
+
+// 2. Read the whole document: GeoJsonFeatureCollectionDto is the root (metadata, optional bbox, features).
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)!;
+Console.WriteLine($"{document.Metadata.ReportType} {document.Metadata.Id} issued {document.Metadata.IssueTimeUtc:u}");
+
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    // 3. The properties as the DTO of the feature's featureType: switch on the type...
+    switch (feature.GetProperties())
+    {
+        case MetarObservationProperties metar:
+            Console.WriteLine($"METAR {metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
+            break;
+        default:
+            Console.WriteLine("Another featureType.");
+            break;
+    }
+}
+
+// ...or ask for one featureType. It throws a JsonException when the feature has another one
+// (a SPECI_OBSERVATION feature is not read as MetarObservationProperties).
+MetarObservationProperties first = document.Features[0].GetProperties<MetarObservationProperties>();
+```
+
+`GeoJsonFeatureDto.Properties` is an `object` (a `JsonElement` after a read) because its DTO depends on the featureType: do not cast it, use `GetProperties()` or `GetProperties<T>()`. `GeoJsonSchemas.Names` lists the names accepted by `GetSchema`. A feature whose geometry is `null` has `Geometry == null` after the read; otherwise `Geometry` is the DTO of the concrete type (`GeoJsonPointGeometryDto`, `GeoJsonPolygonGeometryDto`, ...).
+
+`GeoJsonSerializerOptions.Create()` gives the options of the exporter if you want to write the DTOs back with the same text format, or to add settings of your own (`GeoJsonSerializerOptions.Configure(options)` adds the one rule that attributes cannot carry, a non-finite `double` written as `null`). Custom `JsonSerializerContext` classes (source generation) are not supported.
+
+#### The featureType as an enumeration
+
+`GeoJsonFeatureDto.GetFeatureType()` returns the `featureType` of a feature as the enumeration `GeoJsonFeatureType` (`MetarObservation`, `Jetstream`, `JetstreamCorePoint`, ...), so that you do not compare strings. The enumeration sits next to the string: the `FeatureType` property of the DTOs, the JSON and the schemas keep the strings (`JETSTREAM`). The names are the vocabulary of this library, not IWXXM's.
+
+```csharp
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    switch (feature.GetFeatureType())
+    {
+        case GeoJsonFeatureType.MetarObservation:
+            Console.WriteLine(feature.GetProperties<MetarObservationProperties>().AerodromeDesignator);
+            break;
+        case GeoJsonFeatureType.Jetstream:
+            Console.WriteLine("A jet stream.");
+            break;
+        default:
+            // Unknown, or a featureType added by a later 2.x release: never assume the list is complete.
+            break;
+    }
+}
+```
+
+**Always write a `default` branch.** New members may be added in any 2.x release (the numbers never change and are never reused). `Unknown` (0) means that the properties have no `featureType`, or that it is not known to this version of the library; `GetFeatureType()` never throws, while `GetProperties()` still throws a `JsonException` for such a feature. `GeoJsonFeatureTypes.ToName(member)` gives the wire name (`Jetstream` is `JETSTREAM`; it throws for `Unknown`), and `GeoJsonFeatureTypes.Parse(text)` and `TryParse(text, out member)` convert back (case-sensitive; `Parse` returns `Unknown` instead of throwing). Persist the wire name, not the number. `metadata` is not a featureType and has no member.
+
+#### Validate a `.geojson` file against the schemas
+
+There are two different validations, and they check different things:
+
+| What | Checks | With |
+| --- | --- | --- |
+| The **input** IWXXM XML | The official XSD and the official Schematron rules | The parser, and `Iwxxm.Net.Validation.Saxon` for the official Schematron ([section 5](#5-validation-levels)) |
+| The **output** `.geojson` | The keys, types and `featureType` of every `properties` object | The JSON Schemas of `GeoJsonSchemas`, with a draft 2020-12 JSON Schema validator ([example below](#validate-a-geojson-file-against-the-schemas)) |
+
+The JSON Schemas are standard draft 2020-12, so any validator of that draft works. The example below uses [`Corvus.Text.Json.Validator`](https://www.nuget.org/packages/Corvus.Text.Json.Validator) (Apache-2.0; targets .NET Standard 2.0 and 2.1 and .NET 9 and 10, so it also runs on .NET Framework 4.6.2 and later). **It is not a dependency of Iwxxm.Net**: the core package keeps no third-party dependency, and you add the validator to your own project (`dotnet add package Corvus.Text.Json.Validator`; the example was run with 5.8.15). It compiles each schema in memory in milliseconds, with no Roslyn and no code generation at run time.
+
+The steps are the same with any validator:
+
+1. Parse the file as JSON.
+2. Validate `metadata` against `GeoJsonSchemas.GetSchema("metadata")`.
+3. For every feature, read `properties.featureType` and validate `properties` against `GeoJsonSchemas.GetSchema(featureType)`. A name that is not in `GeoJsonSchemas.Names` is a violation (or a file written by a newer library: use the schemas of the library version that wrote it).
+4. Read the file with the DTOs (`JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>`) only after it has passed.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Corvus.Text.Json;
+using Corvus.Text.Json.Validator;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+// Corvus.Text.Json has its own JsonElement: name the System.Text.Json types you read the file with.
+using JsonDocument = System.Text.Json.JsonDocument;
+using JsonElement = System.Text.Json.JsonElement;
+using JsonValueKind = System.Text.Json.JsonValueKind;
+
+public static class GeoJsonValidation
+{
+    // One compiled validator per schema, built once. The schemas are in-memory documents with a urn: $id: nothing is fetched.
+    // alwaysAssertFormat makes "format": "date-time" a check. Draft 2020-12 treats format as an annotation unless asserted;
+    // the option states the intent, so the check does not depend on a default of the validator.
+    private static readonly Dictionary<string, JsonSchema> Validators = GeoJsonSchemas.Names.ToDictionary(
+        name => name,
+        name => JsonSchema.FromText(GeoJsonSchemas.GetSchema(name), options: new JsonSchema.Options(alwaysAssertFormat: true)));
+
+    /// <summary>Returns the violations of a GeoJSON document written by Iwxxm.Net; an empty list means that it is valid.</summary>
+    public static List<string> Validate(string geoJson)
+    {
+        var violations = new List<string>();
+        using JsonDocument document = JsonDocument.Parse(geoJson);
+        JsonElement root = document.RootElement;
+
+        Check("metadata", "metadata", root.GetProperty("metadata").GetRawText(), violations);
+
+        int index = 0;
+        foreach (JsonElement feature in root.GetProperty("features").EnumerateArray())
+        {
+            JsonElement properties = feature.GetProperty("properties");
+            string text = properties.GetRawText();
+            string where = "features[" + index++ + "]";
+
+            // The featureType of the feature, as the enumeration (Unknown: absent, or not known to this version of Iwxxm.Net).
+            string? name = properties.TryGetProperty("featureType", out JsonElement value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+            switch (name == null ? GeoJsonFeatureType.Unknown : GeoJsonFeatureTypes.Parse(name))
+            {
+                case GeoJsonFeatureType.Unknown:
+                    violations.Add(where + ": the featureType is missing or not known to this version of Iwxxm.Net.");
+                    break;
+                case GeoJsonFeatureType featureType:
+                    Check(where, GeoJsonFeatureTypes.ToName(featureType), text, violations);
+                    break;
+            }
+        }
+
+        return violations;
+    }
+
+    private static void Check(string where, string schemaName, string json, List<string> violations)
+    {
+        using JsonSchemaResultsCollector results = JsonSchemaResultsCollector.Create(JsonSchemaResultsLevel.Detailed);
+        if (Validators[schemaName].Validate(json, results))
+        {
+            return;
+        }
+
+        int before = violations.Count;
+        foreach (JsonSchemaResultsCollector.Result result in results.EnumerateResults())
+        {
+            // Every failure also produces generic "did not match the subschema" entries: skip them. An empty message is
+            // what an undeclared property (additionalProperties: false) reports.
+            string message = result.GetMessageText();
+            if (!result.IsMatch && !message.StartsWith("The value was expected to match", StringComparison.Ordinal))
+            {
+                violations.Add(where + result.GetDocumentEvaluationLocationText() + ": " + (message.Length > 0 ? message : "this property is not allowed"));
+            }
+        }
+
+        if (violations.Count == before)
+        {
+            violations.Add(where + ": does not match the schema " + schemaName + ".");
+        }
+    }
+}
+```
+
+Things to know:
+
+- **Assert `format`.** Every date-time key has `"format": "date-time"`, and draft 2020-12 treats `format` as an annotation unless the validator is told to assert it. `alwaysAssertFormat: true` makes a time without an offset (`2024-01-01T10:00:00`) or a text that is not a time a violation, which is what the contract requires (every instant carries an offset). Keep it whatever your validator is: a validator that does not assert `format` accepts those values.
+- **The `urn:` `$id` needs no network.** The schemas have the `$id` `urn:iwxxm.net:geojson-properties:1:{name}` and no `$ref`, so each one is loaded from its text with `JsonSchema.FromText`, with nothing fetched. Compiled schemas are cached by `$id`: build the validators once, as above, and reuse them.
+- **Messages.** `Validate(json)` alone returns a `bool`. The example passes a results collector to get the key and the reason (`features[0]/reportId: Required property not present 'reportId'`); an undeclared key (the schemas have `additionalProperties: false`) is reported with an empty message, which the example turns into `this property is not allowed`.
+- **Speed.** In a run on .NET 10, the 32 schemas compiled in about 100 ms, and the 5.8 MiB GeoJSON of the SIGWX sample (6,102 features) validated in about 0.2 s once warm.
+- **Checked.** In a scratch project outside this repository, with the package above, the GeoJSON of the 32 sample XMLs that the library exports (6,204 features of 30 of the 31 featureTypes: METAR, SPECI, TAF, SIGMET, AIRMET, SIGWX, tropical cyclone, volcanic ash, space weather and VONA among them) passed with no violation, and a removed required key, an undeclared key, a date-time without an offset, a text that is not a date-time and a value of the wrong type were each reported in the `properties` of a METAR and of a SIGMET, and a removed key and an undeclared key in their `metadata`. This repository's own tests do not use this validator: they use a small hand-written one that supports only the keywords of the generated schemas (`tests/Iwxxm.Net.Tests/GeoJsonSchema`).
+
+Validating the XML does not validate the GeoJSON, and the reverse: a file that passes the schemas has the shape the library writes, not the meteorological correctness of the report, which the Schematron rules check on the XML.
 
 ## 8A. CSV export
 
@@ -702,7 +883,7 @@ What to know:
 
 ## 8B. GeoPackage export
 
-A [GeoPackage](https://www.geopackage.org/) (`.gpkg`) is an OGC standard SQLite file that desktop GIS, GDAL and most spatial databases open directly. `Iwxxm.Net.Export.GeoPackage` is an **optional package** that writes any parsed document to one: the same features as the GeoJSON export, in tables, plus the reports and the document metadata. The core package stays dependency-free; this one depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and it is the only package of the family that brings native binaries (see [.NET Framework](#net-framework-and-native-sqlite) and the size note in the [README](../README.md#installation)).
+A [GeoPackage](https://www.geopackage.org/) (`.gpkg`) is an OGC standard SQLite file that desktop GIS, GDAL and most spatial databases open directly. `Iwxxm.Net.Export.GeoPackage` is an **optional package** that writes any parsed document to one: the same features as the GeoJSON export, in tables, plus the reports and the document metadata. The core package depends only on Microsoft runtime packages; this one depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and it is the only package of the family that brings native binaries (see [.NET Framework](#net-framework-and-native-sqlite) and the size note in the [README](../README.md#installation)).
 
 Files written by the default options for five sample documents, to open before you write any code, are in [examples](examples/README.md); recipes for GDAL and QGIS (one chart of a multi-chart bulletin, flight levels or metres, what to watch for) are in [QGIS.md](QGIS.md).
 
@@ -918,7 +1099,7 @@ ogr2ogr -f GeoJSON polygons.geojson sigmet-A6-2-TC.gpkg iwxxm_polygons
 
 ### .NET Framework and native SQLite
 
-The package targets `netstandard2.0`, so it is meant to run from .NET Framework 4.6.1 to .NET 10. SQLite itself is native code, which `Microsoft.Data.Sqlite` brings as `e_sqlite3` binaries under `runtimes/<rid>/native/`. On .NET 10 nothing needs to be done: the library finds the file for the current platform and no initialization call is needed (run on Linux with glibc and with musl, and on Windows x64 in CI; the macOS binaries come from the same package and are expected to load the same way, which has not been run). On .NET Framework the loader needs a little more care.
+The package targets `netstandard2.0`, so it is meant to run from .NET Framework 4.6.2 to .NET 10. SQLite itself is native code, which `Microsoft.Data.Sqlite` brings as `e_sqlite3` binaries under `runtimes/<rid>/native/`. On .NET 10 nothing needs to be done: the library finds the file for the current platform and no initialization call is needed (run on Linux with glibc and with musl, and on Windows x64 in CI; the macOS binaries come from the same package and are expected to load the same way, which has not been run). On .NET Framework the loader needs a little more care.
 
 **Status.** Run on a real .NET Framework 4.8 in CI (hosted `windows-latest` runner): the package's 787 tests passed as a 64-bit process and as a 32-bit process (the step that prints the native load showed SQLite 3.53.3 in a 64-bit and in a 32-bit process, on .NET Framework 4.8.9363.0), loading `runtimes\win-x64\native\e_sqlite3.dll` and `runtimes\win-x86\native\e_sqlite3.dll` from the output folder, with shadow copy turned off for the test runner (see the list below). Also run under Mono on Linux (the `net48-test` container stage, which needed a `dllmap` for `libdl` on a current distribution). **Not verified:** .NET Framework on Windows ARM64, the macOS native binaries, `packages.config` projects, and hosts other than the xUnit runners (ASP.NET and other hosts that shadow-copy).
 
@@ -1761,7 +1942,7 @@ The same pattern exists for `Airmet` (`IsCancelReport`, `CancelledReportSequence
 7. **Expecting cloud bases to be numbers.** `Cloud.Base` may be `null`, a nil limit or a number. Check `IsNil`, `Amount` and `SpecialValue`.
 8. **Looking for turbulence and icing inside `Cloud`.** They are separate features (`Sigwx.Turbulences`, `Sigwx.AirframeIcings`).
 9. **Treating default validation as certification.** The default rule set is a subset (11 of 165 official rules). Use `UseOfficialSchematron()` when you must reject non-conformant messages.
-10. **Forgetting that `Saxon` is `net10.0` only.** The core library runs from .NET Framework 4.6.1; the official-rules package needs .NET 10.
+10. **Forgetting that `Saxon` is `net10.0` only.** The core library runs from .NET Framework 4.6.2; the official-rules package needs .NET 10.
 11. **Culture-sensitive output.** Interpolated doubles use the current culture (`10,5` in Spain). Pass `CultureInfo.InvariantCulture` when you write machine-readable text.
 12. **Assuming a cancellation is a hazard.** Test `IsCancelReport` on `Sigmet`, `Airmet` and `Taf`.
 13. **Building a parser per message.** Schemas and rules are compiled lazily and cached for the process; the parsers are immutable and thread-safe. Reuse `IwxxmParser.Default` or a single built instance.
@@ -1772,10 +1953,10 @@ The same pattern exists for `Airmet` (`IsCancelReport`, `CancelledReportSequence
 Input from a network is *expected* to be bad sometimes. A malformed message is not an exceptional event for a gateway; it is Tuesday. A result type makes the failure path visible in the signature, carries several structured errors (not just the first), and allows warnings next to a success. Only programmer mistakes (a null stream) throw.
 
 **Why is Schematron in a separate package?**
-The official rules need an XSLT 2.0+ processor. The core library is dependency-free and targets `netstandard2.0`, so it can run on .NET Framework; it can only ship an XSLT 1.0 subset. Full coverage uses SaxonCS-HE (MPL-2.0), which brings its own dependencies and needs .NET 10, so it is opt-in through `Iwxxm.Net.Validation.Saxon`.
+The official rules need an XSLT 2.0+ processor. The core library depends only on Microsoft runtime packages and targets `netstandard2.0`, so it can run on .NET Framework; it can only ship an XSLT 1.0 subset. Full coverage uses SaxonCS-HE (MPL-2.0), which brings its own dependencies and needs .NET 10, so it is opt-in through `Iwxxm.Net.Validation.Saxon`.
 
 **Why is the GeoPackage export a separate package?**
-It needs SQLite, which is native code with its own packages and licences (about 19 MB on restore). Keeping it in `Iwxxm.Net.Export.GeoPackage` leaves the core with no dependencies, and an application that only parses or writes GeoJSON never downloads SQLite. CSV and GeoJSON need nothing outside the core and stay in it.
+It needs SQLite, which is native code with its own packages and licences (about 19 MB on restore). Keeping it in `Iwxxm.Net.Export.GeoPackage` leaves the core with only Microsoft runtime packages, and an application that only parses or writes GeoJSON never downloads SQLite. CSV and GeoJSON need nothing outside the core and stay in it.
 
 **Why `null` instead of sensible defaults?**
 In aeronautical meteorology, a default is a lie that looks like data. A report without a status must not become `NORMAL`; a SIGMET without a lower limit must not become `FL000`; a missing wind unit must not become knots. `null` (and nullable reference types) make the compiler remind you that the information may be absent.

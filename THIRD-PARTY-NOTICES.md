@@ -30,6 +30,7 @@ Facts checked on 2026-11-05. Web pages fetched on that date are marked "(fetched
 6. [SchXslt 1.10.1](#6-schxslt-1101)
 7. [SaxonCS-HE 13.1.0 and its dependencies](#7-saxoncs-he-1310-and-its-dependencies)
    - [7A SQLite, Microsoft.Data.Sqlite and SQLitePCLRaw (GeoPackage package)](#7a-sqlite-microsoftdatasqlite-and-sqlitepclraw-geopackage-package)
+   - [7B System.Text.Json (runtime dependency of Iwxxm.Net)](#7b-systemtextjson-runtime-dependency-of-iwxxmnet)
 8. [Test, benchmark and demo dependencies (not redistributed)](#8-test-benchmark-and-demo-dependencies-not-redistributed)
 9. [Tooling that is not shipped](#9-tooling-that-is-not-shipped)
 10. [Synthetic large-scale WAFS SIGWX sample (test data)](#10-synthetic-large-scale-wafs-sigwx-sample-test-data)
@@ -426,6 +427,10 @@ nuspec and `.nupkg` contents), read on 2026-11-24. **Not verified**: anything be
 
 **To be confirmed by the maintainer**: the public-domain status of SQLite (primary source above) and the licence of the
 four `System.*` packages, before the GeoPackage package is published.
+
+## 7B. System.Text.Json (runtime dependency of Iwxxm.Net)
+
+`Iwxxm.Net` references **System.Text.Json 9.0.10** (Microsoft, MIT licence, the licence in its nuspec). It is a Microsoft runtime package, not a third-party one: the core's policy allows the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, and the `pack` guard of the container pipeline checks the nuspec. On `netstandard2.0` it brings these packages, all listed in the nuspec of 9.0.10: `Microsoft.Bcl.AsyncInterfaces` 9.0.10, `System.IO.Pipelines` 9.0.10, `System.Text.Encodings.Web` 9.0.10, `System.Buffers` 4.5.1, `System.Memory` 4.5.5, `System.Runtime.CompilerServices.Unsafe` 6.0.0 and `System.Threading.Tasks.Extensions` 4.5.4. Nothing of it is copied into this repository's packages; the consumer's restore downloads it.
 
 ## 8. Test, benchmark and demo dependencies (not redistributed)
 
