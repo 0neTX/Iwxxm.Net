@@ -176,17 +176,20 @@ jobs:
               -p:ContinuousIntegrationBuild=true
           done
 
-      - name: Verify the core package declares zero runtime dependencies
+      - name: Verify the core package declares only Microsoft runtime dependencies
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           nuspec=$(unzip -p "./artifacts/Iwxxm.Net.${{ env.PACKAGE_VERSION }}.nupkg" Iwxxm.Net.nuspec)
-          if grep -q "<dependency " <<< "$nuspec"; then
-            echo "::error::Iwxxm.Net must not declare runtime dependencies"
+          ids=$(grep -o '<dependency id="[^"]*"' <<< "$nuspec" | sed 's/.*id="//; s/"$//' || true)
+          bad=$(grep -v -E '^System\.|^Microsoft\.Bcl\.AsyncInterfaces$' <<< "$ids" || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Iwxxm.Net declares non-Microsoft runtime dependencies: $bad"
             exit 1
           fi
+          echo "Iwxxm.Net dependencies (Microsoft runtime packages only): ${ids:-none}"
 
-      # The core guard above is unchanged. The GeoPackage package must depend on the core and on Microsoft.Data.Sqlite
+      # The core guard above allows only the System.* family and Microsoft.Bcl.AsyncInterfaces. The GeoPackage package must depend on the core and on Microsoft.Data.Sqlite
       # (which brings the native SQLite binaries).
       - name: Verify the GeoPackage package dependencies
         if: matrix.os == 'ubuntu-latest'

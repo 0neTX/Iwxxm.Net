@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
+using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
 using Mono.Cecil;
 using NetArchTest.Rules;
 using Xunit;
@@ -24,8 +27,10 @@ namespace Iwxxm.Net.Tests
         private static readonly Assembly CoreAssembly = typeof(IwxxmParser).Assembly;
 
         [Fact]
-        public void CoreAssembly_HasZeroThirdPartyRuntimeDependencies()
+        public void CoreAssembly_ReferencesOnlyMicrosoftRuntimeAssemblies()
         {
+            // Policy: the core has no third-party runtime dependency. Microsoft runtime packages are allowed:
+            // the System.* family and Microsoft.Bcl.AsyncInterfaces (System.Text.Json for netstandard2.0).
             AssemblyName[] referencedAssemblies = CoreAssembly.GetReferencedAssemblies();
 
             Assert.All(referencedAssemblies, asm =>
@@ -33,9 +38,10 @@ namespace Iwxxm.Net.Tests
                 string name = asm.Name ?? string.Empty;
                 bool isBcl = name.Equals("netstandard", StringComparison.OrdinalIgnoreCase) ||
                              name.Equals("mscorlib", StringComparison.OrdinalIgnoreCase) ||
-                             name.StartsWith("System", StringComparison.OrdinalIgnoreCase);
+                             name.StartsWith("System", StringComparison.OrdinalIgnoreCase) ||
+                             name.Equals("Microsoft.Bcl.AsyncInterfaces", StringComparison.OrdinalIgnoreCase);
 
-                Assert.True(isBcl, $"Unexpected non-BCL runtime dependency detected: '{name}'.");
+                Assert.True(isBcl, $"Unexpected non-Microsoft runtime dependency detected: '{name}'.");
             });
         }
 
@@ -79,6 +85,214 @@ namespace Iwxxm.Net.Tests
                 .ToArray();
 
             AssertNoDependency(Layer.Domain, forbidden);
+        }
+
+        [Fact]
+        public void Domain_AttributesDoNotNameOtherLayers()
+        {
+            var offenders = new List<string>();
+            foreach (Type type in CoreAssembly.GetTypes().Where(t => ArchitectureLayers.Classify(t.Namespace, t.Name) == Layer.Domain))
+            {
+                offenders.AddRange(DomainAttributesNamingOtherLayers(type));
+            }
+
+            Assert.True(offenders.Count == 0, "Domain types whose attributes name another layer: " + string.Join(", ", offenders));
+        }
+
+        [Fact]
+        public void DomainAttributesNamingOtherLayers_ScannerFindsAnOutsideTypeOnAMember()
+        {
+            // Positive control: the scanner must see a reference to another layer on a field, or the test above proves nothing.
+            Assert.Contains(
+                DomainAttributesNamingOtherLayers(typeof(ProbeHolder)),
+                offender => offender.EndsWith(typeof(GeoJsonPropertyBinder).FullName!, StringComparison.Ordinal));
+        }
+
+        /// <summary>Lists the types of the attributes on a type and on its members that belong to another layer.</summary>
+        private static List<string> DomainAttributesNamingOtherLayers(Type type)
+        {
+            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            var found = new List<string>();
+
+            CheckAttributes(type.GetCustomAttributesData(), type.FullName!, found);
+            foreach (PropertyInfo property in type.GetProperties(all))
+            {
+                CheckAttributes(property.GetCustomAttributesData(), type.FullName + "." + property.Name, found);
+            }
+
+            foreach (FieldInfo field in type.GetFields(all))
+            {
+                CheckAttributes(field.GetCustomAttributesData(), type.FullName + "." + field.Name, found);
+            }
+
+            foreach (MethodBase method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all)))
+            {
+                string owner = type.FullName + "." + method.Name;
+                CheckAttributes(method.GetCustomAttributesData(), owner, found);
+                foreach (ParameterInfo parameter in method.GetParameters())
+                {
+                    CheckAttributes(parameter.GetCustomAttributesData(), owner + "(" + parameter.Name + ")", found);
+                }
+            }
+
+            return found;
+        }
+
+        private static void CheckAttributes(IEnumerable<CustomAttributeData> attributes, string owner, List<string> found)
+        {
+            foreach (CustomAttributeData attribute in attributes)
+            {
+                foreach (CustomAttributeTypedArgument argument in attribute.ConstructorArguments)
+                {
+                    CheckValue(argument.Value, owner, found);
+                }
+
+                foreach (System.Reflection.CustomAttributeNamedArgument argument in attribute.NamedArguments)
+                {
+                    CheckValue(argument.TypedValue.Value, owner, found);
+                }
+            }
+        }
+
+        private static void CheckValue(object? value, string owner, List<string> found)
+        {
+            if (value is Type named)
+            {
+                // Arrays and generic arguments can hide a type from another layer, for example typeof(Other[]).
+                if (named.HasElementType)
+                {
+                    CheckValue(named.GetElementType(), owner, found);
+                }
+
+                if (named.IsGenericType)
+                {
+                    foreach (Type argument in named.GetGenericArguments())
+                    {
+                        CheckValue(argument, owner, found);
+                    }
+                }
+
+                if (IsOutsideDomain(named))
+                {
+                    found.Add(owner + " -> " + named.FullName);
+                }
+            }
+            else if (value is System.Collections.IEnumerable items && !(value is string))
+            {
+                foreach (object? item in items)
+                {
+                    if (item is CustomAttributeTypedArgument typed)
+                    {
+                        CheckValue(typed.Value, owner, found);
+                    }
+                }
+            }
+        }
+
+        private static bool IsOutsideDomain(Type type)
+        {
+            Layer layer = ArchitectureLayers.Classify(type.Namespace, type.Name);
+            return layer == Layer.Application || layer == Layer.Presentation || layer == Layer.Composition || layer == Layer.Infrastructure;
+        }
+
+        /// <summary>A Domain-like probe: it lives in this test assembly, so the scanner is run on it directly.</summary>
+        private sealed class ProbeAttribute : Attribute
+        {
+            public ProbeAttribute(Type named) => Named = named;
+
+            public Type Named { get; }
+        }
+
+        private sealed class ProbeHolder
+        {
+            [Probe(typeof(GeoJsonPropertyBinder))]
+            public int Field = 0;
+        }
+
+        [Fact]
+        public void Domain_SystemTextJson_OnlyInTheGeoJsonContract()
+        {
+            // Exception (CONTRIBUTING, layer rules): the GeoJSON output DTOs of Reports/GeoJson carry System.Text.Json
+            // attributes and converters. Every other Domain type must not depend on System.Text.Json.
+            HashSet<string> allowed = GeoJsonContractTypeNames();
+            Assert.NotEmpty(allowed);
+
+            var offenders = new List<string>();
+            foreach (Type type in CoreAssembly.GetTypes().Where(t => ArchitectureLayers.Classify(t.Namespace, t.Name) == Layer.Domain && !allowed.Contains(t.Name)))
+            {
+                offenders.AddRange(SystemTextJsonUsesIn(type));
+            }
+
+            Assert.True(offenders.Count == 0, "Domain types outside Reports/GeoJson that use System.Text.Json: " + string.Join(", ", offenders));
+        }
+
+        [Fact]
+        public void SystemTextJsonUsesIn_PositiveControl_FindsAnAttributeOnAType()
+        {
+            // Positive control: the scanner must see an attribute of System.Text.Json, or the test above proves nothing.
+            Assert.NotEmpty(SystemTextJsonUsesIn(typeof(StjProbe)));
+        }
+
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
+        private sealed class StjProbe
+        {
+        }
+
+        /// <summary>The names of the types declared in src/Iwxxm.Net/Reports/GeoJson, the place of the exception.</summary>
+        private static HashSet<string> GeoJsonContractTypeNames()
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            var declaration = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+|abstract\s+|static\s+|readonly\s+)*(?:partial\s+)?(?:class|struct|interface|enum)\s+(\w+)", RegexOptions.Multiline);
+            string folder = Path.Combine(RepositoryRoot(), "src", "Iwxxm.Net", "Reports", "GeoJson");
+            foreach (string file in Directory.GetFiles(folder, "*.cs"))
+            {
+                foreach (Match match in declaration.Matches(File.ReadAllText(file)))
+                {
+                    names.Add(match.Groups[1].Value);
+                }
+            }
+
+            return names;
+        }
+
+        /// <summary>The System.Text.Json attributes, base types and interfaces of a type and of its members.</summary>
+        private static List<string> SystemTextJsonUsesIn(Type type)
+        {
+            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            var found = new List<string>();
+            bool IsStj(Type t) => t.Namespace != null && t.Namespace.StartsWith("System.Text.Json", StringComparison.Ordinal);
+
+            foreach (CustomAttributeData attribute in type.GetCustomAttributesData())
+            {
+                if (IsStj(attribute.AttributeType)) found.Add(type.FullName + " [" + attribute.AttributeType.Name + "]");
+            }
+
+            if (type.BaseType != null && IsStj(type.BaseType)) found.Add(type.FullName + " : " + type.BaseType.Name);
+            foreach (Type iface in type.GetInterfaces())
+            {
+                if (IsStj(iface)) found.Add(type.FullName + " : " + iface.Name);
+            }
+
+            foreach (MemberInfo member in type.GetMembers(all))
+            {
+                foreach (CustomAttributeData attribute in member.GetCustomAttributesData())
+                {
+                    if (IsStj(attribute.AttributeType)) found.Add(type.FullName + "." + member.Name + " [" + attribute.AttributeType.Name + "]");
+                }
+            }
+
+            return found;
+        }
+
+        private static string RepositoryRoot()
+        {
+            string? directory = AppContext.BaseDirectory;
+            while (directory != null && !File.Exists(Path.Combine(directory, "Iwxxm.Net.slnx")))
+            {
+                directory = Path.GetDirectoryName(directory);
+            }
+
+            return directory ?? throw new InvalidOperationException("The repository root (Iwxxm.Net.slnx) was not found.");
         }
 
         [Fact]
@@ -310,6 +524,7 @@ namespace Iwxxm.Net.Tests
             ["IwxxmParser"] = Layer.Presentation,
             ["IwxxmSigwxParser"] = Layer.Presentation,
             ["IwxxmGeoJsonExporter"] = Layer.Presentation,
+            ["GeoJsonSchemas"] = Layer.Presentation,
             ["IwxxmCsvExporter"] = Layer.Presentation,
 
             // Composition root (Composition)

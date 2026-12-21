@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "SPACE_WEATHER_ANALYSIS_NIL"
+    },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "issuingSwxcName": {
+      "type": "string"
+    },
+    "advisoryNumber": {
+      "type": "string"
+    },
+    "timeIndicator": {
+      "type": "string"
+    },
+    "phenomenonTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nilReason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc",
+    "issuingSwxcName"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:SPACE_WEATHER_ANALYSIS_NIL",
+  "additionalProperties": false
+}

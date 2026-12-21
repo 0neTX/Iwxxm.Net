@@ -6,7 +6,7 @@
 [![Target frameworks](https://img.shields.io/badge/targets-netstandard2.0%20%7C%20netstandard2.1-purple)](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
 [![.NET SDK](https://img.shields.io/badge/build%20SDK-.NET%2010-512bd4)](global.json)
 
-`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. It has **no third-party runtime dependencies** and runs from .NET Framework 4.6.1 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
+`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` 9.0.10 and its transitive packages, the same seven on `netstandard2.0` and on `netstandard2.1`: `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines`, `System.Text.Encodings.Web`, `System.Buffers`, `System.Memory`, `System.Runtime.CompilerServices.Unsafe` and `System.Threading.Tasks.Extensions`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
 
 New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressive tour with runnable examples, diagrams, and worked examples that read jet streams and cumulonimbus clouds from an official WAFS chart.
 
@@ -17,7 +17,7 @@ New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressi
 - **Failures are values**: every operation returns a `Result<T>` with structured, stable error codes (`IwxxmErrorCodes` for the ones you branch on) and warnings; only argument mistakes throw.
 - **Safe by default**: no DTDs, no external resolution, size and character limits, no network or file-system access at runtime. All schemas, rules and code lists are embedded.
 - **Native RFC 7946 GeoJSON export**, with circles, polygon holes, antimeridian handling and measures written as reported, and an RFC 4180 CSV export with OGC WKT geometries.
-- **Optional OGC GeoPackage export** (`Iwxxm.Net.Export.GeoPackage`): the features of the GeoJSON export in a `.gpkg` file that QGIS and GDAL open, one table per geometry kind plus the reports and the document metadata. It brings SQLite as a dependency; the core stays dependency-free.
+- **Optional OGC GeoPackage export** (`Iwxxm.Net.Export.GeoPackage`): the features of the GeoJSON export in a `.gpkg` file that QGIS and GDAL open, one table per geometry kind plus the reports and the document metadata. It brings SQLite as a dependency; the core depends only on Microsoft runtime packages.
 - **Hexagonal architecture** with a public Schematron port (`Iwxxm.Net.Extensibility`) to replace the business-rule engine (the other adapters are internal); the layer rules are enforced by tests.
 
 ### Validation scope
@@ -52,7 +52,7 @@ Every parsed document derives from the closed abstract root `IwxxmDocument`: eit
 
 ## Installation
 
-Packages are published on [NuGet.org](https://www.nuget.org/packages/Iwxxm.Net) (with `.snupkg` symbols and SourceLink) and mirrored on GitHub Packages. The current release is **1.1.0**; what changed is in the [changelog](CHANGELOG.md).
+Packages are published on [NuGet.org](https://www.nuget.org/packages/Iwxxm.Net) (with `.snupkg` symbols and SourceLink) and mirrored on GitHub Packages. The latest release is listed on NuGet.org, and what changed in each release is in the [changelog](CHANGELOG.md).
 
 Install from NuGet.org:
 
@@ -70,7 +70,7 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 
 | Package | Targets | Runtime dependencies |
 | :--- | :--- | :--- |
-| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | none |
+| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` 9.0.10 and its transitive Microsoft packages (the same seven on both targets, see above); no third-party package |
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 
@@ -136,6 +136,43 @@ The facade constructors are `internal`; `ISchematronValidator` and `IwxxmDocumen
 
 To export GeoJSON, CSV or GeoPackage, validate with the full official rule set, or tighten the security limits, see the guide's sections on [GeoJSON](docs/GUIDE.md#8-geojson-export), [CSV](docs/GUIDE.md#8a-csv-export), [GeoPackage](docs/GUIDE.md#8b-geopackage-export), [validation levels](docs/GUIDE.md#5-validation-levels) and [options](docs/GUIDE.md#6-options-and-security-limits).
 
+### Read an exported GeoJSON document
+
+The GeoJSON of an export is read back with typed DTOs and `System.Text.Json`; the JSON Schemas are in `GeoJsonSchemas`.
+
+```csharp
+using System;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+string text = IwxxmParser.ParseFileToGeoJson("samples/metar-A3-1.xml").Value;
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)!;
+
+foreach (GeoJsonFeatureDto feature in document.Features)
+{
+    if (feature.GetProperties() is MetarObservationProperties metar)
+    {
+        Console.WriteLine($"{metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
+    }
+}
+```
+
+The `featureType` is also available as an enumeration. New members may be added in any 2.x release, so always write a `default` branch:
+
+```csharp
+switch (feature.GetFeatureType())
+{
+    case GeoJsonFeatureType.MetarObservation:
+        Console.WriteLine(feature.GetProperties<MetarObservationProperties>().AerodromeDesignator);
+        break;
+    default: // Unknown, or a featureType added by a later release
+        break;
+}
+```
+
+Validating the XML input (official Schematron) is the job of `Iwxxm.Net.Validation.Saxon`; the schemas of `GeoJsonSchemas` validate the GeoJSON output, with a draft 2020-12 validator that you add yourself (the guide shows `Corvus.Text.Json.Validator`, Apache-2.0; it is not a dependency of `Iwxxm.Net`). See the [guide](docs/GUIDE.md#validate-a-geojson-file-against-the-schemas).
+
 ### Export to GeoPackage
 
 With `Iwxxm.Net.Export.GeoPackage` installed, parse and write a `.gpkg` file in one call. The result holds the full path of the file, or the usual failure values (`GEOPACKAGE-EXPORT-ERROR` when the file cannot be written):
@@ -152,7 +189,7 @@ Console.WriteLine(result.IsSuccess ? $"written: {Path.GetFileName(result.Value)}
 written: sigmet.gpkg
 ```
 
-The file has `iwxxm_points`, `iwxxm_lines` and `iwxxm_polygons` tables (only those that have rows), an `iwxxm_attributes` table for features without geometry, and `iwxxm_reports` and `iwxxm_metadata`. Each feature row keeps the GeoJSON properties as JSON text, with the issue time and, for SIGWX, SIGMET, AIRMET and TAF, the validity period in `DATETIME` columns. By default the file also has the `gpkg_schema` extension (an alias, a title and a description for every column, and the JSON type of `properties`, which GDAL and QGIS read as field aliases, comments and a JSON field); pass options without `GeoPackageContent.SchemaExtension` to leave it out for a strict reader. It also has typed views (`iwxxm_v_*`, one per group of feature types, with a typed column for every property, the units as reported and exact normalised columns such as `wind_kt` and `level_fl`), so a GIS can filter and style without JSON expressions; they need SQLite's JSON functions, and `GeoPackageContent.TypedViews` is the flag that turns them off. The output is deterministic: no timestamp comes from the clock. Table layout, options, the .NET Framework requirements and what is not included are in the [guide](docs/GUIDE.md#8b-geopackage-export) and the [reference](docs/REFERENCE.md#geopackage-tables-and-columns).
+The file has `iwxxm_points`, `iwxxm_lines` and `iwxxm_polygons` tables (only those that have rows), an `iwxxm_attributes` table for features without geometry, and `iwxxm_reports` and `iwxxm_metadata`. Each feature row keeps the GeoJSON properties as JSON text, with the issue time and, for SIGWX, SIGMET, AIRMET and TAF, the validity period in `DATETIME` columns; `iwxxm_reports` also holds the vertical bounds of a SIGWX chart. By default the file also has the `gpkg_schema` extension (an alias, a title and a description for every column, and the JSON type of `properties`, which GDAL and QGIS read as field aliases, comments and a JSON field); pass options without `GeoPackageContent.SchemaExtension` to leave it out for a strict reader. It also has typed views (`iwxxm_v_*`, one per group of feature types, with a typed column for every property, the units as reported and exact normalised columns such as `wind_kt` and `level_fl`), so a GIS can filter and style without JSON expressions; they need SQLite's JSON functions, and `GeoPackageContent.TypedViews` is the flag that turns them off. The output is deterministic: no timestamp comes from the clock. Table layout, options, the .NET Framework requirements and what is not included are in the [guide](docs/GUIDE.md#8b-geopackage-export) and the [reference](docs/REFERENCE.md#geopackage-tables-and-columns).
 
 Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open without installing anything, are in [docs/examples](docs/examples/README.md). Recipes for opening them in QGIS and GDAL (filtering one chart of a multi-chart bulletin, flight levels or metres) are in [docs/QGIS.md](docs/QGIS.md).
 
@@ -177,8 +214,8 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 
 | Namespace | Contents |
 | :--- | :--- |
-| `Iwxxm.Net` | Facades (`IwxxmParser`, `IwxxmGeoJsonExporter`, `IwxxmCsvExporter`, and the optional SIGWX-only `IwxxmSigwxParser`), the composition root `IwxxmParserBuilder`, options, `Result<T>`, `ValidationError`, `ErrorCategory`, `IwxxmErrorCodes` |
-| `Iwxxm.Net.Reports` | The domain model: the closed document hierarchy and every value object |
+| `Iwxxm.Net` | Facades (`IwxxmParser`, `IwxxmGeoJsonExporter`, `IwxxmCsvExporter`, and the optional SIGWX-only `IwxxmSigwxParser`), the composition root `IwxxmParserBuilder`, `GeoJsonSchemas`, options, `Result<T>`, `ValidationError`, `ErrorCategory`, `IwxxmErrorCodes` |
+| `Iwxxm.Net.Reports` | The domain model: the closed document hierarchy and every value object; also the GeoJSON DTOs (`GeoJsonFeatureCollectionDto`, `GeoJsonFeatureDto`, the `*Properties` DTOs, the `GeoJson*GeometryDto` types) and `GeoJsonSerializerOptions` |
 | `Iwxxm.Net.Extensibility` | `ISchematronValidator` and `IwxxmDocumentContext`, the extension point for custom business-rule engines |
 | `Iwxxm.Net.Validation.Saxon` | `OfficialSchematronValidator` (optional package) |
 | `Iwxxm.Net.Export.GeoPackage` | `IwxxmGeoPackageExporter`, `GeoPackageExportOptions`, `GeoPackageVersion`, `GeoPackageContent`, `GeoPackageErrorCodes` (optional package; its parser members are in `IwxxmParserGeoPackageExtensions`, namespace `Iwxxm.Net`) |
@@ -187,7 +224,7 @@ Consumers never need a layer name in a `using` directive; `Iwxxm.Net.Application
 
 ## Build, test and package
 
-The reference build is the container pipeline, which runs `restore`, `build` (warnings as errors), `test` (with coverage, including the IL-level architecture tests and the official Schematron tests) and `pack` (both `.nupkg` and `.snupkg`, with a guard that `Iwxxm.Net` declares no dependency):
+The reference build is the container pipeline, which runs `restore`, `build` (warnings as errors), `test` (with coverage, including the IL-level architecture tests and the official Schematron tests) and `pack` (both `.nupkg` and `.snupkg`, with a guard that `Iwxxm.Net` declares only Microsoft runtime packages, the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`):
 
 ```bash
 podman build --target test -t iwxxm-net-test .        # or: docker build --target test .

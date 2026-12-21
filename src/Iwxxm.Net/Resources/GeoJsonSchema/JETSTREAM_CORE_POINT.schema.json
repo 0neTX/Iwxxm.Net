@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "featureType": {
+      "type": "string",
+      "const": "JETSTREAM_CORE_POINT"
+    },
+    "droppedInteriorRings": {
+      "type": "integer"
+    },
+    "reportId": {
+      "type": "string"
+    },
+    "reportType": {
+      "type": "string"
+    },
+    "issueTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bulletinIdentifier": {
+      "type": "string"
+    },
+    "parentJetStreamId": {
+      "type": "string"
+    },
+    "level": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "levelUom": {
+      "type": "string"
+    },
+    "levelReference": {
+      "type": "string"
+    },
+    "levelSpecialValue": {
+      "type": "string"
+    },
+    "levelNilReason": {
+      "type": "string"
+    },
+    "levelFlightLevel": {
+      "type": "string"
+    },
+    "windSpeed": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "windSpeedUom": {
+      "type": "string"
+    },
+    "lowerIsotachLevel": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lowerIsotachLevelUom": {
+      "type": "string"
+    },
+    "lowerIsotachLevelReference": {
+      "type": "string"
+    },
+    "lowerIsotachLevelSpecialValue": {
+      "type": "string"
+    },
+    "lowerIsotachLevelNilReason": {
+      "type": "string"
+    },
+    "lowerIsotachLevelFlightLevel": {
+      "type": "string"
+    },
+    "upperIsotachLevel": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "upperIsotachLevelUom": {
+      "type": "string"
+    },
+    "upperIsotachLevelReference": {
+      "type": "string"
+    },
+    "upperIsotachLevelSpecialValue": {
+      "type": "string"
+    },
+    "upperIsotachLevelNilReason": {
+      "type": "string"
+    },
+    "upperIsotachLevelFlightLevel": {
+      "type": "string"
+    },
+    "validFromUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validUntilUtc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "featureType",
+    "reportId",
+    "reportType",
+    "issueTimeUtc",
+    "parentJetStreamId"
+  ],
+  "$id": "urn:iwxxm.net:geojson-properties:1:JETSTREAM_CORE_POINT",
+  "additionalProperties": false
+}

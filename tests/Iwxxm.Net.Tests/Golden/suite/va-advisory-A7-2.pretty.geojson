@@ -1,10 +1,15 @@
 {
   "type": "FeatureCollection",
-  "bbox": [159.45, 48.5, 166.5, 54.05],
+  "bbox": [
+    159.45,
+    48.5,
+    166.5,
+    54.05
+  ],
   "metadata": {
     "id": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
     "reportType": "VolcanicAshAdvisory",
-    "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+    "issueTimeUtc": "2024-09-23T01:30:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL"
   },
@@ -14,18 +19,21 @@
       "id": "uuid.1b9ee023-c87d-4fa0-bf9b-bb1c7215286c",
       "geometry": {
         "type": "Point",
-        "coordinates": [159.45, 54.05]
+        "coordinates": [
+          159.45,
+          54.05
+        ]
       },
       "properties": {
         "featureType": "VOLCANO",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "name": "KARYMSKY 1000-13",
-        "issuingVaacName": "TOKYO",
-        "advisoryNumber": "2024/4",
         "sourceElevation": 1536,
-        "sourceElevationUom": "m"
+        "sourceElevationUom": "m",
+        "issuingVaacName": "TOKYO",
+        "advisoryNumber": "2024/4"
       }
     },
     {
@@ -34,16 +42,33 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[159.5, 54], [159.75, 53], [161, 54], [159.5, 54]]
+          [
+            [
+              159.5,
+              54
+            ],
+            [
+              159.75,
+              53
+            ],
+            [
+              161,
+              54
+            ],
+            [
+              159.5,
+              54
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "OBSERVED_ASH_CLOUD",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "advisoryNumber": "2024/4",
-        "phenomenonTimeUtc": "2024-09-23T01:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2024-09-23T01:00:00+00:00",
         "status": "PROVIDED",
         "lowerLimit": 250,
         "lowerLimitUom": "FL",
@@ -64,16 +89,37 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[161.5, 51.5], [162.5, 51.5], [162.5, 52.5], [161.5, 52.5], [161.5, 51.5]]
+          [
+            [
+              161.5,
+              51.5
+            ],
+            [
+              162.5,
+              51.5
+            ],
+            [
+              162.5,
+              52.5
+            ],
+            [
+              161.5,
+              52.5
+            ],
+            [
+              161.5,
+              51.5
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "OBSERVED_ASH_CLOUD",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "advisoryNumber": "2024/4",
-        "phenomenonTimeUtc": "2024-09-23T01:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2024-09-23T01:00:00+00:00",
         "status": "PROVIDED",
         "lowerLimitReference": "SFC",
         "lowerLimitSpecialValue": "GND",
@@ -92,16 +138,37 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[160.5, 51.5], [162.5, 51.5], [162.5, 53.5], [160.5, 53.5], [160.5, 51.5]]
+          [
+            [
+              160.5,
+              51.5
+            ],
+            [
+              162.5,
+              51.5
+            ],
+            [
+              162.5,
+              53.5
+            ],
+            [
+              160.5,
+              53.5
+            ],
+            [
+              160.5,
+              51.5
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "FORECAST_ASH_CLOUD",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "advisoryNumber": "2024/4",
-        "phenomenonTimeUtc": "2024-09-23T07:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2024-09-23T07:00:00+00:00",
         "status": "PROVIDED",
         "lowerLimit": 250,
         "lowerLimitUom": "FL",
@@ -119,16 +186,37 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[163.5, 48.5], [166.5, 48.5], [166.5, 51.5], [163.5, 51.5], [163.5, 48.5]]
+          [
+            [
+              163.5,
+              48.5
+            ],
+            [
+              166.5,
+              48.5
+            ],
+            [
+              166.5,
+              51.5
+            ],
+            [
+              163.5,
+              51.5
+            ],
+            [
+              163.5,
+              48.5
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "FORECAST_ASH_CLOUD",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "advisoryNumber": "2024/4",
-        "phenomenonTimeUtc": "2024-09-23T07:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2024-09-23T07:00:00+00:00",
         "status": "PROVIDED",
         "lowerLimitReference": "SFC",
         "lowerLimitSpecialValue": "GND",
@@ -144,16 +232,37 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[161.5, 48.5], [166, 48.5], [166, 53], [161.5, 53], [161.5, 48.5]]
+          [
+            [
+              161.5,
+              48.5
+            ],
+            [
+              166,
+              48.5
+            ],
+            [
+              166,
+              53
+            ],
+            [
+              161.5,
+              53
+            ],
+            [
+              161.5,
+              48.5
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "FORECAST_ASH_CLOUD",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "advisoryNumber": "2024/4",
-        "phenomenonTimeUtc": "2024-09-23T13:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2024-09-23T13:00:00+00:00",
         "status": "PROVIDED",
         "lowerLimitReference": "SFC",
         "lowerLimitSpecialValue": "GND",
@@ -171,9 +280,9 @@
         "featureType": "FORECAST_ASH_CONDITIONS",
         "reportId": "uuid.fb4861a8-0438-4f17-b8a7-efc13de58dec",
         "reportType": "VolcanicAshAdvisory",
-        "issueTimeUtc": "2024-09-23T01:30:00.0000000+00:00",
+        "issueTimeUtc": "2024-09-23T01:30:00+00:00",
         "advisoryNumber": "2024/4",
-        "phenomenonTimeUtc": "2024-09-23T19:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2024-09-23T19:00:00+00:00",
         "status": "NO_VOLCANIC_ASH_EXPECTED"
       }
     }

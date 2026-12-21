@@ -1,10 +1,15 @@
 {
   "type": "FeatureCollection",
-  "bbox": [21.25, 41, 23.75, 43.75],
+  "bbox": [
+    21.25,
+    41,
+    23.75,
+    43.75
+  ],
   "metadata": {
     "id": "uuid.b4d56d93-3866-4f75-b493-da9a4bb2404c",
     "reportType": "VolcanicAshSigmet",
-    "issueTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
+    "issueTimeUtc": "2018-07-10T12:00:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL"
   },
@@ -14,18 +19,21 @@
       "id": "uuid.8c2bf282-1268-4066-bfc9-a56f7ae999f5",
       "geometry": {
         "type": "Point",
-        "coordinates": [21.25, 43.25]
+        "coordinates": [
+          21.25,
+          43.25
+        ]
       },
       "properties": {
         "featureType": "ERUPTING_VOLCANO",
         "reportId": "uuid.b4d56d93-3866-4f75-b493-da9a4bb2404c",
         "reportType": "VolcanicAshSigmet",
-        "issueTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validFromUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validUntilUtc": "2018-07-10T18:00:00.0000000+00:00",
+        "issueTimeUtc": "2018-07-10T12:00:00+00:00",
         "name": "MT ASHVAL",
         "firDesignator": "YUDD",
-        "sequenceNumber": "2"
+        "sequenceNumber": "2",
+        "validFromUtc": "2018-07-10T12:00:00+00:00",
+        "validUntilUtc": "2018-07-10T18:00:00+00:00"
       }
     },
     {
@@ -34,21 +42,44 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[21.25, 43.25], [21.75, 42.5], [22.5, 42.75], [22.25, 43.5], [21.75, 43.75], [21.25, 43.25]]
+          [
+            [
+              21.25,
+              43.25
+            ],
+            [
+              21.75,
+              42.5
+            ],
+            [
+              22.5,
+              42.75
+            ],
+            [
+              22.25,
+              43.5
+            ],
+            [
+              21.75,
+              43.75
+            ],
+            [
+              21.25,
+              43.25
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "SIGMET_EVOLVING_VOLUME",
         "reportId": "uuid.b4d56d93-3866-4f75-b493-da9a4bb2404c",
         "reportType": "VolcanicAshSigmet",
-        "issueTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validFromUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validUntilUtc": "2018-07-10T18:00:00.0000000+00:00",
+        "issueTimeUtc": "2018-07-10T12:00:00+00:00",
         "firDesignator": "YUDD",
         "sequenceNumber": "2",
         "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/VA",
         "timeIndicator": "OBSERVATION",
-        "phenomenonTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2018-07-10T12:00:00+00:00",
         "lowerLimit": 250,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -57,7 +88,9 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL370",
-        "intensityChange": "NO_CHANGE"
+        "intensityChange": "NO_CHANGE",
+        "validFromUtc": "2018-07-10T12:00:00+00:00",
+        "validUntilUtc": "2018-07-10T18:00:00+00:00"
       }
     },
     {
@@ -66,21 +99,40 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[21.25, 42], [21.5, 41.5], [22, 41.75], [21.5, 42.28], [21.25, 42]]
+          [
+            [
+              21.25,
+              42
+            ],
+            [
+              21.5,
+              41.5
+            ],
+            [
+              22,
+              41.75
+            ],
+            [
+              21.5,
+              42.28
+            ],
+            [
+              21.25,
+              42
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "SIGMET_EVOLVING_VOLUME",
         "reportId": "uuid.b4d56d93-3866-4f75-b493-da9a4bb2404c",
         "reportType": "VolcanicAshSigmet",
-        "issueTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validFromUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validUntilUtc": "2018-07-10T18:00:00.0000000+00:00",
+        "issueTimeUtc": "2018-07-10T12:00:00+00:00",
         "firDesignator": "YUDD",
         "sequenceNumber": "2",
         "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/VA",
         "timeIndicator": "OBSERVATION",
-        "phenomenonTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
+        "phenomenonTimeUtc": "2018-07-10T12:00:00+00:00",
         "lowerLimit": 150,
         "lowerLimitUom": "FL",
         "lowerLimitReference": "STD",
@@ -89,7 +141,9 @@
         "upperLimitUom": "FL",
         "upperLimitReference": "STD",
         "upperLimitFlightLevel": "FL300",
-        "intensityChange": "NO_CHANGE"
+        "intensityChange": "NO_CHANGE",
+        "validFromUtc": "2018-07-10T12:00:00+00:00",
+        "validUntilUtc": "2018-07-10T18:00:00+00:00"
       }
     },
     {
@@ -98,20 +152,41 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[22.25, 43.5], [22, 42.5], [23.25, 41.75], [23.75, 43.25], [22.25, 43.5]]
+          [
+            [
+              22.25,
+              43.5
+            ],
+            [
+              22,
+              42.5
+            ],
+            [
+              23.25,
+              41.75
+            ],
+            [
+              23.75,
+              43.25
+            ],
+            [
+              22.25,
+              43.5
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "SIGMET_FORECAST_VOLUME",
         "reportId": "uuid.b4d56d93-3866-4f75-b493-da9a4bb2404c",
         "reportType": "VolcanicAshSigmet",
-        "issueTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validFromUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validUntilUtc": "2018-07-10T18:00:00.0000000+00:00",
+        "issueTimeUtc": "2018-07-10T12:00:00+00:00",
         "firDesignator": "YUDD",
         "sequenceNumber": "2",
         "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/VA",
-        "phenomenonTimeUtc": "2018-07-10T18:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2018-07-10T18:00:00+00:00",
+        "validFromUtc": "2018-07-10T12:00:00+00:00",
+        "validUntilUtc": "2018-07-10T18:00:00+00:00"
       }
     },
     {
@@ -120,20 +195,41 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [
-          [[21.75, 42], [21.5, 41.5], [22.25, 41], [22.25, 41.75], [21.75, 42]]
+          [
+            [
+              21.75,
+              42
+            ],
+            [
+              21.5,
+              41.5
+            ],
+            [
+              22.25,
+              41
+            ],
+            [
+              22.25,
+              41.75
+            ],
+            [
+              21.75,
+              42
+            ]
+          ]
         ]
       },
       "properties": {
         "featureType": "SIGMET_FORECAST_VOLUME",
         "reportId": "uuid.b4d56d93-3866-4f75-b493-da9a4bb2404c",
         "reportType": "VolcanicAshSigmet",
-        "issueTimeUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validFromUtc": "2018-07-10T12:00:00.0000000+00:00",
-        "validUntilUtc": "2018-07-10T18:00:00.0000000+00:00",
+        "issueTimeUtc": "2018-07-10T12:00:00+00:00",
         "firDesignator": "YUDD",
         "sequenceNumber": "2",
         "phenomenonUri": "http://codes.wmo.int/49-2/SigWxPhenomena/VA",
-        "phenomenonTimeUtc": "2018-07-10T18:00:00.0000000+00:00"
+        "phenomenonTimeUtc": "2018-07-10T18:00:00+00:00",
+        "validFromUtc": "2018-07-10T12:00:00+00:00",
+        "validUntilUtc": "2018-07-10T18:00:00+00:00"
       }
     }
   ]
