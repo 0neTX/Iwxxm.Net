@@ -28,6 +28,8 @@ namespace Iwxxm.Net.Reports
             var options = new JsonSerializerOptions
             {
                 WriteIndented = indented,
+                // Indented output uses LF on every platform; System.Text.Json would otherwise use Environment.NewLine (CRLF on Windows).
+                NewLine = "\n",
                 Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             };
             options.Converters.Add(new NonFiniteAsNullDoubleConverter());
