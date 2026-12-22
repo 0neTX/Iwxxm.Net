@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-**This is a major release (2.0.0).** It changes the output of the GeoJSON exporter and the GeoPackage API in ways that code can notice: the date-time text (`2026-12-17T07:30:00+00:00` instead of seven fraction digits), the order of the members of `properties`, the string escaping, the escaping of non-ASCII characters, and a new runtime dependency (`System.Text.Json` and its transitive packages, which the 1.x core did not have). No public type or member of 1.x is removed or changed (checked against the `v1.1.1` sources); what the GeoPackage add-on dropped was internal (see Changed). Compare values as instants and keys as names, not as text. The minimum platform is .NET Framework 4.6.2.
+## [2.0.0-beta.1] - 2026-12-21
+
+**This is a major release (2.0.0), published first as a beta.** It changes the output of the GeoJSON exporter and the GeoPackage API in ways that code can notice: the date-time text (`2026-12-17T07:30:00+00:00` instead of seven fraction digits), the order of the members of `properties`, the string escaping, the escaping of non-ASCII characters, and a new runtime dependency (`System.Text.Json` and its transitive packages, which the 1.x core did not have). No public type or member of 1.x is removed or changed (checked against the `v1.1.1` sources); what the GeoPackage add-on dropped was internal (see Changed). Compare values as instants and keys as names, not as text. The minimum platform is .NET Framework 4.6.2.
 
 ### Added
 
