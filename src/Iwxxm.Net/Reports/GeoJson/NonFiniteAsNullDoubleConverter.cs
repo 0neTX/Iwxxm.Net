@@ -22,7 +22,7 @@ namespace Iwxxm.Net.Reports
                 return;
             }
 
-            writer.WriteNumberValue(value);
+            GeoJsonNumberText.Write(writer, value);
         }
     }
 }
