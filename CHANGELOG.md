@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | Date-time in `properties` | `2026-12-17T07:30:00.0000000+00:00` | `2026-12-17T07:30:00+00:00` | Parse the values as instants (`DateTimeOffset.Parse`), not as text. |
 | Member order of `properties` | Builder order | DTO declaration order | Look up members by name, not by position. |
 | String escaping | Earlier writer | `System.Text.Json` (`UnsafeRelaxedJsonEscaping`) | Compare parsed values; the escaping of `"`, `\` and control characters is unchanged. |
+| Indented layout (`GeoJsonExportOptions.Pretty`) | Arrays such as `bbox` and `coordinates` on one line (`[-12.34, 12.34, ...]`) | One value per line, as `System.Text.Json` writes indented JSON; line feeds on every platform. Compact output has no whitespace | Parse the JSON; do not diff or compare the indented text. |
 | Position | Array `[lon, lat]` from the exporter | Array `[lon, lat]`, also with a plain `System.Text.Json` serializer | Nothing. |
 | GeoPackage properties API | Generic bag of key/value entries | Removed; the `properties` column is the GeoJSON `properties` of the feature | Use the GeoJSON export, or map the parsed document yourself. |
 | Minimum platform | .NET Framework 4.6.1 | .NET Framework 4.6.2 | Retarget if you still run 4.6.1. |
