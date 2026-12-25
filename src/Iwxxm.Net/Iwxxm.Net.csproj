@@ -6,7 +6,7 @@
     <RootNamespace>Iwxxm.Net</RootNamespace>
     <AssemblyName>Iwxxm.Net</AssemblyName>
 
-    <!-- NuGet Packaging Configuration (inherits version 1.0.0-rc.1 and metadata from Directory.Build.props) -->
+    <!-- NuGet Packaging Configuration (inherits the default version (2.0.0-beta.1, overridden by -p:Version in CI) and metadata from Directory.Build.props) -->
     <IsPackable>true</IsPackable>
     <PackageId>Iwxxm.Net</PackageId>
     <Title>Iwxxm.Net — ICAO/WMO IWXXM Aeronautical Meteorology Processor for .NET</Title>

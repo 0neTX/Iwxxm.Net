@@ -6,7 +6,7 @@
 [![Target frameworks](https://img.shields.io/badge/targets-netstandard2.0%20%7C%20netstandard2.1-purple)](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
 [![.NET SDK](https://img.shields.io/badge/build%20SDK-.NET%2010-512bd4)](global.json)
 
-`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` 9.0.10 and its transitive packages, the same seven on `netstandard2.0` and on `netstandard2.1`: `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines`, `System.Text.Encodings.Web`, `System.Buffers`, `System.Memory`, `System.Runtime.CompilerServices.Unsafe` and `System.Threading.Tasks.Extensions`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
+`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` 9.0.10 and its transitive packages, the same eight on `netstandard2.0` and on `netstandard2.1`: `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines`, `System.Text.Encodings.Web`, `System.Buffers`, `System.Memory`, `System.Numerics.Vectors`, `System.Runtime.CompilerServices.Unsafe` and `System.Threading.Tasks.Extensions`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
 
 New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressive tour with runnable examples, diagrams, and worked examples that read jet streams and cumulonimbus clouds from an official WAFS chart.
 
@@ -62,6 +62,8 @@ dotnet add package Iwxxm.Net.Validation.Saxon   # optional: the complete officia
 dotnet add package Iwxxm.Net.Export.GeoPackage  # optional: export to OGC GeoPackage (.gpkg); brings SQLite
 ```
 
+Until `2.0.0` is stable, `dotnet add package Iwxxm.Net` installs the latest stable version (`1.1.1`). To try the 2.0 prerelease, use `dotnet add package Iwxxm.Net --version 2.0.0-beta.1` (or `--prerelease`, which takes the newest prerelease); the add-on packages need the same version as the core.
+
 If your environment does not have `nuget.org` configured as a source, add it once:
 
 ```bash
@@ -70,7 +72,7 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 
 | Package | Targets | Runtime dependencies |
 | :--- | :--- | :--- |
-| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` 9.0.10 and its transitive Microsoft packages (the same seven on both targets, see above); no third-party package |
+| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` 9.0.10 and its transitive Microsoft packages (the same eight on both targets, see above); no third-party package |
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 
@@ -203,7 +205,7 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 | [Documentation index](docs/README.md) | The map of everything under `docs/`. |
 | [Contributing](CONTRIBUTING.md) | Pull request workflow, local setup, architecture rules, how to add a report family, golden-master tests. |
 | [Code of conduct](CODE_OF_CONDUCT.md) | Contributor Covenant v2.1 community standards and reporting guidelines. |
-| [Releasing](docs/RELEASING.md) | Versioning, the tag procedure, package contents and the v1.0.0 publication checklist. |
+| [Releasing](docs/RELEASING.md) | Versioning, the tag procedure, package contents and the publication checklist of a stable version. |
 | [Third-party notices](THIRD-PARTY-NOTICES.md) | Licences and notices of the schemas, code lists, rules and packages that are redistributed or depended on. |
 | [Security policy](SECURITY.md) | Supported versions, how to report a vulnerability privately, scope and secure-usage guidance. |
 | [Changelog](CHANGELOG.md) | Release notes. |
@@ -228,7 +230,7 @@ The reference build is the container pipeline, which runs `restore`, `build` (wa
 
 ```bash
 podman build --target test -t iwxxm-net-test .        # or: docker build --target test .
-podman build --target pack --build-arg PACKAGE_VERSION=1.0.0 .
+podman build --target pack --build-arg PACKAGE_VERSION=2.0.0-beta.1 .
 
 bash tools/run-local-ci.sh                            # full pipeline, artifacts in ./artifacts
 BUILD_NUMBER=5 bash tools/run-local-ci.sh             # custom incremental build number
