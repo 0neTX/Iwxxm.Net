@@ -521,6 +521,12 @@ GeoJsonFeatureType again = GeoJsonFeatureTypes.Parse(name);                     
 
 - A feature of a polygon whose interior rings were dropped at the antimeridian carries `droppedInteriorRings` (the number of rings), in any feature type with a polygon.
 
+---
+
+## GeoPackage tables and columns
+
+The optional package `Iwxxm.Net.Export.GeoPackage` writes an OGC GeoPackage (see [section 8B of the guide](GUIDE.md#8b-geopackage-export) for the API, the options and the notes for .NET Framework). This section is the layout of the file. Every table is in WGS 84 (EPSG:4326, x = longitude, y = latitude), and rows are written in the order of the features of the GeoJSON export, so `fid` follows that order (1, 2, 3, ...) within a table.
+
 ### File header and mandatory tables
 
 | Item | Value |
