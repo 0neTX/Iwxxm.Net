@@ -242,6 +242,24 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             Assert.DoesNotContain("center", GeoPackageBuilderSourceScan.KeysOf("JETSTREAM_CORE_POINT").Keys);
         }
 
+        // The registry spells the feature types again: each must be one of the 31 names of the library, and together with the ones that are
+        // written without geometry they are all of them (a renamed type would otherwise leave the view selecting nothing).
+        [Fact]
+        public void EveryFeatureTypeOfTheViews_IsAKnownName_AndTogetherWithTheTypesWithoutGeometryTheyAreAllTheNames()
+        {
+            string[] names = Enum.GetValues(typeof(Iwxxm.Net.Reports.GeoJsonFeatureType)).Cast<Iwxxm.Net.Reports.GeoJsonFeatureType>()
+                .Where(m => m != Iwxxm.Net.Reports.GeoJsonFeatureType.Unknown)
+                .Select(Iwxxm.Net.Reports.GeoJsonFeatureTypes.ToName)
+                .ToArray();
+            Assert.Equal(31, names.Length);
+
+            string[] inViews = GeoPackageViewRegistry.Views.SelectMany(v => v.FeatureTypes).Distinct(StringComparer.Ordinal).ToArray();
+            Assert.All(inViews, t => Assert.Contains(t, names));
+            Assert.All(FeatureTypesWithoutGeometry, t => Assert.Contains(t, names));
+            Assert.Empty(inViews.Intersect(FeatureTypesWithoutGeometry, StringComparer.Ordinal));
+            Assert.Equal(names.OrderBy(n => n, StringComparer.Ordinal), inViews.Concat(FeatureTypesWithoutGeometry).OrderBy(n => n, StringComparer.Ordinal));
+        }
+
         // A feature type that a builder emits and nobody classified (neither a view nor "no geometry") is a failure.
         [Fact]
         public void EveryFeatureTypeOfTheBuilders_HasAView_OrIsWrittenWithoutGeometry()
