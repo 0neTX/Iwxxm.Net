@@ -153,7 +153,8 @@ GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeature
 
 foreach (GeoJsonFeatureDto feature in document.Features)
 {
-    if (feature.GetProperties() is MetarObservationProperties metar)
+    if (feature.GetFeatureType() == GeoJsonFeatureType.MetarObservation
+        && feature.GetProperties() is MetarObservationProperties metar)
     {
         Console.WriteLine($"{metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
     }

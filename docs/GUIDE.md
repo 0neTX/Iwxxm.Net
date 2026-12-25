@@ -683,6 +683,12 @@ Console.WriteLine($"{document.Metadata.ReportType} {document.Metadata.Id} issued
 foreach (GeoJsonFeatureDto feature in document.Features)
 {
     // 3. The properties as the DTO of the feature's featureType: switch on the type...
+    // GetProperties() throws for an Unknown featureType, so skip those first (GetFeatureType() never throws).
+    if (feature.GetFeatureType() == GeoJsonFeatureType.Unknown)
+    {
+        continue;
+    }
+
     switch (feature.GetProperties())
     {
         case MetarObservationProperties metar:
