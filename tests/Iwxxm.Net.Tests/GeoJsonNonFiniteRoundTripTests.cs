@@ -47,5 +47,18 @@ namespace Iwxxm.Net.Tests
             Assert.True(double.IsNaN(back.BoundingBox![0]));
             Assert.Equal(3, back.BoundingBox[3]);
         }
+
+        [Fact]
+        public void NonFiniteNullableDouble_ReadsBackAsNull()
+        {
+            var options = GeoJsonSerializerOptions.Create();
+            var original = new SigmetEvolvingVolumeProperties { Radius = double.NaN };
+
+            string json = JsonSerializer.Serialize(original, options);
+            Assert.Contains("\"radius\":null", json);
+
+            var back = JsonSerializer.Deserialize<SigmetEvolvingVolumeProperties>(json, options)!;
+            Assert.Null(back.Radius);
+        }
     }
 }
