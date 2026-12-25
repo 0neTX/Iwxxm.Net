@@ -471,10 +471,10 @@ The package embeds one JSON Schema (draft 2020-12) per GeoJSON `featureType` (`M
 
 ### Properties DTOs
 
-The `properties` of every GeoJSON feature are public DTOs in `Iwxxm.Net.Reports`: one class per `featureType` (`MetarObservationProperties`, `SigmetEvolvingVolumeProperties`, `JetStreamCorePointProperties`, ...) and `MetadataProperties` for the document `metadata`. The DTO declares the keys, their JSON names, their types and their order, and the schemas above are generated from it. Optional keys are `null` and not written. The DTOs are data only; they are serialized by the same serializer as the GeoJSON exporter, so the key order of the output is the declaration order of the DTO.
+The `properties` of every GeoJSON feature are public DTOs in `Iwxxm.Net.Reports`: one class per `featureType` (`MetarObservationProperties`, `SigmetEvolvingVolumeProperties`, `JetstreamCorePointProperties`, ...) and `MetadataProperties` for the document `metadata`. The DTO declares the keys, their JSON names, their types and their order, and the schemas above are generated from it. Optional keys are `null` and not written. The DTOs are data only; they are serialized by the same serializer as the GeoJSON exporter, so the key order of the output is the declaration order of the DTO.
 
 - Date-time values use the standard `System.Text.Json` form of `DateTimeOffset` (`2026-12-17T07:30:00+00:00`; a fraction only when it is not zero). Read them as instants.
-- A non-finite number in a property is written as `null`. A non-finite coordinate in a position is an error (`InvalidOperationException`).
+- A non-finite number in a property is written as `null`. Read with `GeoJsonSerializerOptions`, that `null` comes back as `NaN` (also inside the `double[]` members), so the sign of an infinity is not kept. A non-finite coordinate in a position is an error (`InvalidOperationException`).
 - Geometries have DTOs too: `GeoJsonPointGeometryDto`, `GeoJsonLineStringGeometryDto`, `GeoJsonMultiLineStringGeometryDto`, `GeoJsonPolygonGeometryDto` and `GeoJsonMultiPolygonGeometryDto`. Positions are `GeoJsonPosition` (longitude, latitude).
 
 **Reading a document.** `JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)` reads a whole exported document: `Metadata` (`MetadataProperties`, including `SigwxReports`, which round-trips), the optional `BoundingBox` and `Features`. `Deserialize<GeoJsonFeatureDto>` reads one feature. A feature has:
@@ -490,7 +490,8 @@ using Iwxxm.Net.Reports;
 GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(geoJsonText)!;
 foreach (GeoJsonFeatureDto feature in document.Features)
 {
-    if (feature.GetProperties() is MetarObservationProperties metar)
+    if (feature.GetFeatureType() == GeoJsonFeatureType.MetarObservation
+        && feature.GetProperties() is MetarObservationProperties metar)
     {
         System.Console.WriteLine(metar.AerodromeDesignator);
     }
