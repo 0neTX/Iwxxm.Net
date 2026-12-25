@@ -33,8 +33,8 @@ RUN dotnet restore Iwxxm.Net.slnx
 # (IsPackable is false, and the test and pack stages work by project path).
 # ==============================================================================
 FROM restore AS build
-ARG PACKAGE_VERSION=1.0.0-rc.1
-ARG FILE_VERSION=1.0.0.1
+ARG PACKAGE_VERSION=2.0.0-beta.1
+ARG FILE_VERSION=2.0.0.1
 
 COPY . .
 
@@ -73,8 +73,8 @@ RUN dotnet test tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj \
 # Stage 4: pack — Compile NuGet Package (.nupkg) & Symbol Package (.snupkg)
 # ==============================================================================
 FROM test AS pack
-ARG PACKAGE_VERSION=1.0.0-rc.1
-ARG FILE_VERSION=1.0.0.1
+ARG PACKAGE_VERSION=2.0.0-beta.1
+ARG FILE_VERSION=2.0.0.1
 
 RUN for project in src/Iwxxm.Net/Iwxxm.Net.csproj src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj; do \
         dotnet pack "$project" \
@@ -105,7 +105,7 @@ RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         /workspace/artifacts/Iwxxm.Net.${PACKAGE_VERSION}.snupkg
 
 # Guard: the GeoPackage package ships its assembly and depends on the core and on Microsoft.Data.Sqlite (which brings
-# the native SQLite binaries); the core must keep zero dependencies, which the guard above enforces
+# the native SQLite binaries); the core may declare only Microsoft runtime packages, which the guard above enforces
 RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         'unzip $ARGV[0] => \my $nuspec, Name => "Iwxxm.Net.Export.GeoPackage.nuspec" or die "nuspec not found: $UnzipError\n"; \
          for my $id ("Iwxxm.Net", "Microsoft.Data.Sqlite") { \

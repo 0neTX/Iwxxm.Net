@@ -193,6 +193,14 @@ podman run --rm -v "$PWD/tests/Iwxxm.Net.Tests/Golden:/golden:Z" -e IWXXM_UPDATE
   dotnet test tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~GoldenMaster"
 ```
 
+The JSON Schemas of the GeoJSON `properties` (`src/Iwxxm.Net/Resources/GeoJsonSchema/*.schema.json`, embedded in the package) are generated from the public DTOs, and `GeoJsonSchemaTests` fails when an embedded schema differs from the generated one. After an intentional change to a GeoJSON DTO, rewrite the files with `IWXXM_UPDATE_SCHEMAS=1` (the run deletes the existing `*.schema.json` files of that directory and writes the generated ones), then run the tests again without the variable. The first run reports a failure when the schemas were stale; that is expected, because the schemas are embedded at build time and the check reads the assembly built before they were rewritten:
+
+```bash
+IWXXM_UPDATE_SCHEMAS=1 dotnet test tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj -c Release -f net10.0 --filter "FullyQualifiedName~GeoJsonSchemaTests"
+git diff --stat src/Iwxxm.Net/Resources/GeoJsonSchema
+dotnet test tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj -c Release -f net10.0 --filter "FullyQualifiedName~GeoJsonSchemaTests"
+```
+
 The GeoPackage package has the same kind of golden files, in `tests/Iwxxm.Net.Export.GeoPackage.Tests/Golden/`: `GeoPackageGoldenTests` writes a few samples through the public API with a fixed `LastChangeUtc` and compares a canonical text dump of the file (pragmas, schema, rows in rowid order, geometries as WKT with 17 significant digits; never the file bytes, whose header carries the SQLite version) with `<sample>.dump.txt`. The comparison runs on .NET only, like the core goldens. This package has its own variable, `IWXXM_GPKG_UPDATE_GOLDEN=1` (or `true`; any other value, such as a path, is rejected, and `IWXXM_UPDATE_GOLDEN` is not read). The files are written to the source `Golden/` directory and the run then fails on purpose, so it cannot be mistaken for a passing run: regenerate, rerun without the variable, and review the diff:
 
 ```bash
