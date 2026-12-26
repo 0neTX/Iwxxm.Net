@@ -63,7 +63,7 @@ namespace Iwxxm.Net.Tests
 
             foreach ((GeoJsonGeometryDto geometry, string type) in geometries)
             {
-                string json = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry, Properties = new object() });
+                string json = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry });
                 using JsonDocument document = JsonDocument.Parse(json);
                 JsonElement written = document.RootElement.GetProperty("geometry");
 

@@ -32,7 +32,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 
         /// <summary>The properties DTO of a feature, bound from its entries; the entries name the featureType.</summary>
         /// <exception cref="InvalidOperationException">The entries do not name a featureType, or a key is not in its contract.</exception>
-        internal static object PropertiesOf(IReadOnlyList<(string Key, object? Value)> entries)
+        internal static IGeoJsonProperties PropertiesOf(IReadOnlyList<(string Key, object? Value)> entries)
         {
             object? featureType = entries.FirstOrDefault(e => e.Key == "featureType").Value;
             if (!(featureType is string name))
@@ -40,7 +40,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 throw new InvalidOperationException("A GeoJSON feature has no featureType.");
             }
 
-            return GeoJsonPropertyBinder.Bind(GeoJsonPropertyTypes.For(name), entries);
+            return (IGeoJsonProperties)GeoJsonPropertyBinder.Bind(GeoJsonPropertyTypes.For(name), entries);
         }
 
         private static GeoJsonFeatureDto FeatureOf(GeoJsonFeature feature) => new GeoJsonFeatureDto

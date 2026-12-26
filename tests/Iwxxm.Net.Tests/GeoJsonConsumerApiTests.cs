@@ -56,21 +56,26 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void GetProperties_OfEveryFeature_IsTheDtoOfItsFeatureType()
         {
-            GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(ExportedBulletin())!;
+            string json = ExportedBulletin();
+            GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(json)!;
+            using JsonDocument raw = JsonDocument.Parse(json);
+            JsonElement[] rawFeatures = raw.RootElement.GetProperty("features").EnumerateArray().ToArray();
             Assert.NotEmpty(document.Features);
+            Assert.Equal(rawFeatures.Length, document.Features.Count);
 
-            foreach (GeoJsonFeatureDto feature in document.Features)
+            for (int i = 0; i < rawFeatures.Length; i++)
             {
-                string featureType = ((JsonElement)feature.Properties).GetProperty("featureType").GetString()!;
+                string featureType = rawFeatures[i].GetProperty("properties").GetProperty("featureType").GetString()!;
 
-                IGeoJsonProperties properties = feature.GetProperties();
+                IGeoJsonProperties properties = document.Features[i].GetProperties();
 
+                Assert.Same(properties, document.Features[i].Properties);
                 Assert.Equal(GeoJsonPropertyTypes.For(featureType), properties.GetType());
             }
         }
 
         [Fact]
-        public void GetProperties_OfAFeatureWithAnUnknownFeatureType_IsAJsonException()
+        public void GetProperties_OfAFeatureWithAnUnknownFeatureType_IsAJsonException_WhileThePropertiesAreKept()
         {
             GeoJsonFeatureDto feature = JsonSerializer.Deserialize<GeoJsonFeatureDto>(
                 "{\"type\":\"Feature\",\"geometry\":null,\"properties\":{\"featureType\":\"NOT_A_FEATURE_TYPE\"}}")!;
@@ -78,6 +83,9 @@ namespace Iwxxm.Net.Tests
             JsonException error = Assert.Throws<JsonException>(() => feature.GetProperties());
 
             Assert.Contains("NOT_A_FEATURE_TYPE", error.Message);
+            Assert.Equal("NOT_A_FEATURE_TYPE", Assert.IsType<UnknownGeoJsonProperties>(feature.Properties).FeatureType);
+            Assert.Equal(GeoJsonFeatureType.Unknown, feature.GetFeatureType());
+            Assert.Throws<JsonException>(() => feature.GetProperties<MetarObservationProperties>());
         }
 
         [Fact]
@@ -87,6 +95,8 @@ namespace Iwxxm.Net.Tests
 
             Assert.Throws<JsonException>(() => feature.GetProperties());
             Assert.Throws<JsonException>(() => new GeoJsonFeatureDto().GetProperties());
+            Assert.Null(Assert.IsType<UnknownGeoJsonProperties>(feature.Properties).FeatureType);
+            Assert.Equal(GeoJsonFeatureType.Unknown, new GeoJsonFeatureDto().GetFeatureType());
         }
 
         [Fact]
