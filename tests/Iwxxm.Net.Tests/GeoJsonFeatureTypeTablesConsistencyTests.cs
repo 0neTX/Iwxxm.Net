@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 using Iwxxm.Net.Reports;
 using Xunit;
 
@@ -16,19 +17,20 @@ namespace Iwxxm.Net.Tests
     /// </summary>
     public sealed class GeoJsonFeatureTypeTablesConsistencyTests
     {
-        // Upper-case literals of the GeoJSON feature builders that are values of a property, not feature types.
-        private static readonly string[] GeoJsonValueLiterals =
+        // featureType values that only the CSV export writes. The CSV has one row per report, so a report that has no GeoJSON
+        // feature of its own still gets a row: a cancellation (SIGMET_CANCELLATION) and a report whose translation failed (the
+        // *_TRANSLATION_FAILED values, one per report family). Keep this list to the names the samples make the exporter write.
+        private static readonly string[] CsvOnlyFeatureTypes =
         {
-            "NOT_AVAILABLE", "NOT_IDENTIFIABLE", "NOT_PROVIDED", "NO_VOLCANIC_ASH_EXPECTED", "PROVIDED",
+            "AIRMET_TRANSLATION_FAILED", "SIGMET_CANCELLATION", "SIGMET_TRANSLATION_FAILED", "SPACEWX_TRANSLATION_FAILED",
+            "TCA_TRANSLATION_FAILED", "VAA_TRANSLATION_FAILED",
         };
 
-        // Upper-case literals of the CSV row builders that are not GeoJSON feature types: the feature types that only the CSV has,
-        // and values of a column.
-        private static readonly string[] CsvOnlyLiterals =
+        // Feature types that no sample under Samples produces, so the coverage guard cannot check them. Add a sample that
+        // produces one and remove it from this list; the guard fails when a listed type is produced.
+        private static readonly string[] FeatureTypesWithoutSample =
         {
-            "AIRMET_CANCELLATION", "AIRMET_TRANSLATION_FAILED", "QVACI_TRANSLATION_FAILED", "SIGMET_CANCELLATION", "SIGMET_TRANSLATION_FAILED",
-            "SPACEWX_TRANSLATION_FAILED", "TCA_TRANSLATION_FAILED", "VAA_TRANSLATION_FAILED", "VOLCANIC_ASH", "VONA_NOTICE",
-            "CANCEL", "CAVOK", "CB", "G17", "NIL", "RADIATION", "TROPOPAUSE",
+            "OBSERVED_ASH_CONDITIONS",
         };
 
         private static string[] AllNames() =>
@@ -76,63 +78,178 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
-        public void EveryFeatureTypeLiteralOfTheGeoJsonBuilders_IsAKnownName_OrAValueLiteral()
+        public void EveryFeatureTypeTheGeoJsonExportEmitsForTheSamples_IsAKnownName()
         {
-            AssertLiteralsAreKnown(Path.Combine("src", "Iwxxm.Net", "Infrastructure", "GeoJson", "Features"), GeoJsonValueLiterals);
-        }
-
-        [Fact]
-        public void EveryFeatureTypeLiteralOfTheCsvRowBuilders_IsAKnownName_OrACsvOnlyLiteral()
-        {
-            AssertLiteralsAreKnown(Path.Combine("src", "Iwxxm.Net", "Infrastructure", "Csv", "Rows"), GeoJsonValueLiterals.Concat(CsvOnlyLiterals).ToArray());
-        }
-
-        [Fact]
-        public void TheLiteralAllowLists_AreNotStale_AndNeverRepeatAKnownName()
-        {
-            string[] names = AllNames();
-            Assert.Empty(GeoJsonValueLiterals.Concat(CsvOnlyLiterals).Intersect(names, StringComparer.Ordinal));
-
-            string geoJson = LiteralsIn(Path.Combine("src", "Iwxxm.Net", "Infrastructure", "GeoJson", "Features"));
-            string csv = LiteralsIn(Path.Combine("src", "Iwxxm.Net", "Infrastructure", "Csv", "Rows"));
-            Assert.All(GeoJsonValueLiterals, l => Assert.Contains("\"" + l + "\"", geoJson, StringComparison.Ordinal));
-            Assert.All(CsvOnlyLiterals, l => Assert.Contains("\"" + l + "\"", csv, StringComparison.Ordinal));
-        }
-
-        private static void AssertLiteralsAreKnown(string relativeFolder, string[] allowed)
-        {
-            var known = new HashSet<string>(AllNames(), StringComparer.Ordinal);
-            known.UnionWith(allowed);
-
             var unknown = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (Match match in Regex.Matches(LiteralsIn(relativeFolder), "\"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)\""))
+            foreach (string name in EmittedGeoJsonFeatureTypes.Value.SelectMany(pair => pair.Value))
             {
-                if (!known.Contains(match.Groups[1].Value))
+                if (!GeoJsonFeatureTypes.TryParse(name, out GeoJsonFeatureType parsed) || parsed == GeoJsonFeatureType.Unknown)
                 {
-                    unknown.Add(match.Groups[1].Value);
+                    unknown.Add(name);
                 }
             }
 
-            Assert.True(unknown.Count == 0, relativeFolder + " has upper-case literals that are neither a featureType nor allowed: " + string.Join(", ", unknown));
+            Assert.True(unknown.Count == 0, "The GeoJSON export wrote featureType values that are not known: " + string.Join(", ", unknown));
         }
 
-        private static string LiteralsIn(string relativeFolder)
+        [Fact]
+        public void EveryFeatureTypeTheCsvExportEmitsForTheSamples_IsAKnownName_OrACsvOnlyType()
         {
-            string folder = Path.Combine(RepositoryRoot(), relativeFolder);
-            string[] files = Directory.GetFiles(folder, "*.cs", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToArray();
-            Assert.NotEmpty(files);
-            return string.Concat(files.Select(File.ReadAllText));
-        }
+            var known = new HashSet<string>(AllNames(), StringComparer.Ordinal);
+            known.UnionWith(CsvOnlyFeatureTypes);
 
-        private static string RepositoryRoot()
-        {
-            string? directory = AppContext.BaseDirectory;
-            while (directory != null && !File.Exists(Path.Combine(directory, "Iwxxm.Net.slnx")))
+            var unexpected = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (string name in EmittedCsvFeatureTypes.Value.SelectMany(pair => pair.Value))
             {
-                directory = Path.GetDirectoryName(directory);
+                if (!known.Contains(name))
+                {
+                    unexpected.Add(name);
+                }
             }
 
-            return directory ?? throw new InvalidOperationException("The repository root (Iwxxm.Net.slnx) was not found above " + AppContext.BaseDirectory + ".");
+            Assert.True(unexpected.Count == 0, "The CSV export wrote featureType values that are neither a GeoJSON feature type nor a CSV-only type: " + string.Join(", ", unexpected));
+        }
+
+        [Fact]
+        public void TheSamples_ProduceEveryFeatureType_ExceptTheListedOnes()
+        {
+            Assert.Empty(FeatureTypesWithoutSample.Intersect(EmittedGeoJsonFeatureTypes.Value.SelectMany(pair => pair.Value), StringComparer.Ordinal));
+
+            string[] produced = EmittedGeoJsonFeatureTypes.Value.SelectMany(pair => pair.Value).Distinct(StringComparer.Ordinal).ToArray();
+            Assert.Equal(
+                AllNames().Except(FeatureTypesWithoutSample, StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal),
+                produced.OrderBy(n => n, StringComparer.Ordinal));
+        }
+
+        // Every sample that the parser reads; a sample that does not read is skipped, as the other sample-driven tests do.
+        private static readonly Lazy<List<(string Sample, IwxxmDocument Document)>> ParsedSamples = new Lazy<List<(string, IwxxmDocument)>>(() =>
+        {
+            var parsed = new List<(string, IwxxmDocument)>();
+            foreach (string file in Directory.GetFiles("Samples", "*.xml", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
+            {
+                Result<IwxxmDocument> result = IwxxmParser.ParseFile(file);
+                if (result.IsSuccess)
+                {
+                    parsed.Add((file, result.Value!));
+                }
+            }
+
+            Assert.NotEmpty(parsed);
+            return parsed;
+        });
+
+        // The featureType strings of the GeoJSON export of every sample, read back with the library's own DTOs.
+        private static readonly Lazy<Dictionary<string, string[]>> EmittedGeoJsonFeatureTypes = new Lazy<Dictionary<string, string[]>>(() =>
+        {
+            JsonSerializerOptions options = GeoJsonSerializerOptions.Create();
+            var emitted = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            foreach (var item in ParsedSamples.Value)
+            {
+                string sample = item.Sample;
+                IwxxmDocument document = item.Document;
+                Result<string> exported = IwxxmGeoJsonExporter.Default.Export(document);
+                Assert.True(exported.IsSuccess, sample + " was read but could not be exported: " + string.Join(" | ", exported.Errors));
+
+                GeoJsonFeatureCollectionDto collection = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(exported.Value!, options)!;
+                emitted[sample] = collection.Features.Select(FeatureTypeString).ToArray();
+            }
+
+            Assert.NotEmpty(emitted);
+            return emitted;
+        });
+
+        // The FeatureType column of every row of the CSV export of every sample.
+        private static readonly Lazy<Dictionary<string, string[]>> EmittedCsvFeatureTypes = new Lazy<Dictionary<string, string[]>>(() =>
+        {
+            var emitted = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            foreach (var item in ParsedSamples.Value)
+            {
+                string sample = item.Sample;
+                IwxxmDocument document = item.Document;
+                Result<string> exported = IwxxmCsvExporter.Default.Export(document);
+                Assert.True(exported.IsSuccess, sample + " was read but could not be exported: " + string.Join(" | ", exported.Errors));
+
+                List<List<string>> rows = ReadCsv(exported.Value!);
+                int column = rows[0].IndexOf("FeatureType");
+                Assert.True(column >= 0, "The CSV of " + sample + " has no FeatureType column.");
+                emitted[sample] = rows.Skip(1).Select(row => row[column]).ToArray();
+            }
+
+            Assert.NotEmpty(emitted);
+            return emitted;
+        });
+
+        private static string FeatureTypeString(GeoJsonFeatureDto feature)
+        {
+            if (feature.Properties is JsonElement element)
+            {
+                return element.GetProperty("featureType").GetString()!;
+            }
+
+            // A typed properties DTO: its FeatureType member holds the string that was read.
+            return (string)feature.Properties.GetType().GetProperty("FeatureType")!.GetValue(feature.Properties)!;
+        }
+
+        // A minimal RFC 4180 reader: quoted fields, doubled quotes and line breaks inside quotes.
+        private static List<List<string>> ReadCsv(string csv)
+        {
+            var rows = new List<List<string>>();
+            var row = new List<string>();
+            var field = new StringBuilder();
+            bool quoted = false;
+            for (int i = 0; i < csv.Length; i++)
+            {
+                char c = csv[i];
+                if (quoted)
+                {
+                    if (c == '"' && i + 1 < csv.Length && csv[i + 1] == '"')
+                    {
+                        field.Append('"');
+                        i++;
+                    }
+                    else if (c == '"')
+                    {
+                        quoted = false;
+                    }
+                    else
+                    {
+                        field.Append(c);
+                    }
+                }
+                else if (c == '"')
+                {
+                    quoted = true;
+                }
+                else if (c == ',')
+                {
+                    row.Add(field.ToString());
+                    field.Clear();
+                }
+                else if (c == '\n' || c == '\r')
+                {
+                    if (c == '\r' && i + 1 < csv.Length && csv[i + 1] == '\n')
+                    {
+                        i++;
+                    }
+
+                    row.Add(field.ToString());
+                    field.Clear();
+                    rows.Add(row);
+                    row = new List<string>();
+                }
+                else
+                {
+                    field.Append(c);
+                }
+            }
+
+            if (field.Length > 0 || row.Count > 0)
+            {
+                row.Add(field.ToString());
+                rows.Add(row);
+            }
+
+            return rows;
         }
     }
 }
