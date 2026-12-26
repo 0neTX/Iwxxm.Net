@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -7,18 +8,19 @@ namespace Iwxxm.Net.Reports
     /// <summary>
     /// An RFC 7946 <c>FeatureCollection</c>: the report metadata and the features, as the GeoJSON exporter writes it.
     /// Member order is the order of the declarations. Read a document with
-    /// <c>JsonSerializer.Deserialize&lt;GeoJsonFeatureCollectionDto&gt;(json)</c>; see <see cref="GeoJsonSerializerOptions"/>
+    /// <c>JsonSerializer.Deserialize&lt;GeoJsonFeatureCollectionDto&gt;(json)</c>, with or without options; see <see cref="GeoJsonSerializerOptions"/>
     /// to pass your own options.
     /// </summary>
     public sealed class GeoJsonFeatureCollectionDto
     {
         /// <summary>The GeoJSON object type; always <c>FeatureCollection</c>.</summary>
-        [JsonPropertyName("type"), JsonRequired, GeoJsonConst("FeatureCollection")]
-        public string Type { get; init; } = "FeatureCollection";
+        [JsonPropertyName("type"), JsonInclude, JsonRequired, GeoJsonConst("FeatureCollection")]
+        public string Type { get => "FeatureCollection"; private set => GeoJsonConstants.Check("type", "FeatureCollection", value); }
 
         /// <summary>The bounding box <c>[minLon, minLat, maxLon, maxLat]</c> in degrees, when requested and known; <c>null</c> otherwise.</summary>
-        [JsonPropertyName("bbox"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public double[]? BoundingBox { get; init; }
+        [JsonPropertyName("bbox"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), JsonConverter(typeof(GeoJsonDoubleListConverter))]
+        public IReadOnlyList<double>? BoundingBox { get => _boundingBox; init => _boundingBox = GeoJsonLists.FreezeOrNull(value, "bbox"); }
+        private IReadOnlyList<double>? _boundingBox;
 
         /// <summary>The report-level metadata: identification, status, usage and, for a SIGWX chart, its vertical bounds.</summary>
         [JsonPropertyName("metadata"), JsonRequired]
@@ -26,19 +28,20 @@ namespace Iwxxm.Net.Reports
 
         /// <summary>The features of the document, in the order of the report.</summary>
         [JsonPropertyName("features"), JsonRequired]
-        public GeoJsonFeatureDto[] Features { get; init; } = System.Array.Empty<GeoJsonFeatureDto>();
+        public IReadOnlyList<GeoJsonFeatureDto> Features { get => _features; init => _features = GeoJsonLists.Freeze(value, "features"); }
+        private IReadOnlyList<GeoJsonFeatureDto> _features = GeoJsonLists.Empty<GeoJsonFeatureDto>();
     }
 
     /// <summary>
-    /// An RFC 7946 <c>Feature</c>. <see cref="Geometry"/> is one of the geometry DTOs, or <c>null</c>. Read the properties
-    /// with <see cref="GetProperties()"/> or <see cref="GetProperties{T}()"/>, which give the DTO of the feature's
-    /// <c>featureType</c>.
+    /// An RFC 7946 <c>Feature</c>. <see cref="Geometry"/> is one of the geometry DTOs, or <c>null</c>. <see cref="Properties"/> is
+    /// the DTO of the feature's <c>featureType</c>, chosen while the feature is read (<see cref="UnknownGeoJsonProperties"/> for a
+    /// featureType that this version of the library does not know), so <c>switch (feature.Properties)</c> needs no other call.
     /// </summary>
     public sealed class GeoJsonFeatureDto
     {
-        /// <summary>The GeoJSON object type; always <c>Feature</c>.</summary>
-        [JsonPropertyName("type"), JsonRequired, GeoJsonConst("Feature")]
-        public string Type { get; init; } = "Feature";
+        /// <summary>The GeoJSON object type; always <c>Feature</c>. A document with another value is rejected when it is read.</summary>
+        [JsonPropertyName("type"), JsonInclude, JsonRequired, GeoJsonConst("Feature")]
+        public string Type { get => "Feature"; private set => GeoJsonConstants.Check("type", "Feature", value); }
 
         /// <summary>The identifier of the feature (the <c>gml:id</c> of its source element); <c>null</c> when the source has none.</summary>
         [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -52,71 +55,54 @@ namespace Iwxxm.Net.Reports
         public GeoJsonGeometryDto? Geometry { get; init; }
 
         /// <summary>
-        /// The raw <c>properties</c> of the feature, typed as <see cref="object"/> because the DTO depends on the
-        /// <c>featureType</c>. After a read it is a <see cref="JsonElement"/>; do not cast it, call
-        /// <see cref="GetProperties()"/> or <see cref="GetProperties{T}()"/> instead. A feature that was not given properties
-        /// holds an empty object, which is written as <c>{}</c> and which <see cref="GetProperties()"/> rejects.
+        /// The properties of the feature, as the DTO of its <c>featureType</c> (for example <see cref="MetarObservationProperties"/>
+        /// for <c>METAR_OBSERVATION</c>), or an <see cref="UnknownGeoJsonProperties"/> for a featureType that this version of the
+        /// library does not declare. Properties without a <c>featureType</c> string are an <see cref="UnknownGeoJsonProperties"/> too. A feature that was
+        /// not given properties holds an empty <see cref="UnknownGeoJsonProperties"/>, which is written as <c>{}</c>. A document
+        /// whose members do not match the DTO of its featureType is rejected with a <see cref="JsonException"/> when it is read.
         /// </summary>
         [JsonPropertyName("properties"), JsonRequired]
-        public object Properties { get; init; } = new object();
+        public IGeoJsonProperties Properties { get => _properties; init => _properties = value ?? throw new ArgumentNullException(nameof(value)); }
+        private IGeoJsonProperties _properties = UnknownGeoJsonProperties.Empty;
 
         /// <summary>
         /// Returns the <c>featureType</c> of the feature as an enumeration, without reading the other properties. It never
-        /// throws: <see cref="GeoJsonFeatureType.Unknown"/> means that the properties have no <c>featureType</c> string, or
-        /// that it is not known to this version of the library (for example one added by a later 2.x release; use
-        /// <see cref="GeoJsonFeatureTypes.Parse"/> on the raw string to log it). A feature built by hand with a properties
-        /// DTO gives the featureType of that DTO. The serialized output is not affected.
+        /// throws: <see cref="GeoJsonFeatureType.Unknown"/> means that the properties are an <see cref="UnknownGeoJsonProperties"/>
+        /// (no <c>featureType</c> string, or one that is not known to this version of the library, for example one added by a
+        /// later 2.x release; its raw string is <see cref="UnknownGeoJsonProperties.FeatureType"/>) or a metadata DTO. The serialized output is not affected.
         /// </summary>
         public GeoJsonFeatureType GetFeatureType()
         {
-            if (Properties is IGeoJsonProperties typed)
+            if (Properties is UnknownGeoJsonProperties unknown)
             {
-                return GeoJsonFeatureTypes.Parse(GeoJsonPropertyTypes.FeatureTypeOf(typed.GetType()));
+                return GeoJsonFeatureTypes.Parse(unknown.FeatureType);
             }
 
-            if (Properties is JsonElement element
-                && element.ValueKind == JsonValueKind.Object
-                && element.TryGetProperty("featureType", out JsonElement featureType)
-                && featureType.ValueKind == JsonValueKind.String)
-            {
-                return GeoJsonFeatureTypes.Parse(featureType.GetString());
-            }
-
-            return GeoJsonFeatureType.Unknown;
+            return GeoJsonFeatureTypes.Parse(GeoJsonPropertyTypes.FeatureTypeOf(Properties.GetType()));
         }
 
         /// <summary>
-        /// Returns the properties as the DTO of the feature's <c>featureType</c>, for example
-        /// <see cref="MetarObservationProperties"/> for <c>METAR_OBSERVATION</c>. Switch on the returned type to handle every
-        /// featureType.
+        /// Returns <see cref="Properties"/> as the DTO of the feature's <c>featureType</c>. It is kept as a convenience for code
+        /// written before <see cref="Properties"/> was typed: switch on the returned type to handle every featureType.
+        /// Read <see cref="Properties"/> itself to get an <see cref="UnknownGeoJsonProperties"/> instead of an exception.
         /// </summary>
         /// <exception cref="JsonException">
-        /// The properties have no <c>featureType</c>, the featureType is not one of the library
-        /// (<see cref="GeoJsonSchemas.Names"/> lists them), or the members do not match the DTO.
+        /// The properties have no <c>featureType</c>, or the featureType is not one of the library
+        /// (<see cref="GeoJsonSchemas.Names"/> lists them).
         /// </exception>
         public IGeoJsonProperties GetProperties()
         {
-            if (Properties is IGeoJsonProperties typed)
+            if (Properties is UnknownGeoJsonProperties unknown)
             {
-                return typed;
+                if (unknown.FeatureType == null)
+                {
+                    throw new JsonException("The properties of the feature have no 'featureType' member, so the DTO to read them with cannot be chosen.");
+                }
+
+                throw new JsonException("No GeoJSON properties DTO is declared for the featureType '" + unknown.FeatureType + "'. GeoJsonSchemas.Names lists the featureTypes of the library.");
             }
 
-            if (!(Properties is JsonElement element)
-                || element.ValueKind != JsonValueKind.Object
-                || !element.TryGetProperty("featureType", out JsonElement featureType)
-                || featureType.ValueKind != JsonValueKind.String)
-            {
-                throw new JsonException("The properties of the feature have no 'featureType' member, so the DTO to read them with cannot be chosen.");
-            }
-
-            string name = featureType.GetString() ?? string.Empty;
-            if (!GeoJsonPropertyTypes.TryFor(name, out Type? dto))
-            {
-                throw new JsonException("No GeoJSON properties DTO is declared for the featureType '" + name + "'. GeoJsonSchemas.Names lists the featureTypes of the library.");
-            }
-
-            return (IGeoJsonProperties)(JsonSerializer.Deserialize(element.GetRawText(), dto!, ReadOptions)
-                ?? throw new JsonException("The properties of the feature are null."));
+            return Properties;
         }
 
         /// <summary>
@@ -126,22 +112,22 @@ namespace Iwxxm.Net.Reports
         /// </summary>
         /// <typeparam name="T">The properties DTO of the featureType of this feature.</typeparam>
         /// <exception cref="InvalidOperationException"><typeparamref name="T"/> is not the properties DTO of a featureType (it is a metadata DTO).</exception>
-        /// <exception cref="JsonException">The feature has another featureType, or the properties do not match the DTO.</exception>
+        /// <exception cref="JsonException">The feature has another featureType (or one that the library does not know).</exception>
         public T GetProperties<T>() where T : class, IGeoJsonProperties
         {
             string expected = GeoJsonPropertyTypes.FeatureTypeOf(typeof(T))
                 ?? throw new InvalidOperationException(typeof(T).FullName + " is not the properties DTO of a GeoJSON featureType.");
 
-            IGeoJsonProperties properties = GetProperties();
+            IGeoJsonProperties properties = Properties;
             if (properties is T typed)
             {
                 return typed;
             }
 
-            string actual = GeoJsonPropertyTypes.FeatureTypeOf(properties.GetType()) ?? properties.GetType().FullName;
+            string actual = properties is UnknownGeoJsonProperties unknown
+                ? unknown.FeatureType ?? "(none)"
+                : GeoJsonPropertyTypes.FeatureTypeOf(properties.GetType()) ?? properties.GetType().FullName;
             throw new JsonException("The feature has the featureType '" + actual + "', not '" + expected + "' (" + typeof(T).FullName + ").");
         }
-
-        private static readonly JsonSerializerOptions ReadOptions = GeoJsonSerializerOptions.Create();
     }
 }

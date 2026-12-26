@@ -1,17 +1,18 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType METAR_OBSERVATION.</summary>
     [GeoJsonSchema("METAR_OBSERVATION")]
-    public sealed class MetarObservationProperties : IGeoJsonProperties
+    public sealed class MetarObservationProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("METAR_OBSERVATION")]
-        public string FeatureType { get; init; } = "METAR_OBSERVATION";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("METAR_OBSERVATION")]
+        public string FeatureType { get => "METAR_OBSERVATION"; private set => GeoJsonConstants.Check("featureType", "METAR_OBSERVATION", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -37,34 +38,35 @@ namespace Iwxxm.Net.Reports
         /// <summary>Name of the aerodrome as reported.</summary>
         [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; init; }
         /// <summary>Air temperature in degrees Celsius.</summary>
-        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? AirTemperatureCelsius { get; init; }
+        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? AirTemperatureCelsius { get; init; }
         /// <summary>Dewpoint temperature in degrees Celsius.</summary>
-        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? DewpointTemperatureCelsius { get; init; }
+        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? DewpointTemperatureCelsius { get; init; }
         /// <summary>QNH altimeter setting in hectopascals.</summary>
-        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? QnhHpa { get; init; }
+        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? QnhHpa { get; init; }
         /// <summary>Prevailing visibility in meters.</summary>
-        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? PrevailingVisibilityMeters { get; init; }
+        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? PrevailingVisibilityMeters { get; init; }
         /// <summary>Wind direction in degrees, as reported.</summary>
-        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindDirectionDegrees { get; init; }
+        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindDirectionDegrees { get; init; }
         /// <summary>Wind speed as reported, in the unit given by <c>windSpeedUom</c>.</summary>
-        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; init; }
+        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindSpeed { get; init; }
         /// <summary>Unit of measure of <c>windSpeed</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; init; }
         /// <summary>Wind gust speed as reported, in the unit given by <c>windGustUom</c>.</summary>
-        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindGust { get; init; }
+        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindGust { get; init; }
         /// <summary>Unit of measure of <c>windGust</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; init; }
         /// <summary>URIs of the present weather phenomena in the WMO code register.</summary>
-        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; init; }
+        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? PresentWeatherUris { get => _presentWeatherUris; init => _presentWeatherUris = GeoJsonLists.FreezeOrNull(value, "presentWeatherUris"); }
+        private IReadOnlyList<string>? _presentWeatherUris;
     }
 
     /// <summary>GeoJSON properties of featureType SPECI_OBSERVATION.</summary>
     [GeoJsonSchema("SPECI_OBSERVATION")]
-    public sealed class SpeciObservationProperties : IGeoJsonProperties
+    public sealed class SpeciObservationProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPECI_OBSERVATION")]
-        public string FeatureType { get; init; } = "SPECI_OBSERVATION";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SPECI_OBSERVATION")]
+        public string FeatureType { get => "SPECI_OBSERVATION"; private set => GeoJsonConstants.Check("featureType", "SPECI_OBSERVATION", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -90,34 +92,35 @@ namespace Iwxxm.Net.Reports
         /// <summary>Name of the aerodrome as reported.</summary>
         [JsonPropertyName("aerodromeName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AerodromeName { get; init; }
         /// <summary>Air temperature in degrees Celsius.</summary>
-        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? AirTemperatureCelsius { get; init; }
+        [JsonPropertyName("airTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? AirTemperatureCelsius { get; init; }
         /// <summary>Dewpoint temperature in degrees Celsius.</summary>
-        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? DewpointTemperatureCelsius { get; init; }
+        [JsonPropertyName("dewpointTemperatureCelsius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? DewpointTemperatureCelsius { get; init; }
         /// <summary>QNH altimeter setting in hectopascals.</summary>
-        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? QnhHpa { get; init; }
+        [JsonPropertyName("qnhHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? QnhHpa { get; init; }
         /// <summary>Prevailing visibility in meters.</summary>
-        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? PrevailingVisibilityMeters { get; init; }
+        [JsonPropertyName("prevailingVisibilityMeters"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? PrevailingVisibilityMeters { get; init; }
         /// <summary>Wind direction in degrees, as reported.</summary>
-        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindDirectionDegrees { get; init; }
+        [JsonPropertyName("windDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindDirectionDegrees { get; init; }
         /// <summary>Wind speed as reported, in the unit given by <c>windSpeedUom</c>.</summary>
-        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; init; }
+        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindSpeed { get; init; }
         /// <summary>Unit of measure of <c>windSpeed</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; init; }
         /// <summary>Wind gust speed as reported, in the unit given by <c>windGustUom</c>.</summary>
-        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindGust { get; init; }
+        [JsonPropertyName("windGust"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindGust { get; init; }
         /// <summary>Unit of measure of <c>windGust</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; init; }
         /// <summary>URIs of the present weather phenomena in the WMO code register.</summary>
-        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; init; }
+        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? PresentWeatherUris { get => _presentWeatherUris; init => _presentWeatherUris = GeoJsonLists.FreezeOrNull(value, "presentWeatherUris"); }
+        private IReadOnlyList<string>? _presentWeatherUris;
     }
 
     /// <summary>GeoJSON properties of featureType TAF_FORECAST.</summary>
     [GeoJsonSchema("TAF_FORECAST")]
-    public sealed class TafForecastProperties : IGeoJsonProperties
+    public sealed class TafForecastProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TAF_FORECAST")]
-        public string FeatureType { get; init; } = "TAF_FORECAST";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TAF_FORECAST")]
+        public string FeatureType { get => "TAF_FORECAST"; private set => GeoJsonConstants.Check("featureType", "TAF_FORECAST", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }

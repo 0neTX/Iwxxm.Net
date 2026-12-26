@@ -10,10 +10,12 @@ namespace Iwxxm.Net.Reports
     /// <see cref="GeoJsonFeatureCollectionDto"/> (or one of the DTOs it holds) itself and wants its own settings on top.
     /// </summary>
     /// <remarks>
-    /// The converters of the contract (positions, geometries, instants) are attached to the DTOs by attributes, so a plain
-    /// <c>new JsonSerializerOptions()</c> already reads and writes them. These options add what attributes cannot:
-    /// the string escaping of the exporter (<see cref="JavaScriptEncoder.UnsafeRelaxedJsonEscaping"/>) and the rule that a
-    /// non-finite <c>double</c> property is written as <c>null</c>. Serialization is reflection-based: the library provides no
+    /// The converters of the contract (positions, geometries, instants, the properties of a feature, and the rule for
+    /// non-finite numbers) are attached to the DTOs by attributes, so a plain <c>new JsonSerializerOptions()</c> (or none) already
+    /// reads and writes them: <c>JsonSerializer.Deserialize&lt;GeoJsonFeatureCollectionDto&gt;(json)</c> gives typed properties
+    /// and reads <c>null</c> back as <see cref="double.NaN"/>. These options add the string escaping of the exporter
+    /// (<see cref="JavaScriptEncoder.UnsafeRelaxedJsonEscaping"/>), the line feed of indented output, and the same non-finite
+    /// rule at the options level. Serialization is reflection-based: the library provides no
     /// <c>JsonSerializerContext</c>, so it is not compatible with Native AOT or trimming.
     /// </remarks>
     public static class GeoJsonSerializerOptions
@@ -37,8 +39,9 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>
-        /// Adds to your own options the one rule that the DTO attributes cannot carry: a non-finite <c>double</c> property is
-        /// written as <c>null</c>. The encoder, naming policy and every other setting of <paramref name="options"/> are kept.
+        /// Adds to your own options the rule that a non-finite <c>double</c> is written as <c>null</c> and read back as
+        /// <see cref="double.NaN"/> (the DTOs already carry it by attributes; this keeps it for values that are not members of a DTO).
+        /// The encoder, naming policy and every other setting of <paramref name="options"/> are kept.
         /// </summary>
         /// <param name="options">Options that no serializer has used yet.</param>
         /// <returns><paramref name="options"/>, to chain the call.</returns>

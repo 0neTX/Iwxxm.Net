@@ -26,7 +26,7 @@ namespace Iwxxm.Net.Tests
 
             foreach (GeoJsonGeometryDto geometry in geometries)
             {
-                string written = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry, Properties = new object() });
+                string written = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry });
                 GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(written)!;
 
                 Assert.Equal(geometry.GetType(), read.Geometry!.GetType());
@@ -77,7 +77,7 @@ namespace Iwxxm.Net.Tests
             JsonElement feature = document.RootElement.GetProperty("features")[0];
 
             GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(feature.GetRawText())!;
-            var properties = JsonSerializer.Deserialize<MetarObservationProperties>(JsonSerializer.Serialize(read.Properties))!;
+            var properties = Assert.IsType<MetarObservationProperties>(read.Properties);
 
             Assert.Equal("YUDO", properties.AerodromeDesignator);
         }

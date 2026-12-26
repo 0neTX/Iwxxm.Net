@@ -1,17 +1,18 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType TC_OBSERVATION.</summary>
     [GeoJsonSchema("TC_OBSERVATION")]
-    public sealed class TcObservationProperties : IGeoJsonProperties
+    public sealed class TcObservationProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_OBSERVATION")]
-        public string FeatureType { get; init; } = "TC_OBSERVATION";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_OBSERVATION")]
+        public string FeatureType { get => "TC_OBSERVATION"; private set => GeoJsonConstants.Check("featureType", "TC_OBSERVATION", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -29,22 +30,22 @@ namespace Iwxxm.Net.Reports
         /// <summary>Advisory number as reported (for example <c>2026/12</c>).</summary>
         [JsonPropertyName("advisoryNumber"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AdvisoryNumber { get; init; }
         /// <summary>Maximum surface wind speed as reported, in the unit given by <c>maxSurfaceWindSpeedUom</c>.</summary>
-        [JsonPropertyName("maxSurfaceWindSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? MaxSurfaceWindSpeed { get; init; }
+        [JsonPropertyName("maxSurfaceWindSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? MaxSurfaceWindSpeed { get; init; }
         /// <summary>Unit of measure of <c>maxSurfaceWindSpeed</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("maxSurfaceWindSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MaxSurfaceWindSpeedUom { get; init; }
         /// <summary>Central pressure of the cyclone in hectopascals.</summary>
-        [JsonPropertyName("centralPressureHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? CentralPressureHpa { get; init; }
+        [JsonPropertyName("centralPressureHpa"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? CentralPressureHpa { get; init; }
         /// <summary>Time of the phenomenon (observation or forecast) the feature describes, as an instant with its offset.</summary>
         [JsonPropertyName("phenomenonTimeUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? PhenomenonTimeUtc { get; init; }
     }
 
     /// <summary>GeoJSON properties of featureType TC_FORECAST.</summary>
     [GeoJsonSchema("TC_FORECAST")]
-    public sealed class TcForecastProperties : IGeoJsonProperties
+    public sealed class TcForecastProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_FORECAST")]
-        public string FeatureType { get; init; } = "TC_FORECAST";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_FORECAST")]
+        public string FeatureType { get => "TC_FORECAST"; private set => GeoJsonConstants.Check("featureType", "TC_FORECAST", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -62,7 +63,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Advisory number as reported (for example <c>2026/12</c>).</summary>
         [JsonPropertyName("advisoryNumber"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AdvisoryNumber { get; init; }
         /// <summary>Maximum surface wind speed as reported, in the unit given by <c>maxSurfaceWindSpeedUom</c>.</summary>
-        [JsonPropertyName("maxSurfaceWindSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? MaxSurfaceWindSpeed { get; init; }
+        [JsonPropertyName("maxSurfaceWindSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? MaxSurfaceWindSpeed { get; init; }
         /// <summary>Unit of measure of <c>maxSurfaceWindSpeed</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("maxSurfaceWindSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MaxSurfaceWindSpeedUom { get; init; }
         /// <summary>Time of the phenomenon (observation or forecast) the feature describes, as an instant with its offset.</summary>
@@ -71,11 +72,11 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_CUMULONIMBUS_CLOUD.</summary>
     [GeoJsonSchema("TC_CUMULONIMBUS_CLOUD")]
-    public sealed class TcCumulonimbusCloudProperties : IGeoJsonProperties
+    public sealed class TcCumulonimbusCloudProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_CUMULONIMBUS_CLOUD")]
-        public string FeatureType { get; init; } = "TC_CUMULONIMBUS_CLOUD";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_CUMULONIMBUS_CLOUD")]
+        public string FeatureType { get => "TC_CUMULONIMBUS_CLOUD"; private set => GeoJsonConstants.Check("featureType", "TC_CUMULONIMBUS_CLOUD", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -93,7 +94,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Advisory number as reported (for example <c>2026/12</c>).</summary>
         [JsonPropertyName("advisoryNumber"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AdvisoryNumber { get; init; }
         /// <summary>The lower vertical limit of the phenomenon as reported, in the unit given by <c>lowerLimitUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("lowerLimit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LowerLimit { get; init; }
+        [JsonPropertyName("lowerLimit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? LowerLimit { get; init; }
         /// <summary>Unit of measure of <c>lowerLimit</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerLimit</c> is.</summary>
         [JsonPropertyName("lowerLimitUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerLimitUom { get; init; }
         /// <summary>Vertical reference of <c>lowerLimit</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -105,7 +106,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>lowerLimit</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("lowerLimitFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerLimitFlightLevel { get; init; }
         /// <summary>The upper vertical limit of the phenomenon as reported, in the unit given by <c>upperLimitUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("upperLimit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? UpperLimit { get; init; }
+        [JsonPropertyName("upperLimit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? UpperLimit { get; init; }
         /// <summary>Unit of measure of <c>upperLimit</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>upperLimit</c> is.</summary>
         [JsonPropertyName("upperLimitUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperLimitUom { get; init; }
         /// <summary>Vertical reference of <c>upperLimit</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -117,9 +118,10 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>upperLimit</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("upperLimitFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperLimitFlightLevel { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
-        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
+        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
         [JsonPropertyName("radiusUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? RadiusUom { get; init; }
         /// <summary>Number of segments of the polygon that approximates the circle.</summary>
@@ -130,11 +132,11 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_TRACK.</summary>
     [GeoJsonSchema("TC_TRACK")]
-    public sealed class TcTrackProperties : IGeoJsonProperties
+    public sealed class TcTrackProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_TRACK")]
-        public string FeatureType { get; init; } = "TC_TRACK";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_TRACK")]
+        public string FeatureType { get => "TC_TRACK"; private set => GeoJsonConstants.Check("featureType", "TC_TRACK", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }

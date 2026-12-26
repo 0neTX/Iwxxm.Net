@@ -85,6 +85,17 @@ namespace Iwxxm.Net.Tests.GeoJsonSchema
                 return new JsonObject { ["type"] = "string", ["format"] = "date-time" };
             }
 
+            // A double and a list of doubles have converters of their own (the non-finite rule), so the exporter gives them
+            // no schema node either: they are the number and the array of numbers that they were before the converters.
+            if (node is JsonValue && IsDouble(type))
+            {
+                node = new JsonObject { ["type"] = "number" };
+            }
+            else if (node is JsonValue && type == typeof(IReadOnlyList<double>))
+            {
+                node = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = new JsonArray("number", "null") } };
+            }
+
             if (node is not JsonObject schema)
             {
                 return node;

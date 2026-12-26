@@ -30,7 +30,7 @@ namespace Iwxxm.Net.Tests
             Assert.Contains("\"center\":[null,null,1.5]", json);
 
             var back = JsonSerializer.Deserialize<SigmetEvolvingVolumeProperties>(json, options)!;
-            Assert.Equal(3, back.Center!.Length);
+            Assert.Equal(3, back.Center!.Count);
             Assert.True(double.IsNaN(back.Center[0]));
             Assert.True(double.IsNaN(back.Center[1]));
             Assert.Equal(1.5, back.Center[2]);

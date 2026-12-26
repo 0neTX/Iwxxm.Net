@@ -682,17 +682,15 @@ Console.WriteLine($"{document.Metadata.ReportType} {document.Metadata.Id} issued
 
 foreach (GeoJsonFeatureDto feature in document.Features)
 {
-    // 3. The properties as the DTO of the feature's featureType: switch on the type...
-    // GetProperties() throws for an Unknown featureType, so skip those first (GetFeatureType() never throws).
-    if (feature.GetFeatureType() == GeoJsonFeatureType.Unknown)
-    {
-        continue;
-    }
-
-    switch (feature.GetProperties())
+    // 3. The properties are already the DTO of the feature's featureType: switch on the type...
+    switch (feature.Properties)
     {
         case MetarObservationProperties metar:
             Console.WriteLine($"METAR {metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
+            break;
+        case UnknownGeoJsonProperties unknown:
+            // A featureType added by a later 2.x release: the raw string and the raw JSON are kept.
+            Console.WriteLine($"Unknown featureType {unknown.FeatureType}: {unknown.Raw}");
             break;
         default:
             Console.WriteLine("Another featureType.");
@@ -700,14 +698,14 @@ foreach (GeoJsonFeatureDto feature in document.Features)
     }
 }
 
-// ...or ask for one featureType. It throws a JsonException when the feature has another one
+// ...or ask for one featureType (GetProperties<T>() is a convenience over Properties). It throws a JsonException when the feature has another one
 // (a SPECI_OBSERVATION feature is not read as MetarObservationProperties).
 MetarObservationProperties first = document.Features[0].GetProperties<MetarObservationProperties>();
 ```
 
-`GeoJsonFeatureDto.Properties` is an `object` (a `JsonElement` after a read) because its DTO depends on the featureType: do not cast it, use `GetProperties()` or `GetProperties<T>()`. `GeoJsonSchemas.Names` lists the names accepted by `GetSchema`. A feature whose geometry is `null` has `Geometry == null` after the read; otherwise `Geometry` is the DTO of the concrete type (`GeoJsonPointGeometryDto`, `GeoJsonPolygonGeometryDto`, ...).
+`GeoJsonFeatureDto.Properties` is an `IGeoJsonProperties`: the converter of the contract reads the `featureType` member of the `properties` object and creates the DTO of that featureType (an `UnknownGeoJsonProperties` for one this version does not know), wherever the member is in the JSON, and a plain `JsonSerializer.Deserialize` needs no options. `GetProperties()` and `GetProperties<T>()` are conveniences over it. The lists are `IReadOnlyList<T>` (use `Count`), `Type` and `FeatureType` are constants (a document with another value is a `JsonException`), and members that a properties DTO does not declare are kept in `AdditionalProperties` and written after the declared members; unknown members of the `FeatureCollection` and `Feature` objects are not kept, and a document is written back byte for byte only when its unknown members were last. `GeoJsonSchemas.Names` lists the names accepted by `GetSchema`. A feature whose geometry is `null` has `Geometry == null` after the read; otherwise `Geometry` is the DTO of the concrete type (`GeoJsonPointGeometryDto`, `GeoJsonPolygonGeometryDto`, ...).
 
-`GeoJsonSerializerOptions.Create()` gives the options of the exporter if you want to write the DTOs back with the same text format, or to add settings of your own (`GeoJsonSerializerOptions.Configure(options)` adds the one rule that attributes cannot carry, a non-finite `double` written as `null`). Custom `JsonSerializerContext` classes (source generation) are not supported.
+`GeoJsonSerializerOptions.Create()` gives the options of the exporter if you want to write the DTOs back with the same text format, or to add settings of your own (`GeoJsonSerializerOptions.Configure(options)` adds the non-finite rule to your own options; the DTOs already carry it by attributes, so reading `null` as `NaN` needs no options). Custom `JsonSerializerContext` classes (source generation) are not supported.
 
 #### The featureType as an enumeration
 
@@ -731,7 +729,7 @@ foreach (GeoJsonFeatureDto feature in document.Features)
 }
 ```
 
-**Always write a `default` branch.** New members may be added in any 2.x release (the numbers never change and are never reused). `Unknown` (0) means that the properties have no `featureType`, or that it is not known to this version of the library; `GetFeatureType()` never throws, while `GetProperties()` still throws a `JsonException` for such a feature. `GeoJsonFeatureTypes.ToName(member)` gives the wire name (`Jetstream` is `JETSTREAM`; it throws for `Unknown`), and `GeoJsonFeatureTypes.Parse(text)` and `TryParse(text, out member)` convert back (case-sensitive; `Parse` returns `Unknown` instead of throwing). Persist the wire name, not the number. `metadata` is not a featureType and has no member.
+**Always write a `default` branch.** New members may be added in any 2.x release (the numbers never change and are never reused). `Unknown` (0) means that the properties have no `featureType`, or that it is not known to this version of the library; `GetFeatureType()` never throws, and `Properties` is then an `UnknownGeoJsonProperties` with the raw string and JSON (`GetProperties()` and `GetProperties<T>()` still throw a `JsonException` for it, as before). `GeoJsonFeatureTypes.ToName(member)` gives the wire name (`Jetstream` is `JETSTREAM`; it throws for `Unknown`), and `GeoJsonFeatureTypes.Parse(text)` and `TryParse(text, out member)` convert back (case-sensitive; `Parse` returns `Unknown` instead of throwing). Persist the wire name, not the number. `metadata` is not a featureType and has no member.
 
 #### Validate a `.geojson` file against the schemas
 
@@ -750,6 +748,8 @@ The steps are the same with any validator:
 2. Validate `metadata` against `GeoJsonSchemas.GetSchema("metadata")`.
 3. For every feature, read `properties.featureType` and validate `properties` against `GeoJsonSchemas.GetSchema(featureType)`. A name that is not in `GeoJsonSchemas.Names` is a violation (or a file written by a newer library: use the schemas of the library version that wrote it).
 4. Read the file with the DTOs (`JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>`) only after it has passed.
+
+Reading with the DTOs also checks what the types fix (the constant `type` and `featureType`, the shape of a geometry, the members of the DTO of a known `featureType`) and raises a `JsonException`; that is not schema validation (value ranges, formats such as an instant without an offset are checked by the instant converter only), and a `featureType` that this version does not know is read as `UnknownGeoJsonProperties` instead of being rejected. Validate against the schemas first when the file comes from elsewhere.
 
 ```csharp
 using System;

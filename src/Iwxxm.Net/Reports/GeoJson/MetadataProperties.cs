@@ -1,13 +1,14 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
 {
     /// <summary>The root <c>metadata</c> object of a GeoJSON document.</summary>
     [GeoJsonSchema("metadata")]
-    public sealed class MetadataProperties : IGeoJsonProperties
+    public sealed class MetadataProperties : GeoJsonPropertiesBase
     {
         /// <summary>Identifier (<c>gml:id</c>) of the document: the report, or the bulletin that contains the reports.</summary>
         [JsonPropertyName("id"), JsonRequired] public string Id { get; init; } = "";
@@ -28,7 +29,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Number of reports the bulletin contains; absent for a standalone report.</summary>
         [JsonPropertyName("reportCount"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? ReportCount { get; init; }
         /// <summary>The lower vertical bound as reported, in the unit given by <c>lowerElevationUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("lowerElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LowerElevation { get; init; }
+        [JsonPropertyName("lowerElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? LowerElevation { get; init; }
         /// <summary>Unit of measure of <c>lowerElevation</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerElevation</c> is.</summary>
         [JsonPropertyName("lowerElevationUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerElevationUom { get; init; }
         /// <summary>Vertical reference of <c>lowerElevation</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -40,7 +41,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>lowerElevation</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("lowerElevationFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerElevationFlightLevel { get; init; }
         /// <summary>The upper vertical bound as reported, in the unit given by <c>upperElevationUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("upperElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? UpperElevation { get; init; }
+        [JsonPropertyName("upperElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? UpperElevation { get; init; }
         /// <summary>Unit of measure of <c>upperElevation</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>upperElevation</c> is.</summary>
         [JsonPropertyName("upperElevationUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationUom { get; init; }
         /// <summary>Vertical reference of <c>upperElevation</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -52,11 +53,12 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>upperElevation</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("upperElevationFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationFlightLevel { get; init; }
         /// <summary>One entry per SIGWX chart of a bulletin; absent when the bulletin has no SIGWX chart.</summary>
-        [JsonPropertyName("sigwxReports"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SigwxReportMetadata[]? SigwxReports { get; init; }
+        [JsonPropertyName("sigwxReports"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<SigwxReportMetadata>? SigwxReports { get => _sigwxReports; init => _sigwxReports = GeoJsonLists.FreezeOrNull(value, "sigwxReports"); }
+        private IReadOnlyList<SigwxReportMetadata>? _sigwxReports;
     }
 
     /// <summary>One entry of <c>metadata.sigwxReports</c>: one SIGWX chart of a bulletin.</summary>
-    public sealed class SigwxReportMetadata : IGeoJsonProperties
+    public sealed class SigwxReportMetadata : GeoJsonPropertiesBase
     {
         /// <summary>Identifier (<c>gml:id</c>) of the SIGWX report this entry summarizes.</summary>
         [JsonPropertyName("id"), JsonRequired] public string Id { get; init; } = "";
@@ -65,7 +67,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>End of the validity period stated by the report; absent when the report does not state it.</summary>
         [JsonPropertyName("validUntilUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? ValidUntilUtc { get; init; }
         /// <summary>The lower vertical bound as reported, in the unit given by <c>lowerElevationUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("lowerElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LowerElevation { get; init; }
+        [JsonPropertyName("lowerElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? LowerElevation { get; init; }
         /// <summary>Unit of measure of <c>lowerElevation</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerElevation</c> is.</summary>
         [JsonPropertyName("lowerElevationUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerElevationUom { get; init; }
         /// <summary>Vertical reference of <c>lowerElevation</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -77,7 +79,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>lowerElevation</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("lowerElevationFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerElevationFlightLevel { get; init; }
         /// <summary>The upper vertical bound as reported, in the unit given by <c>upperElevationUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("upperElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? UpperElevation { get; init; }
+        [JsonPropertyName("upperElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? UpperElevation { get; init; }
         /// <summary>Unit of measure of <c>upperElevation</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>upperElevation</c> is.</summary>
         [JsonPropertyName("upperElevationUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationUom { get; init; }
         /// <summary>Vertical reference of <c>upperElevation</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
