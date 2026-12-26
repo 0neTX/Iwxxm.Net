@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType TC_OBSERVATION.</summary>
     [GeoJsonSchema("TC_OBSERVATION")]
-    public sealed class TcObservationProperties : IGeoJsonProperties
+    public sealed class TcObservationProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_OBSERVATION")]
@@ -41,7 +41,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_FORECAST.</summary>
     [GeoJsonSchema("TC_FORECAST")]
-    public sealed class TcForecastProperties : IGeoJsonProperties
+    public sealed class TcForecastProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_FORECAST")]
@@ -72,7 +72,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_CUMULONIMBUS_CLOUD.</summary>
     [GeoJsonSchema("TC_CUMULONIMBUS_CLOUD")]
-    public sealed class TcCumulonimbusCloudProperties : IGeoJsonProperties
+    public sealed class TcCumulonimbusCloudProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_CUMULONIMBUS_CLOUD")]
@@ -132,7 +132,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_TRACK.</summary>
     [GeoJsonSchema("TC_TRACK")]
-    public sealed class TcTrackProperties : IGeoJsonProperties
+    public sealed class TcTrackProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_TRACK")]

@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>The root <c>metadata</c> object of a GeoJSON document.</summary>
     [GeoJsonSchema("metadata")]
-    public sealed class MetadataProperties : IGeoJsonProperties
+    public sealed class MetadataProperties : GeoJsonPropertiesBase
     {
         /// <summary>Identifier (<c>gml:id</c>) of the document: the report, or the bulletin that contains the reports.</summary>
         [JsonPropertyName("id"), JsonRequired] public string Id { get; init; } = "";
@@ -58,7 +58,7 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>One entry of <c>metadata.sigwxReports</c>: one SIGWX chart of a bulletin.</summary>
-    public sealed class SigwxReportMetadata : IGeoJsonProperties
+    public sealed class SigwxReportMetadata : GeoJsonPropertiesBase
     {
         /// <summary>Identifier (<c>gml:id</c>) of the SIGWX report this entry summarizes.</summary>
         [JsonPropertyName("id"), JsonRequired] public string Id { get; init; } = "";

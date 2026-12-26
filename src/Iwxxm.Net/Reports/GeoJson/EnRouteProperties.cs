@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType SIGMET_EVOLVING_VOLUME.</summary>
     [GeoJsonSchema("SIGMET_EVOLVING_VOLUME")]
-    public sealed class SigmetEvolvingVolumeProperties : IGeoJsonProperties
+    public sealed class SigmetEvolvingVolumeProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SIGMET_EVOLVING_VOLUME")]
@@ -86,7 +86,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SIGMET_FORECAST_VOLUME.</summary>
     [GeoJsonSchema("SIGMET_FORECAST_VOLUME")]
-    public sealed class SigmetForecastVolumeProperties : IGeoJsonProperties
+    public sealed class SigmetForecastVolumeProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SIGMET_FORECAST_VOLUME")]
@@ -164,7 +164,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType AIRMET_EVOLVING_VOLUME.</summary>
     [GeoJsonSchema("AIRMET_EVOLVING_VOLUME")]
-    public sealed class AirmetEvolvingVolumeProperties : IGeoJsonProperties
+    public sealed class AirmetEvolvingVolumeProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("AIRMET_EVOLVING_VOLUME")]
@@ -281,7 +281,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPICAL_CYCLONE_CENTRE.</summary>
     [GeoJsonSchema("TROPICAL_CYCLONE_CENTRE")]
-    public sealed class TropicalCycloneCentreProperties : IGeoJsonProperties
+    public sealed class TropicalCycloneCentreProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TROPICAL_CYCLONE_CENTRE")]

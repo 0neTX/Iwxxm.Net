@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType VONA_VOLCANO.</summary>
     [GeoJsonSchema("VONA_VOLCANO")]
-    public sealed class VonaVolcanoProperties : IGeoJsonProperties
+    public sealed class VonaVolcanoProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("VONA_VOLCANO")]
@@ -65,7 +65,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType VOLCANO.</summary>
     [GeoJsonSchema("VOLCANO")]
-    public sealed class VolcanoProperties : IGeoJsonProperties
+    public sealed class VolcanoProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("VOLCANO")]
@@ -114,7 +114,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType ASH_CONCENTRATION_CLOUD.</summary>
     [GeoJsonSchema("ASH_CONCENTRATION_CLOUD")]
-    public sealed class AshConcentrationCloudProperties : IGeoJsonProperties
+    public sealed class AshConcentrationCloudProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("ASH_CONCENTRATION_CLOUD")]
@@ -165,7 +165,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType OBSERVED_ASH_CLOUD.</summary>
     [GeoJsonSchema("OBSERVED_ASH_CLOUD")]
-    public sealed class ObservedAshCloudProperties : IGeoJsonProperties
+    public sealed class ObservedAshCloudProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("OBSERVED_ASH_CLOUD")]
@@ -233,7 +233,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType FORECAST_ASH_CLOUD.</summary>
     [GeoJsonSchema("FORECAST_ASH_CLOUD")]
-    public sealed class ForecastAshCloudProperties : IGeoJsonProperties
+    public sealed class ForecastAshCloudProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("FORECAST_ASH_CLOUD")]
@@ -301,7 +301,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType OBSERVED_ASH_CONDITIONS.</summary>
     [GeoJsonSchema("OBSERVED_ASH_CONDITIONS")]
-    public sealed class ObservedAshConditionsProperties : IGeoJsonProperties
+    public sealed class ObservedAshConditionsProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("OBSERVED_ASH_CONDITIONS")]
@@ -328,7 +328,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType FORECAST_ASH_CONDITIONS.</summary>
     [GeoJsonSchema("FORECAST_ASH_CONDITIONS")]
-    public sealed class ForecastAshConditionsProperties : IGeoJsonProperties
+    public sealed class ForecastAshConditionsProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("FORECAST_ASH_CONDITIONS")]
@@ -355,7 +355,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType ERUPTING_VOLCANO.</summary>
     [GeoJsonSchema("ERUPTING_VOLCANO")]
-    public sealed class EruptingVolcanoProperties : IGeoJsonProperties
+    public sealed class EruptingVolcanoProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("ERUPTING_VOLCANO")]
