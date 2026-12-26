@@ -154,12 +154,14 @@ GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeature
 foreach (GeoJsonFeatureDto feature in document.Features)
 {
     if (feature.GetFeatureType() == GeoJsonFeatureType.MetarObservation
-        && feature.GetProperties() is MetarObservationProperties metar)
+        && feature.Properties is MetarObservationProperties metar)
     {
         Console.WriteLine($"{metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
     }
 }
 ```
+
+`feature.Properties` is the DTO of the feature's `featureType`, chosen while the document is read (no options needed); a `featureType` this version does not know is an `UnknownGeoJsonProperties` that keeps the raw JSON and is written back unchanged. The lists of the DTOs are `IReadOnlyList<T>`, `Type` and `FeatureType` are constants, and members that a DTO does not declare are kept in `AdditionalProperties`.
 
 The `featureType` is also available as an enumeration. New members may be added in any 2.x release, so always write a `default` branch:
 
@@ -169,7 +171,7 @@ switch (feature.GetFeatureType())
     case GeoJsonFeatureType.MetarObservation:
         Console.WriteLine(feature.GetProperties<MetarObservationProperties>().AerodromeDesignator);
         break;
-    default: // Unknown, or a featureType added by a later release
+    default: // Unknown: feature.Properties is an UnknownGeoJsonProperties (raw featureType and JSON) for a featureType added by a later release
         break;
 }
 ```
