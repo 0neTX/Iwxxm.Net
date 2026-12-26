@@ -14,22 +14,36 @@ namespace Iwxxm.Net.Reports
         private static readonly JsonElement EmptyObject = JsonDocument.Parse("{}").RootElement.Clone();
 
         /// <summary>The properties of a feature that was not given any: an empty <see cref="Raw"/> object and no <see cref="FeatureType"/>.</summary>
-        internal static readonly UnknownGeoJsonProperties Empty = new UnknownGeoJsonProperties(null, EmptyObject);
+        internal static readonly UnknownGeoJsonProperties Empty = new UnknownGeoJsonProperties(null, EmptyObject, true);
 
         /// <summary>Initializes the properties of a feature of an unknown type.</summary>
         /// <param name="featureType">The <c>featureType</c> string as it is in the document; <c>null</c> when the document has none.</param>
         /// <param name="raw">The <c>properties</c> value as it is in the document.</param>
-        /// <exception cref="ArgumentException"><paramref name="raw"/> is the default <see cref="JsonElement"/>, which holds no value.</exception>
+        /// <exception cref="ArgumentException"><paramref name="raw"/> is not a JSON object, or <paramref name="featureType"/> is a name that the library declares.</exception>
         public UnknownGeoJsonProperties(string? featureType, JsonElement raw)
         {
-            FeatureType = featureType;
-            if (raw.ValueKind == JsonValueKind.Undefined)
+            if (raw.ValueKind != JsonValueKind.Object)
             {
-                throw new ArgumentException("The raw properties must hold a JSON value.", nameof(raw));
+                throw new ArgumentException("The raw properties must be a JSON object.", nameof(raw));
             }
 
+            if (featureType != null && GeoJsonFeatureTypes.TryParse(featureType, out _))
+            {
+                throw new ArgumentException("The featureType '" + featureType + "' is known to the library: use its typed properties DTO.", nameof(featureType));
+            }
+
+            FeatureType = featureType;
             Raw = raw;
         }
+
+        private UnknownGeoJsonProperties(string? featureType, JsonElement raw, bool trusted)
+        {
+            FeatureType = featureType;
+            Raw = raw;
+        }
+
+        /// <summary>Keeps what the reader found, whatever its kind (a <c>null</c> or non-object <c>properties</c> value round-trips unchanged).</summary>
+        internal static UnknownGeoJsonProperties FromDocument(string? featureType, JsonElement raw) => new UnknownGeoJsonProperties(featureType, raw, true);
 
         /// <summary>
         /// The <c>featureType</c> string as it is in the document; <c>null</c> when the properties have no <c>featureType</c>

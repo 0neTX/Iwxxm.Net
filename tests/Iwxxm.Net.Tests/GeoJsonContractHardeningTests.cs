@@ -403,17 +403,18 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void PlainDeserialize_ReadsNullAsNaN_ForScalarsAndLists_AndKeepsNullableNull()
         {
-            const string json = "{\"featureType\":\"SIGMET_EVOLVING_VOLUME\",\"center\":[null,2.5],\"radius\":null}";
-            string full = JsonSerializer.Serialize(new SigmetEvolvingVolumeProperties());
-            Assert.Contains("\"featureType\":\"SIGMET_EVOLVING_VOLUME\"", full);
+            string full = JsonSerializer.Serialize(new SigmetEvolvingVolumeProperties { ReportId = "R1", Radius = 4.0 });
+            Assert.Contains("\"radius\":4", full);
+            string json = full.Replace("\"radius\":4", "\"radius\":null").Replace("\"featureType\":\"SIGMET_EVOLVING_VOLUME\",", "\"featureType\":\"SIGMET_EVOLVING_VOLUME\",\"center\":[null,2.5],");
+            Assert.Contains("\"radius\":null", json);
 
-            SigmetEvolvingVolumeProperties read = JsonSerializer.Deserialize<SigmetEvolvingVolumeProperties>(
-                "{\"featureType\":\"SIGMET_EVOLVING_VOLUME\",\"center\":[null,2.5]," + full.Substring(full.IndexOf("\"reportId\"", StringComparison.Ordinal)))!;
+            SigmetEvolvingVolumeProperties read = JsonSerializer.Deserialize<SigmetEvolvingVolumeProperties>(json)!;
 
+            Assert.Equal("R1", read.ReportId);
+            Assert.Null(read.Radius);
             Assert.True(double.IsNaN(read.Center![0]));
             Assert.Equal(2.5, read.Center[1]);
-            Assert.Null(read.Radius);
-            Assert.NotEmpty(json);
+            Assert.DoesNotContain("radius", read.AdditionalProperties.Keys);
 
             var cloud = JsonSerializer.Deserialize<AshConcentrationCloudProperties>(
                 JsonSerializer.Serialize(new AshConcentrationCloudProperties { AshDensityEqualsOrExceedsMgPerM3 = double.NaN }))!;
@@ -451,5 +452,74 @@ namespace Iwxxm.Net.Tests
 
         private static bool HasArray(Type type) =>
             type.IsArray || (type.IsGenericType && type.GetGenericArguments().Any(HasArray));
+
+        // ---- Judgment Day fixes: AdditionalProperties assignment, UnknownGeoJsonProperties constructor ----------------
+
+        [Fact]
+        public void AdditionalProperties_RejectsADeclaredName_AtAssignment()
+        {
+            JsonElement one = JsonDocument.Parse("1").RootElement.Clone();
+            foreach (string name in new[] { "featureType", "reportId" })
+            {
+                var members = new Dictionary<string, JsonElement> { [name] = one };
+                ArgumentException e = Assert.Throws<ArgumentException>(() => new MetarObservationProperties { AdditionalProperties = members });
+                Assert.Contains("'" + name + "'", e.Message);
+            }
+
+            var ok = new MetarObservationProperties { AdditionalProperties = new Dictionary<string, JsonElement> { ["futureMember"] = one } };
+            Assert.Single(ok.AdditionalProperties);
+        }
+
+        [Fact]
+        public void AdditionalProperties_RejectsAnUndefinedValue_AtAssignment()
+        {
+            var members = new Dictionary<string, JsonElement> { ["futureMember"] = default };
+            ArgumentException e = Assert.Throws<ArgumentException>(() => new MetarObservationProperties { AdditionalProperties = members });
+            Assert.Contains("'futureMember'", e.Message);
+        }
+
+        [Fact]
+        public void AdditionalProperties_Getter_ReturnsTheSameReadOnlyView()
+        {
+            var properties = new MetarObservationProperties
+            {
+                AdditionalProperties = new Dictionary<string, JsonElement> { ["futureMember"] = JsonDocument.Parse("true").RootElement.Clone() },
+            };
+
+            Assert.Same(properties.AdditionalProperties, properties.AdditionalProperties);
+            Assert.False(properties.AdditionalProperties is IDictionary<string, JsonElement> d && !d.IsReadOnly);
+        }
+
+        [Fact]
+        public void Reading_ADeclaredName_BindsTheDeclaredMember_NotAdditionalProperties()
+        {
+            string json = JsonSerializer.Serialize(new MetarObservationProperties { ReportId = "R9" });
+            MetarObservationProperties read = JsonSerializer.Deserialize<MetarObservationProperties>(json)!;
+            Assert.Equal("R9", read.ReportId);
+            Assert.Empty(read.AdditionalProperties);
+        }
+
+        [Fact]
+        public void UnknownGeoJsonProperties_Constructor_RejectsAKnownFeatureType_AndANonObjectRaw()
+        {
+            JsonElement obj = JsonDocument.Parse("{}").RootElement.Clone();
+            JsonElement array = JsonDocument.Parse("[]").RootElement.Clone();
+
+            Assert.Throws<ArgumentException>(() => new UnknownGeoJsonProperties("METAR_OBSERVATION", obj));
+            Assert.Throws<ArgumentException>(() => new UnknownGeoJsonProperties("FUTURE_TYPE", array));
+            Assert.Throws<ArgumentException>(() => new UnknownGeoJsonProperties(null, default));
+
+            Assert.Equal("FUTURE_TYPE", new UnknownGeoJsonProperties("FUTURE_TYPE", obj).FeatureType);
+            Assert.Null(new UnknownGeoJsonProperties(null, obj).FeatureType);
+        }
+
+        [Fact]
+        public void UnknownGeoJsonProperties_NonObjectProperties_StillRoundTrip()
+        {
+            const string json = "{\"type\":\"Feature\",\"geometry\":null,\"properties\":[1,2]}";
+            GeoJsonFeatureDto feature = JsonSerializer.Deserialize<GeoJsonFeatureDto>(json)!;
+            Assert.IsType<UnknownGeoJsonProperties>(feature.Properties);
+            Assert.Contains("\"properties\":[1,2]", JsonSerializer.Serialize(feature));
+        }
     }
 }

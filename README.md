@@ -161,7 +161,7 @@ foreach (GeoJsonFeatureDto feature in document.Features)
 }
 ```
 
-`feature.Properties` is the DTO of the feature's `featureType`, chosen while the document is read (no options needed); a `featureType` this version does not know is an `UnknownGeoJsonProperties` that keeps the raw JSON and is written back unchanged. The lists of the DTOs are `IReadOnlyList<T>`, `Type` and `FeatureType` are constants, and members that a DTO does not declare are kept in `AdditionalProperties`.
+`feature.Properties` is the DTO of the feature's `featureType`, chosen while the document is read (no options needed); a `featureType` this version does not know is an `UnknownGeoJsonProperties` that keeps the raw JSON and is written back unchanged. The lists of the DTOs are `IReadOnlyList<T>`, `Type` and `FeatureType` are constants, and members that a properties DTO does not declare are kept in `AdditionalProperties` and written after the declared members (unknown members of the `FeatureCollection` and `Feature` objects are not kept, and byte identity holds only when the unknown members were last).
 
 The `featureType` is also available as an enumeration. New members may be added in any 2.x release, so always write a `default` branch:
 

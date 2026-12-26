@@ -23,18 +23,18 @@ namespace Iwxxm.Net.Reports
             JsonElement root = document.RootElement;
 
             // Anything that is not an object with a featureType string is kept as it is: the library neither rejects
-            // nor drops what it cannot type, so a document read and written again loses nothing.
+            // nor drops what it cannot type: the raw value is written back as it was read.
             if (root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("featureType", out JsonElement featureType)
                 || featureType.ValueKind != JsonValueKind.String)
             {
-                return new UnknownGeoJsonProperties(null, root.Clone());
+                return UnknownGeoJsonProperties.FromDocument(null, root.Clone());
             }
 
             string name = featureType.GetString() ?? string.Empty;
             if (!GeoJsonPropertyTypes.TryFor(name, out Type? dto))
             {
-                return new UnknownGeoJsonProperties(name, root.Clone());
+                return UnknownGeoJsonProperties.FromDocument(name, root.Clone());
             }
 
             return (IGeoJsonProperties)(JsonSerializer.Deserialize(root.GetRawText(), dto!, options)
