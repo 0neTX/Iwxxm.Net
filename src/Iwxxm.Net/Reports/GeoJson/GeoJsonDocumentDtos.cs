@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -17,8 +18,9 @@ namespace Iwxxm.Net.Reports
         public string Type { get; init; } = "FeatureCollection";
 
         /// <summary>The bounding box <c>[minLon, minLat, maxLon, maxLat]</c> in degrees, when requested and known; <c>null</c> otherwise.</summary>
-        [JsonPropertyName("bbox"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public double[]? BoundingBox { get; init; }
+        [JsonPropertyName("bbox"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), JsonConverter(typeof(GeoJsonDoubleListConverter))]
+        public IReadOnlyList<double>? BoundingBox { get => _boundingBox; init => _boundingBox = GeoJsonLists.FreezeOrNull(value, "bbox"); }
+        private IReadOnlyList<double>? _boundingBox;
 
         /// <summary>The report-level metadata: identification, status, usage and, for a SIGWX chart, its vertical bounds.</summary>
         [JsonPropertyName("metadata"), JsonRequired]
@@ -26,7 +28,8 @@ namespace Iwxxm.Net.Reports
 
         /// <summary>The features of the document, in the order of the report.</summary>
         [JsonPropertyName("features"), JsonRequired]
-        public GeoJsonFeatureDto[] Features { get; init; } = System.Array.Empty<GeoJsonFeatureDto>();
+        public IReadOnlyList<GeoJsonFeatureDto> Features { get => _features; init => _features = GeoJsonLists.Freeze(value, "features"); }
+        private IReadOnlyList<GeoJsonFeatureDto> _features = GeoJsonLists.Empty<GeoJsonFeatureDto>();
     }
 
     /// <summary>
