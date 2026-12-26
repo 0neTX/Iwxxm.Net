@@ -26,7 +26,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Identifier of the bulletin that carries the report; absent for a standalone report.</summary>
         [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; init; }
         /// <summary>The level of the maximum wind of the jet stream as reported, in the unit given by <c>coreLevelUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("coreLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? CoreLevel { get; init; }
+        [JsonPropertyName("coreLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? CoreLevel { get; init; }
         /// <summary>Unit of measure of <c>coreLevel</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>coreLevel</c> is.</summary>
         [JsonPropertyName("coreLevelUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? CoreLevelUom { get; init; }
         /// <summary>Vertical reference of <c>coreLevel</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -38,7 +38,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>coreLevel</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("coreLevelFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? CoreLevelFlightLevel { get; init; }
         /// <summary>Maximum wind speed of the jet stream as reported, in the unit given by <c>maxWindSpeedUom</c>.</summary>
-        [JsonPropertyName("maxWindSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? MaxWindSpeed { get; init; }
+        [JsonPropertyName("maxWindSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? MaxWindSpeed { get; init; }
         /// <summary>Unit of measure of <c>maxWindSpeed</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("maxWindSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MaxWindSpeedUom { get; init; }
         /// <summary>Start of the validity period stated by the report; absent when the report does not state it.</summary>
@@ -69,7 +69,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Identifier of the jet stream that the core point belongs to.</summary>
         [JsonPropertyName("parentJetStreamId"), JsonRequired] public string ParentJetStreamId { get; init; } = "";
         /// <summary>The vertical level as reported, in the unit given by <c>levelUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Level { get; init; }
+        [JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Level { get; init; }
         /// <summary>Unit of measure of <c>level</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>level</c> is.</summary>
         [JsonPropertyName("levelUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LevelUom { get; init; }
         /// <summary>Vertical reference of <c>level</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -81,11 +81,11 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>level</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("levelFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LevelFlightLevel { get; init; }
         /// <summary>Wind speed as reported, in the unit given by <c>windSpeedUom</c>.</summary>
-        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? WindSpeed { get; init; }
+        [JsonPropertyName("windSpeed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? WindSpeed { get; init; }
         /// <summary>Unit of measure of <c>windSpeed</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windSpeedUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindSpeedUom { get; init; }
         /// <summary>The level of the 80 kt isotach below the core as reported, in the unit given by <c>lowerIsotachLevelUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("lowerIsotachLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LowerIsotachLevel { get; init; }
+        [JsonPropertyName("lowerIsotachLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? LowerIsotachLevel { get; init; }
         /// <summary>Unit of measure of <c>lowerIsotachLevel</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerIsotachLevel</c> is.</summary>
         [JsonPropertyName("lowerIsotachLevelUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerIsotachLevelUom { get; init; }
         /// <summary>Vertical reference of <c>lowerIsotachLevel</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -97,7 +97,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>lowerIsotachLevel</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("lowerIsotachLevelFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LowerIsotachLevelFlightLevel { get; init; }
         /// <summary>The level of the 80 kt isotach above the core as reported, in the unit given by <c>upperIsotachLevelUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("upperIsotachLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? UpperIsotachLevel { get; init; }
+        [JsonPropertyName("upperIsotachLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? UpperIsotachLevel { get; init; }
         /// <summary>Unit of measure of <c>upperIsotachLevel</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>upperIsotachLevel</c> is.</summary>
         [JsonPropertyName("upperIsotachLevelUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperIsotachLevelUom { get; init; }
         /// <summary>Vertical reference of <c>upperIsotachLevel</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -146,7 +146,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>WMO BUFR numeric code of the type.</summary>
         [JsonPropertyName("typeNumericCode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? TypeNumericCode { get; init; }
         /// <summary>The base of the layer as reported, in the unit given by <c>baseUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("base"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Base { get; init; }
+        [JsonPropertyName("base"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Base { get; init; }
         /// <summary>Unit of measure of <c>base</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>base</c> is.</summary>
         [JsonPropertyName("baseUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BaseUom { get; init; }
         /// <summary>Vertical reference of <c>base</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -158,7 +158,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>base</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("baseFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BaseFlightLevel { get; init; }
         /// <summary>The top of the layer as reported, in the unit given by <c>topUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("top"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Top { get; init; }
+        [JsonPropertyName("top"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Top { get; init; }
         /// <summary>Unit of measure of <c>top</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>top</c> is.</summary>
         [JsonPropertyName("topUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? TopUom { get; init; }
         /// <summary>Vertical reference of <c>top</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -177,7 +177,7 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
         private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
-        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
+        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
         [JsonPropertyName("radiusUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? RadiusUom { get; init; }
         /// <summary>Number of segments of the polygon that approximates the circle.</summary>
@@ -215,7 +215,7 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
         private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
-        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
+        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
         [JsonPropertyName("radiusUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? RadiusUom { get; init; }
         /// <summary>Number of segments of the polygon that approximates the circle.</summary>
@@ -223,7 +223,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Number of <c>gml:PolygonPatch</c> elements of the surface; written only when the surface has more than one.</summary>
         [JsonPropertyName("patchCount"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? PatchCount { get; init; }
         /// <summary>The base of the layer as reported, in the unit given by <c>baseUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("base"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Base { get; init; }
+        [JsonPropertyName("base"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Base { get; init; }
         /// <summary>Unit of measure of <c>base</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>base</c> is.</summary>
         [JsonPropertyName("baseUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BaseUom { get; init; }
         /// <summary>Vertical reference of <c>base</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -235,7 +235,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>base</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("baseFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BaseFlightLevel { get; init; }
         /// <summary>The top of the layer as reported, in the unit given by <c>topUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("top"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Top { get; init; }
+        [JsonPropertyName("top"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Top { get; init; }
         /// <summary>Unit of measure of <c>top</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>top</c> is.</summary>
         [JsonPropertyName("topUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? TopUom { get; init; }
         /// <summary>Vertical reference of <c>top</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -281,7 +281,7 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
         private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
-        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
+        [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
         [JsonPropertyName("radiusUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? RadiusUom { get; init; }
         /// <summary>Number of segments of the polygon that approximates the circle.</summary>
@@ -289,7 +289,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Number of <c>gml:PolygonPatch</c> elements of the surface; written only when the surface has more than one.</summary>
         [JsonPropertyName("patchCount"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? PatchCount { get; init; }
         /// <summary>The base of the layer as reported, in the unit given by <c>baseUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("base"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Base { get; init; }
+        [JsonPropertyName("base"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Base { get; init; }
         /// <summary>Unit of measure of <c>base</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>base</c> is.</summary>
         [JsonPropertyName("baseUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BaseUom { get; init; }
         /// <summary>Vertical reference of <c>base</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -301,7 +301,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>base</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("baseFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BaseFlightLevel { get; init; }
         /// <summary>The top of the layer as reported, in the unit given by <c>topUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("top"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Top { get; init; }
+        [JsonPropertyName("top"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Top { get; init; }
         /// <summary>Unit of measure of <c>top</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>top</c> is.</summary>
         [JsonPropertyName("topUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? TopUom { get; init; }
         /// <summary>Vertical reference of <c>top</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -340,7 +340,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>How <c>level</c> is to be read: the level type of the tropopause, for example a maximum or a minimum.</summary>
         [JsonPropertyName("levelModification"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LevelModification { get; init; }
         /// <summary>The vertical level as reported, in the unit given by <c>levelUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Level { get; init; }
+        [JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Level { get; init; }
         /// <summary>Unit of measure of <c>level</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>level</c> is.</summary>
         [JsonPropertyName("levelUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LevelUom { get; init; }
         /// <summary>Vertical reference of <c>level</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
@@ -379,7 +379,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>How <c>level</c> is to be read: the level type of the tropopause, for example a maximum or a minimum.</summary>
         [JsonPropertyName("levelModification"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LevelModification { get; init; }
         /// <summary>The vertical level as reported, in the unit given by <c>levelUom</c>; absent when not reported.</summary>
-        [JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Level { get; init; }
+        [JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? Level { get; init; }
         /// <summary>Unit of measure of <c>level</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>level</c> is.</summary>
         [JsonPropertyName("levelUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LevelUom { get; init; }
         /// <summary>Vertical reference of <c>level</c> (<c>STD</c>, <c>MSL</c>, <c>SFC</c>, ...); written only when the document states it.</summary>
