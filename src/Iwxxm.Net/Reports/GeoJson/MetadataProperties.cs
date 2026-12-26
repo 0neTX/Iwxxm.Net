@@ -1,6 +1,7 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
@@ -52,7 +53,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>upperElevation</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("upperElevationFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperElevationFlightLevel { get; init; }
         /// <summary>One entry per SIGWX chart of a bulletin; absent when the bulletin has no SIGWX chart.</summary>
-        [JsonPropertyName("sigwxReports"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SigwxReportMetadata[]? SigwxReports { get; init; }
+        [JsonPropertyName("sigwxReports"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<SigwxReportMetadata>? SigwxReports { get => _sigwxReports; init => _sigwxReports = GeoJsonLists.FreezeOrNull(value, "sigwxReports"); }
+        private IReadOnlyList<SigwxReportMetadata>? _sigwxReports;
     }
 
     /// <summary>One entry of <c>metadata.sigwxReports</c>: one SIGWX chart of a bulletin.</summary>

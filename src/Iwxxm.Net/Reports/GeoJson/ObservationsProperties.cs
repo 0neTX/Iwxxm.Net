@@ -1,6 +1,7 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
@@ -55,7 +56,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Unit of measure of <c>windGust</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; init; }
         /// <summary>URIs of the present weather phenomena in the WMO code register.</summary>
-        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; init; }
+        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? PresentWeatherUris { get => _presentWeatherUris; init => _presentWeatherUris = GeoJsonLists.FreezeOrNull(value, "presentWeatherUris"); }
+        private IReadOnlyList<string>? _presentWeatherUris;
     }
 
     /// <summary>GeoJSON properties of featureType SPECI_OBSERVATION.</summary>
@@ -108,7 +110,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Unit of measure of <c>windGust</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("windGustUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? WindGustUom { get; init; }
         /// <summary>URIs of the present weather phenomena in the WMO code register.</summary>
-        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? PresentWeatherUris { get; init; }
+        [JsonPropertyName("presentWeatherUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? PresentWeatherUris { get => _presentWeatherUris; init => _presentWeatherUris = GeoJsonLists.FreezeOrNull(value, "presentWeatherUris"); }
+        private IReadOnlyList<string>? _presentWeatherUris;
     }
 
     /// <summary>GeoJSON properties of featureType TAF_FORECAST.</summary>

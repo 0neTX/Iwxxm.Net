@@ -1,6 +1,7 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
@@ -173,7 +174,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>End of the validity period stated by the report; absent when the report does not state it.</summary>
         [JsonPropertyName("validUntilUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? ValidUntilUtc { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
@@ -210,7 +212,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>WMO BUFR numeric code of the degree.</summary>
         [JsonPropertyName("degreeNumericCode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DegreeNumericCode { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
@@ -275,7 +278,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>WMO BUFR numeric code of the degree.</summary>
         [JsonPropertyName("degreeNumericCode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DegreeNumericCode { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>

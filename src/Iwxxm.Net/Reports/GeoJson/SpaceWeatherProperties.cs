@@ -1,6 +1,7 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
@@ -66,7 +67,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Intensity of the phenomenon as reported.</summary>
         [JsonPropertyName("intensity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Intensity { get; init; }
         /// <summary>URIs of the location indicators the report applies to.</summary>
-        [JsonPropertyName("locationIndicatorUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? LocationIndicatorUris { get; init; }
+        [JsonPropertyName("locationIndicatorUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? LocationIndicatorUris { get => _locationIndicatorUris; init => _locationIndicatorUris = GeoJsonLists.FreezeOrNull(value, "locationIndicatorUris"); }
+        private IReadOnlyList<string>? _locationIndicatorUris;
         /// <summary>The lower vertical limit of the phenomenon as reported, in the unit given by <c>lowerLimitUom</c>; absent when not reported.</summary>
         [JsonPropertyName("lowerLimit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LowerLimit { get; init; }
         /// <summary>Unit of measure of <c>lowerLimit</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerLimit</c> is.</summary>
@@ -92,7 +94,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Flight level of <c>upperLimit</c>, for example <c>FL250</c>; written only for a standard-pressure reference.</summary>
         [JsonPropertyName("upperLimitFlightLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? UpperLimitFlightLevel { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>

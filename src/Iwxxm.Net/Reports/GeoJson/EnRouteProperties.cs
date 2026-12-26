@@ -1,6 +1,7 @@
 // The DTOs are the single source of truth of the GeoJSON property contract (docs/specs/json-schema-upgrade.md, D10).
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Iwxxm.Net.Reports
@@ -67,7 +68,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Unit of measure of <c>speedOfMotion</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("speedOfMotionUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SpeedOfMotionUom { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
@@ -144,7 +146,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Unit of measure of <c>speedOfMotion</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("speedOfMotionUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SpeedOfMotionUom { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
@@ -221,7 +224,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Unit of measure of <c>speedOfMotion</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("speedOfMotionUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SpeedOfMotionUom { get; init; }
         /// <summary>Center of the circle as <c>[longitude, latitude]</c>, in degrees.</summary>
-        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[]? Center { get; init; }
+        [JsonPropertyName("center"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonDoubleListConverter))] public IReadOnlyList<double>? Center { get => _center; init => _center = GeoJsonLists.FreezeOrNull(value, "center"); }
+        private IReadOnlyList<double>? _center;
         /// <summary>Radius of the circle as reported, in the unit given by <c>radiusUom</c>.</summary>
         [JsonPropertyName("radius"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Radius { get; init; }
         /// <summary>Unit of measure of <c>radius</c> as reported (a UCUM code such as <c>km</c>).</summary>
@@ -265,7 +269,8 @@ namespace Iwxxm.Net.Reports
         /// <summary>Unit of measure of <c>surfaceVisibility</c> as reported (a UCUM code).</summary>
         [JsonPropertyName("surfaceVisibilityUom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SurfaceVisibilityUom { get; init; }
         /// <summary>URIs, in the WMO code register, of the causes of the reduced surface visibility.</summary>
-        [JsonPropertyName("surfaceVisibilityCauseUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? SurfaceVisibilityCauseUris { get; init; }
+        [JsonPropertyName("surfaceVisibilityCauseUris"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? SurfaceVisibilityCauseUris { get => _surfaceVisibilityCauseUris; init => _surfaceVisibilityCauseUris = GeoJsonLists.FreezeOrNull(value, "surfaceVisibilityCauseUris"); }
+        private IReadOnlyList<string>? _surfaceVisibilityCauseUris;
         /// <summary>Surface wind direction in degrees, as reported.</summary>
         [JsonPropertyName("surfaceWindDirectionDegrees"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? SurfaceWindDirectionDegrees { get; init; }
         /// <summary>Surface wind speed as reported, in the unit given by <c>surfaceWindSpeedUom</c>.</summary>

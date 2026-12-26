@@ -113,8 +113,9 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
                 return ParseInstant(key, instant);
             }
 
-            if (underlying == typeof(double[]) && value is IEnumerable<double> reals) return reals.ToArray();
-            if (underlying == typeof(string[]) && value is IEnumerable<string?> texts) return texts.ToArray();
+            if (underlying == typeof(IReadOnlyList<double>) && value is IEnumerable<double> reals) return reals.ToArray();
+            if (underlying == typeof(IReadOnlyList<string>) && value is IEnumerable<string?> texts) return texts.ToArray();
+            if (underlying == typeof(IReadOnlyList<SigwxReportMetadata>) && value is IEnumerable<SigwxReportMetadata> reports) return reports.ToArray();
 
             if (target.IsInstanceOfType(value)) return value;
 

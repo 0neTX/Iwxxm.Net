@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -27,9 +28,9 @@ namespace Iwxxm.Net.Tests
 
             GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(ExportedBulletin())!;
 
-            SigwxReportMetadata[] summaries = document.Metadata.SigwxReports!;
+            IReadOnlyList<SigwxReportMetadata> summaries = document.Metadata.SigwxReports!;
             Assert.NotNull(summaries);
-            Assert.Equal(charts.Length, summaries.Length);
+            Assert.Equal(charts.Length, summaries.Count);
             for (int i = 0; i < charts.Length; i++)
             {
                 Assert.Equal(charts[i].Id, summaries[i].Id);

@@ -131,7 +131,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         /// For a bulletin that contains SIGWX charts (a bulletin has no vertical extent of its own), one summary per chart:
         /// its identifier, validity period and vertical bounds. Null when the bulletin has no SIGWX chart.
         /// </summary>
-        private static SigwxReportMetadata[]? SigwxSummaries(MeteorologicalBulletin bulletin)
+        private static IReadOnlyList<SigwxReportMetadata>? SigwxSummaries(MeteorologicalBulletin bulletin)
         {
             var summaries = new List<SigwxReportMetadata>();
             foreach (IwxxmReport member in bulletin.Reports)
