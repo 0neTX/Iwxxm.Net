@@ -11,8 +11,8 @@ namespace Iwxxm.Net.Reports
     public sealed class TcObservationProperties : IGeoJsonProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_OBSERVATION")]
-        public string FeatureType { get; init; } = "TC_OBSERVATION";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_OBSERVATION")]
+        public string FeatureType { get => "TC_OBSERVATION"; private set => GeoJsonConstants.Check("featureType", "TC_OBSERVATION", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -44,8 +44,8 @@ namespace Iwxxm.Net.Reports
     public sealed class TcForecastProperties : IGeoJsonProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_FORECAST")]
-        public string FeatureType { get; init; } = "TC_FORECAST";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_FORECAST")]
+        public string FeatureType { get => "TC_FORECAST"; private set => GeoJsonConstants.Check("featureType", "TC_FORECAST", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -75,8 +75,8 @@ namespace Iwxxm.Net.Reports
     public sealed class TcCumulonimbusCloudProperties : IGeoJsonProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_CUMULONIMBUS_CLOUD")]
-        public string FeatureType { get; init; } = "TC_CUMULONIMBUS_CLOUD";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_CUMULONIMBUS_CLOUD")]
+        public string FeatureType { get => "TC_CUMULONIMBUS_CLOUD"; private set => GeoJsonConstants.Check("featureType", "TC_CUMULONIMBUS_CLOUD", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -135,8 +135,8 @@ namespace Iwxxm.Net.Reports
     public sealed class TcTrackProperties : IGeoJsonProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("TC_TRACK")]
-        public string FeatureType { get; init; } = "TC_TRACK";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TC_TRACK")]
+        public string FeatureType { get => "TC_TRACK"; private set => GeoJsonConstants.Check("featureType", "TC_TRACK", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }

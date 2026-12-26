@@ -11,8 +11,8 @@ namespace Iwxxm.Net.Reports
     public sealed class SpaceWeatherAnalysisNilProperties : IGeoJsonProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPACE_WEATHER_ANALYSIS_NIL")]
-        public string FeatureType { get; init; } = "SPACE_WEATHER_ANALYSIS_NIL";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SPACE_WEATHER_ANALYSIS_NIL")]
+        public string FeatureType { get => "SPACE_WEATHER_ANALYSIS_NIL"; private set => GeoJsonConstants.Check("featureType", "SPACE_WEATHER_ANALYSIS_NIL", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -42,8 +42,8 @@ namespace Iwxxm.Net.Reports
     public sealed class SpaceWeatherRegionProperties : IGeoJsonProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonRequired, GeoJsonConst("SPACE_WEATHER_REGION")]
-        public string FeatureType { get; init; } = "SPACE_WEATHER_REGION";
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SPACE_WEATHER_REGION")]
+        public string FeatureType { get => "SPACE_WEATHER_REGION"; private set => GeoJsonConstants.Check("featureType", "SPACE_WEATHER_REGION", value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }

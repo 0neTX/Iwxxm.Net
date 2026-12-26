@@ -46,7 +46,20 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Serialization
                     throw new InvalidOperationException($"'{key}' is not a property of {type.Name}: the GeoJSON contract does not declare it.");
                 }
 
-                property.SetValue(instance, Convert(value, property.PropertyType, key));
+                object converted = Convert(value, property.PropertyType, key);
+                if (property.GetSetMethod() == null)
+                {
+                    // A constant member (type, featureType) has no setter: the entry must agree with the DTO.
+                    if (!Equals(property.GetValue(instance), converted))
+                    {
+                        throw new InvalidOperationException($"'{key}' of {type.Name} is the constant '{property.GetValue(instance)}', not '{converted}'.");
+                    }
+                }
+                else
+                {
+                    property.SetValue(instance, converted);
+                }
+
                 bound.Add(key);
             }
 

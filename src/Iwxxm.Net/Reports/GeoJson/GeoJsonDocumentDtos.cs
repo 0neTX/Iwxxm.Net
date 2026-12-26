@@ -14,8 +14,8 @@ namespace Iwxxm.Net.Reports
     public sealed class GeoJsonFeatureCollectionDto
     {
         /// <summary>The GeoJSON object type; always <c>FeatureCollection</c>.</summary>
-        [JsonPropertyName("type"), JsonRequired, GeoJsonConst("FeatureCollection")]
-        public string Type { get; init; } = "FeatureCollection";
+        [JsonPropertyName("type"), JsonInclude, JsonRequired, GeoJsonConst("FeatureCollection")]
+        public string Type { get => "FeatureCollection"; private set => GeoJsonConstants.Check("type", "FeatureCollection", value); }
 
         /// <summary>The bounding box <c>[minLon, minLat, maxLon, maxLat]</c> in degrees, when requested and known; <c>null</c> otherwise.</summary>
         [JsonPropertyName("bbox"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), JsonConverter(typeof(GeoJsonDoubleListConverter))]
@@ -40,8 +40,8 @@ namespace Iwxxm.Net.Reports
     public sealed class GeoJsonFeatureDto
     {
         /// <summary>The GeoJSON object type; always <c>Feature</c>.</summary>
-        [JsonPropertyName("type"), JsonRequired, GeoJsonConst("Feature")]
-        public string Type { get; init; } = "Feature";
+        [JsonPropertyName("type"), JsonInclude, JsonRequired, GeoJsonConst("Feature")]
+        public string Type { get => "Feature"; private set => GeoJsonConstants.Check("type", "Feature", value); }
 
         /// <summary>The identifier of the feature (the <c>gml:id</c> of its source element); <c>null</c> when the source has none.</summary>
         [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

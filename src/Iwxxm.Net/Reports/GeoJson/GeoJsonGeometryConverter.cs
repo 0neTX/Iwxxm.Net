@@ -22,7 +22,14 @@ namespace Iwxxm.Net.Reports
             }
 
             Type target = TypeOf(type.GetString() ?? string.Empty);
-            return (GeoJsonGeometryDto)JsonSerializer.Deserialize(root.GetRawText(), target, options)!;
+            try
+            {
+                return (GeoJsonGeometryDto)JsonSerializer.Deserialize(root.GetRawText(), target, options)!;
+            }
+            catch (JsonException error)
+            {
+                throw new JsonException("The members of the GeoJSON geometry of type '" + type.GetString() + "' are not those of that type: " + error.Message, error);
+            }
         }
 
         private static Type TypeOf(string type)
