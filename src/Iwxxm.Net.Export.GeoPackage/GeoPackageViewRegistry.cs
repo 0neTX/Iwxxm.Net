@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Iwxxm.Net.Reports;
 
 namespace Iwxxm.Net.Export.GeoPackage
 {
@@ -43,12 +44,12 @@ namespace Iwxxm.Net.Export.GeoPackage
             var views = new List<GeoPackageViewDefinition>();
 
             // WAFS significant weather (SIGWX)
-            views.Add(new GeoPackageViewBuilder("jetstream_axes", "SIGWX jet stream axes (lines)", Lines, LineType, "JETSTREAM")
+            views.Add(new GeoPackageViewBuilder("jetstream_axes", "SIGWX jet stream axes (lines)", Lines, LineType, NameOf(GeoJsonFeatureType.Jetstream))
                 .Vertical("coreLevel", "Core level")
                 .Speed("maxWindSpeed", "Max wind speed")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("jetstream_symbols", "SIGWX jet stream wind symbols at the core points (points)", Points, PointType, "JETSTREAM_CORE_POINT")
+            views.Add(new GeoPackageViewBuilder("jetstream_symbols", "SIGWX jet stream wind symbols at the core points (points)", Points, PointType, NameOf(GeoJsonFeatureType.JetstreamCorePoint))
                 .Text("parentJetStreamId", "Jet stream ID", "Identifier of the jet stream the symbol belongs to (feature_id of its axis)")
                 .Vertical("level", "Level")
                 .Speed("windSpeed", "Wind speed")
@@ -56,7 +57,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Vertical("upperIsotachLevel", "Upper isotach")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("clouds", "SIGWX cloud areas (polygons)", Polygons, PolygonType, "CLOUD")
+            views.Add(new GeoPackageViewBuilder("clouds", "SIGWX cloud areas (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.Cloud))
                 .Text("cloudAmountUri", "Amount URI", "Code list URI of the cloud amount (distribution)")
                 .Text("distributionCode", "Distribution", "Name of the cloud distribution code, for example OCNL or FRQ; Unknown when not reported")
                 .Integer("distributionNumericCode", "Distribution number", "WMO numeric code of the cloud distribution")
@@ -68,7 +69,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Surface(severalPatches: true)
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("turbulence", "SIGWX turbulence areas (polygons)", Polygons, PolygonType, "TURBULENCE")
+            views.Add(new GeoPackageViewBuilder("turbulence", "SIGWX turbulence areas (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.Turbulence))
                 .Text("degreeUri", "Degree URI", "Code list URI of the turbulence degree")
                 .Text("degree", "Degree code", "Name of the turbulence degree code, for example MODERATE or SEVERE; Unknown when not reported")
                 .Integer("degreeNumericCode", "Degree number", "WMO numeric code of the turbulence degree")
@@ -77,7 +78,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Surface(severalPatches: true)
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("icing", "SIGWX airframe icing areas (polygons)", Polygons, PolygonType, "AIRFRAME_ICING")
+            views.Add(new GeoPackageViewBuilder("icing", "SIGWX airframe icing areas (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.AirframeIcing))
                 .Text("degreeUri", "Degree URI", "Code list URI of the icing degree")
                 .Text("degree", "Degree code", "Name of the icing degree code, for example MODERATE or SEVERE; Unknown when not reported")
                 .Integer("degreeNumericCode", "Degree number", "WMO numeric code of the icing degree")
@@ -86,20 +87,20 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Surface(severalPatches: true)
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tropopause_contours", "SIGWX tropopause height contours (polygons)", Polygons, PolygonType, "TROPOPAUSE_CONTOUR")
+            views.Add(new GeoPackageViewBuilder("tropopause_contours", "SIGWX tropopause height contours (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.TropopauseContour))
                 .Text("levelModification", "Level modification", "How the level is to be read: the level type of the tropopause (for example a maximum or a minimum)")
                 .Vertical("level", "Level")
                 .DroppedInteriorRings()
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tropopause_spot_heights", "SIGWX tropopause spot heights (points)", Points, PointType, "TROPOPAUSE_SPOT_HEIGHT")
+            views.Add(new GeoPackageViewBuilder("tropopause_spot_heights", "SIGWX tropopause spot heights (points)", Points, PointType, NameOf(GeoJsonFeatureType.TropopauseSpotHeight))
                 .Text("levelModification", "Level modification", "How the level is to be read: the level type of the tropopause (for example a maximum or a minimum)")
                 .Vertical("level", "Level")
                 .Build());
 
             // One view for the three families that emit VOLCANO (SIGWX, QVACI, Volcanic Ash Advisory): the keys of the three are the columns,
             // and a family leaves the ones it does not report NULL. A Volcanic Ash Advisory gives the elevation as a length, the others as a vertical limit.
-            views.Add(new GeoPackageViewBuilder("volcanoes", "Volcano positions of SIGWX, volcanic ash concentration (QVACI) and volcanic ash advisory reports (points)", Points, PointType, "VOLCANO")
+            views.Add(new GeoPackageViewBuilder("volcanoes", "Volcano positions of SIGWX, volcanic ash concentration (QVACI) and volcanic ash advisory reports (points)", Points, PointType, NameOf(GeoJsonFeatureType.Volcano))
                 .Text("name", "Volcano name", "Name of the volcano")
                 .Text("iavceiNumber", "IAVCEI number", "IAVCEI number of the volcano, as text")
                 .Text("activityStatus", "Activity status", "Activity status of the volcano (QVACI), for example Erupting")
@@ -109,23 +110,23 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Text("advisoryNumber", "Advisory number", "Number of the advisory")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tropical_cyclones", "SIGWX tropical cyclone positions (points)", Points, PointType, "TROPICAL_CYCLONE")
+            views.Add(new GeoPackageViewBuilder("tropical_cyclones", "SIGWX tropical cyclone positions (points)", Points, PointType, NameOf(GeoJsonFeatureType.TropicalCyclone))
                 .Text("name", "Cyclone name", "Name of the tropical cyclone")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("sandstorms", "SIGWX sandstorm positions (points)", Points, PointType, "SANDSTORM")
+            views.Add(new GeoPackageViewBuilder("sandstorms", "SIGWX sandstorm positions (points)", Points, PointType, NameOf(GeoJsonFeatureType.Sandstorm))
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("radiation_incidents", "SIGWX radiation incident positions (points)", Points, PointType, "RADIATION_INCIDENT")
+            views.Add(new GeoPackageViewBuilder("radiation_incidents", "SIGWX radiation incident positions (points)", Points, PointType, NameOf(GeoJsonFeatureType.RadiationIncident))
                 .Text("siteName", "Site name", "Name of the site of the incident")
                 .Build());
 
             // SIGMET and AIRMET
-            views.Add(VolumeView("sigmet_volumes", "SIGMET phenomenon volumes, evolving and forecast (polygons)", "SIGMET_EVOLVING_VOLUME", "SIGMET_FORECAST_VOLUME")
+            views.Add(VolumeView("sigmet_volumes", "SIGMET phenomenon volumes, evolving and forecast (polygons)", NameOf(GeoJsonFeatureType.SigmetEvolvingVolume), NameOf(GeoJsonFeatureType.SigmetForecastVolume))
                 .Surface()
                 .Build());
 
-            views.Add(VolumeView("airmet_volumes", "AIRMET phenomenon volumes (polygons)", "AIRMET_EVOLVING_VOLUME")
+            views.Add(VolumeView("airmet_volumes", "AIRMET phenomenon volumes (polygons)", NameOf(GeoJsonFeatureType.AirmetEvolvingVolume))
                 .Vertical("cloudBase", "Cloud base")
                 .Vertical("cloudTop", "Cloud top")
                 .Flag("cloudTopAbove", "Cloud top above", "Whether the cloud top is above the stated level")
@@ -136,21 +137,21 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Surface()
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("erupting_volcanoes", "Erupting volcano of a SIGMET (points)", Points, PointType, "ERUPTING_VOLCANO")
+            views.Add(new GeoPackageViewBuilder("erupting_volcanoes", "Erupting volcano of a SIGMET (points)", Points, PointType, NameOf(GeoJsonFeatureType.EruptingVolcano))
                 .Text("name", "Volcano name", "Name of the volcano")
                 .Text("iavceiNumber", "IAVCEI number", "IAVCEI number of the volcano, as text")
                 .Text("firDesignator", "FIR", "Designator of the flight information region the SIGMET is issued for")
                 .Text("sequenceNumber", "Sequence number", "Sequence number of the SIGMET")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tropical_cyclone_centres", "Tropical cyclone centres of SIGMET and AIRMET volumes (points)", Points, PointType, "TROPICAL_CYCLONE_CENTRE")
+            views.Add(new GeoPackageViewBuilder("tropical_cyclone_centres", "Tropical cyclone centres of SIGMET and AIRMET volumes (points)", Points, PointType, NameOf(GeoJsonFeatureType.TropicalCycloneCentre))
                 .Text("firDesignator", "FIR", "Designator of the flight information region the report is issued for")
                 .Text("sequenceNumber", "Sequence number", "Sequence number of the report")
                 .Text("phenomenonUri", "Phenomenon URI", "Code list URI of the phenomenon")
                 .Build());
 
             // Volcanic ash, tropical cyclone and space weather advisories
-            views.Add(new GeoPackageViewBuilder("vona_volcanoes", "VONA volcano positions (points)", Points, PointType, "VONA_VOLCANO")
+            views.Add(new GeoPackageViewBuilder("vona_volcanoes", "VONA volcano positions (points)", Points, PointType, NameOf(GeoJsonFeatureType.VonaVolcano))
                 .Text("name", "Volcano name", "Name of the volcano")
                 .Text("iavceiNumber", "IAVCEI number", "IAVCEI number of the volcano, as text")
                 .Text("activityStatus", "Activity status", "Activity status of the volcano, for example Erupting")
@@ -161,7 +162,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Vertical("ashCloudElevation", "Ash elevation")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("ash_concentration_clouds", "QVACI volcanic ash concentration clouds (polygons)", Polygons, PolygonType, "ASH_CONCENTRATION_CLOUD")
+            views.Add(new GeoPackageViewBuilder("ash_concentration_clouds", "QVACI volcanic ash concentration clouds (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.AshConcentrationCloud))
                 .Real("ashDensityEqualsOrExceedsMgPerM3", "Ash density (mg/m3)", "Ash density, in mg/m3, that the concentration equals or exceeds")
                 .Vertical("lowerLimit", "Lower limit")
                 .Vertical("upperLimit", "Upper limit")
@@ -170,7 +171,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .DroppedInteriorRings()
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("vaa_ash_clouds", "Volcanic ash advisory observed and forecast ash clouds (polygons)", Polygons, PolygonType, "OBSERVED_ASH_CLOUD", "FORECAST_ASH_CLOUD")
+            views.Add(new GeoPackageViewBuilder("vaa_ash_clouds", "Volcanic ash advisory observed and forecast ash clouds (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.ObservedAshCloud), NameOf(GeoJsonFeatureType.ForecastAshCloud))
                 .Text("advisoryNumber", "Advisory number", "Number of the advisory")
                 .Instant("phenomenonTimeUtc", "Phenomenon time", "Time the ash cloud is observed or forecast for")
                 .Text("status", "Ash status", "Status of the ash conditions, for example PROVIDED")
@@ -181,7 +182,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Surface()
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tca_positions", "Tropical cyclone advisory observed and forecast centres (points)", Points, PointType, "TC_OBSERVATION", "TC_FORECAST")
+            views.Add(new GeoPackageViewBuilder("tca_positions", "Tropical cyclone advisory observed and forecast centres (points)", Points, PointType, NameOf(GeoJsonFeatureType.TcObservation), NameOf(GeoJsonFeatureType.TcForecast))
                 .Text("cycloneName", "Cyclone name", "Name of the tropical cyclone")
                 .Text("advisoryNumber", "Advisory number", "Number of the advisory")
                 .Instant("phenomenonTimeUtc", "Phenomenon time", "Time the centre is observed or forecast for")
@@ -189,7 +190,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Real("centralPressureHpa", "Central pressure (hPa)", "Central pressure in hPa; observations only")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tca_cumulonimbus_clouds", "Tropical cyclone advisory cumulonimbus areas (polygons)", Polygons, PolygonType, "TC_CUMULONIMBUS_CLOUD")
+            views.Add(new GeoPackageViewBuilder("tca_cumulonimbus_clouds", "Tropical cyclone advisory cumulonimbus areas (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.TcCumulonimbusCloud))
                 .Text("cycloneName", "Cyclone name", "Name of the tropical cyclone")
                 .Text("advisoryNumber", "Advisory number", "Number of the advisory")
                 .Vertical("lowerLimit", "Lower limit")
@@ -197,12 +198,12 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Surface()
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("tca_tracks", "Tropical cyclone advisory tracks through the observed and forecast centres (lines)", Lines, LineType, "TC_TRACK")
+            views.Add(new GeoPackageViewBuilder("tca_tracks", "Tropical cyclone advisory tracks through the observed and forecast centres (lines)", Lines, LineType, NameOf(GeoJsonFeatureType.TcTrack))
                 .Text("cycloneName", "Cyclone name", "Name of the tropical cyclone")
                 .Text("advisoryNumber", "Advisory number", "Number of the advisory")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("space_weather_regions", "Space weather advisory regions (polygons)", Polygons, PolygonType, "SPACE_WEATHER_REGION")
+            views.Add(new GeoPackageViewBuilder("space_weather_regions", "Space weather advisory regions (polygons)", Polygons, PolygonType, NameOf(GeoJsonFeatureType.SpaceWeatherRegion))
                 .Text("issuingSwxcName", "Issuing centre", "Name of the issuing space weather centre")
                 .Text("advisoryNumber", "Advisory number", "Number of the advisory")
                 .Text("timeIndicator", "Time indicator", "OBSERVATION or FORECAST")
@@ -215,7 +216,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Build());
 
             // Aerodrome reports (only those that have an aerodrome position)
-            views.Add(new GeoPackageViewBuilder("aerodrome_observations", "METAR and SPECI observations at an aerodrome position (points)", Points, PointType, "METAR_OBSERVATION", "SPECI_OBSERVATION")
+            views.Add(new GeoPackageViewBuilder("aerodrome_observations", "METAR and SPECI observations at an aerodrome position (points)", Points, PointType, NameOf(GeoJsonFeatureType.MetarObservation), NameOf(GeoJsonFeatureType.SpeciObservation))
                 .Text("aerodromeDesignator", "Aerodrome", "ICAO designator of the aerodrome")
                 .Text("aerodromeName", "Aerodrome name", "Name of the aerodrome")
                 .Instant("observationTimeUtc", "Observation time", "Time of the observation")
@@ -232,7 +233,7 @@ namespace Iwxxm.Net.Export.GeoPackage
                 .Json("presentWeatherUris", "Present weather", "Code list URIs of the present weather")
                 .Build());
 
-            views.Add(new GeoPackageViewBuilder("taf_forecasts", "Aerodrome forecasts (TAF) at an aerodrome position (points)", Points, PointType, "TAF_FORECAST")
+            views.Add(new GeoPackageViewBuilder("taf_forecasts", "Aerodrome forecasts (TAF) at an aerodrome position (points)", Points, PointType, NameOf(GeoJsonFeatureType.TafForecast))
                 .Text("aerodromeDesignator", "Aerodrome", "ICAO designator of the aerodrome")
                 .Text("aerodromeName", "Aerodrome name", "Name of the aerodrome")
                 .Flag("isCancelReport", "Cancellation", "Whether the report cancels an earlier forecast")
@@ -248,6 +249,9 @@ namespace Iwxxm.Net.Export.GeoPackage
         }
 
         // The keys that AddVolumeFeatures of the SIGMET and AIRMET builder writes for a phenomenon volume.
+        /// <summary>The wire name of a feature type, so a view never repeats the string of the contract.</summary>
+        private static string NameOf(GeoJsonFeatureType featureType) => GeoJsonFeatureTypes.ToName(featureType);
+
         private static GeoPackageViewBuilder VolumeView(string shortName, string description, params string[] featureTypes) =>
             new GeoPackageViewBuilder(shortName, description, Polygons, PolygonType, featureTypes)
                 .Text("firDesignator", "FIR", "Designator of the flight information region the report is issued for")
