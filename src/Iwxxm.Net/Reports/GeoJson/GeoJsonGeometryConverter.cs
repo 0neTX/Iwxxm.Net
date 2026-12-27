@@ -24,7 +24,7 @@ namespace Iwxxm.Net.Reports
             Type target = TypeOf(type.GetString() ?? string.Empty);
             try
             {
-                return (GeoJsonGeometryDto)JsonSerializer.Deserialize(root.GetRawText(), target, options)!;
+                return (GeoJsonGeometryDto)JsonSerializer.Deserialize(root, target, options)!;
             }
             catch (JsonException error)
             {

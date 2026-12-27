@@ -73,6 +73,7 @@ namespace Iwxxm.Net
         // =====================================================================
 
         /// <summary>Validates and parses a stream containing any IWXXM 2025-2 report or bulletin.</summary>
+        /// <remarks>The stream is read from its current position to its end and is not disposed: the caller owns it and should dispose it (for example with a <c>using</c> declaration). A file overload opens and disposes its own stream.</remarks>
         public Result<IwxxmDocument> Process(Stream xmlStream)
         {
             if (xmlStream == null)
@@ -82,6 +83,7 @@ namespace Iwxxm.Net
         }
 
         /// <summary>Validates and unwraps a <c>collect:MeteorologicalBulletin</c> stream.</summary>
+        /// <remarks>The stream is read from its current position to its end and is not disposed: the caller owns it and should dispose it (for example with a <c>using</c> declaration). A file overload opens and disposes its own stream.</remarks>
         public Result<MeteorologicalBulletin> ProcessBulletin(Stream xmlStream) => AsBulletin(Process(xmlStream));
 
         /// <summary>Validates and parses already-decoded XML text.</summary>
@@ -159,6 +161,7 @@ namespace Iwxxm.Net
         // =====================================================================
 
         /// <summary>Validates and parses any IWXXM 2025-2 report or bulletin from a stream using <see cref="Default"/>.</summary>
+        /// <remarks>The stream is read from its current position to its end and is not disposed: the caller owns it and should dispose it (for example with a <c>using</c> declaration). A file overload opens and disposes its own stream.</remarks>
         public static Result<IwxxmDocument> Parse(Stream xmlStream) => Default.Process(xmlStream);
 
         /// <summary>Validates and parses any IWXXM 2025-2 report or bulletin from an XML string using <see cref="Default"/>.</summary>
@@ -180,6 +183,7 @@ namespace Iwxxm.Net
             where TDocument : IwxxmDocument => Default.ProcessFileAs<TDocument>(filePath);
 
         /// <summary>Unwraps a <c>collect:MeteorologicalBulletin</c> stream using <see cref="Default"/>.</summary>
+        /// <remarks>The stream is read from its current position to its end and is not disposed: the caller owns it and should dispose it (for example with a <c>using</c> declaration). A file overload opens and disposes its own stream.</remarks>
         public static Result<MeteorologicalBulletin> ParseBulletin(Stream xmlStream) => Default.ProcessBulletin(xmlStream);
 
         /// <summary>Unwraps a <c>collect:MeteorologicalBulletin</c> XML string using <see cref="Default"/>.</summary>

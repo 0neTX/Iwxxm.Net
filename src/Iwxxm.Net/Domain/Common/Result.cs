@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace Iwxxm.Net
@@ -119,7 +120,7 @@ namespace Iwxxm.Net
         /// <summary>Gets the value when the result succeeded.</summary>
         /// <param name="value">The value on success; <c>default</c> on failure.</param>
         /// <returns><c>true</c> when the result succeeded.</returns>
-        public bool TryGetValue(out T value)
+        public bool TryGetValue([MaybeNullWhen(false)] out T value)
         {
             value = IsSuccess ? _value! : default!;
             return IsSuccess;

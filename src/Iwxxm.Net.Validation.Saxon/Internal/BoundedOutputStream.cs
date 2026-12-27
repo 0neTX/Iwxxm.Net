@@ -9,7 +9,7 @@ namespace Iwxxm.Net.Validation.Saxon.Internal
     /// write that crosses the limit throws <see cref="OutputLimitExceededException"/> and the transform is abandoned.
     /// </summary>
     /// <remarks>
-    /// Intentional copy: this type exists twice, here and in <c>Iwxxm.Net/Infrastructure/Validation/BoundedOutputStream.cs</c>. The Saxon package references only the public API of the core and its internals are not visible to it (and must stay non-public), so it carries its own copy.
+    /// Intentional copy: this type exists twice, here and in <c>Iwxxm.Net/Infrastructure/Validation/BoundedOutputStream.cs</c>. The core type is internal and stays non-public, so the Saxon package carries its own copy instead of sharing it through InternalsVisibleTo (the add-on uses the core internals only for the secure XML reader).
     /// Keep both copies in sync when changing either one.
     /// </remarks>
     internal sealed class BoundedOutputStream : Stream
