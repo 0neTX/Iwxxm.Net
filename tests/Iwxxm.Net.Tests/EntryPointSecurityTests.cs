@@ -128,6 +128,8 @@ namespace Iwxxm.Net.Tests
             Assert.IsType<Metar>(IwxxmParser.ParseFileAs<Metar>(metarPath).Value);
             Assert.Equal("IWXXM-UNEXPECTED-REPORT-TYPE", Assert.Single(IwxxmParser.ParseAs<Taf>(metar).Errors).Code);
             Assert.IsType<Metar>(parser.ProcessAs<Metar>(Open(metarPath)).Value);
+            Assert.IsType<Metar>(parser.ProcessAs<Metar>(new StringReader(metar)).Value);
+            Assert.Equal("IWXXM-UNEXPECTED-REPORT-TYPE", Assert.Single(parser.ProcessAs<Taf>(new StringReader(metar)).Errors).Code);
             Assert.IsType<Metar>(parser.ProcessFileAs<Metar>(metarPath).Value);
 
             Assert.True(IwxxmParser.ParseBulletin(Open(bulletinPath)).IsSuccess);
@@ -142,6 +144,8 @@ namespace Iwxxm.Net.Tests
             Assert.Equal(fromStream, IwxxmParser.ParseFileToGeoJson(metarPath).Value);
             Assert.Equal(fromStream, parser.ProcessToGeoJson(Open(metarPath)).Value);
             Assert.Equal(fromStream, parser.ProcessToGeoJson(metar).Value);
+            Assert.Equal(fromStream, parser.ProcessToGeoJson(new StringReader(metar)).Value);
+            Assert.Equal(parser.ProcessToCsv(metar).Value, parser.ProcessToCsv(new StringReader(metar)).Value);
             Assert.Equal(fromStream, parser.ProcessFileToGeoJson(metarPath).Value);
             Assert.Equal(fromStream, IwxxmGeoJsonExporter.ToGeoJson(IwxxmParser.Parse(metar).Value).Value);
             Assert.Equal(fromStream, IwxxmGeoJsonExporter.Default.Export(IwxxmParser.Parse(metar).Value).Value);

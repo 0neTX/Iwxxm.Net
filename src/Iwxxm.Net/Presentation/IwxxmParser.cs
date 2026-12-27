@@ -114,6 +114,11 @@ namespace Iwxxm.Net
             where TDocument : IwxxmDocument =>
             CastReportResult<TDocument>(Process(xmlStream));
 
+        /// <summary>Validates and parses already-decoded XML text expecting the aggregate type <typeparamref name="TDocument"/>.</summary>
+        public Result<TDocument> ProcessAs<TDocument>(TextReader xmlText)
+            where TDocument : IwxxmDocument =>
+            CastReportResult<TDocument>(Process(xmlText));
+
         /// <summary>Validates and parses an XML string expecting the aggregate type <typeparamref name="TDocument"/>.</summary>
         public Result<TDocument> ProcessAs<TDocument>(string xmlContent)
             where TDocument : IwxxmDocument =>
@@ -136,6 +141,10 @@ namespace Iwxxm.Net
         public Result<string> ProcessToGeoJson(Stream xmlStream, GeoJsonExportOptions? options = null) =>
             ExportResult(Process(xmlStream), doc => _geoJsonExporter.Export(doc, options));
 
+        /// <summary>Validates, parses and exports already-decoded XML text to an RFC 7946 GeoJSON <c>FeatureCollection</c>.</summary>
+        public Result<string> ProcessToGeoJson(TextReader xmlText, GeoJsonExportOptions? options = null) =>
+            ExportResult(Process(xmlText), doc => _geoJsonExporter.Export(doc, options));
+
         /// <summary>Validates, parses and exports a document from an XML string to an RFC 7946 GeoJSON <c>FeatureCollection</c>.</summary>
         public Result<string> ProcessToGeoJson(string xmlContent, GeoJsonExportOptions? options = null) =>
             ExportResult(Process(xmlContent), doc => _geoJsonExporter.Export(doc, options));
@@ -147,6 +156,10 @@ namespace Iwxxm.Net
         /// <summary>Validates, parses and exports a document from a stream to an RFC 4180 CSV string.</summary>
         public Result<string> ProcessToCsv(Stream xmlStream, CsvExportOptions? options = null) =>
             ExportResult(Process(xmlStream), doc => _csvExporter.Export(doc, options));
+
+        /// <summary>Validates, parses and exports already-decoded XML text to an RFC 4180 CSV string.</summary>
+        public Result<string> ProcessToCsv(TextReader xmlText, CsvExportOptions? options = null) =>
+            ExportResult(Process(xmlText), doc => _csvExporter.Export(doc, options));
 
         /// <summary>Validates, parses and exports a document from an XML string to an RFC 4180 CSV string.</summary>
         public Result<string> ProcessToCsv(string xmlContent, CsvExportOptions? options = null) =>

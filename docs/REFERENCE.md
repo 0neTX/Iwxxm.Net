@@ -383,7 +383,11 @@ What the file shows (official XSD, built-in Schematron subset, `Iwxxm.Net.Valida
 
 ## GeoJSON export in detail
 
-`IwxxmParser.ParseFileToGeoJson` and `IwxxmGeoJsonExporter.ToGeoJson` convert any `IwxxmDocument` into an RFC 7946 `FeatureCollection`. Both return a `Result<string>`: an exporter failure is a `GEOJSON-EXPORT-ERROR` value (located at the document id), like every other failure; only a `null` document passed to `IwxxmGeoJsonExporter` throws (`ArgumentNullException`). The `*ToGeoJson` members of the parser reuse the exporter facade, so there is one definition of an export failure:
+`IwxxmParser.ParseFileToGeoJson` and `IwxxmGeoJsonExporter.ToGeoJson` convert any `IwxxmDocument` into an RFC 7946 `FeatureCollection`. Both return a `Result<string>`: an exporter failure is a `GEOJSON-EXPORT-ERROR` value (located at the document id), like every other failure; only a `null` document passed to `IwxxmGeoJsonExporter` throws (`ArgumentNullException`). The `*ToGeoJson` members of the parser reuse the exporter facade, so there is one definition of an export failure.
+
+The instance facade `IwxxmParser.Default` (or the one `IwxxmParserBuilder` returns) takes a `Stream`, a `string`, a `TextReader` (already-decoded text: the declared encoding is ignored, and the reader is not disposed) or a file path in `Process`, `ProcessAs<T>`, `ProcessBulletin`, `ProcessToGeoJson` and `ProcessToCsv` (`ProcessFile*` for the path). The static `Parse*` helpers have no `TextReader` overload.
+
+The export has these rules:
 
 - GML `[latitude, longitude]` is swapped to RFC 7946 section 3.1.1 `[longitude, latitude]`.
 - Polygon interior holes (`GeoPolygon.InteriorRings`) are written as additional linear rings.

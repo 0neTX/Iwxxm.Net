@@ -125,6 +125,15 @@ RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
          print "Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $raw, exactly the version packed with it\n";' \
         /workspace/artifacts/Iwxxm.Net.Export.GeoPackage.${PACKAGE_VERSION}.nupkg ${PACKAGE_VERSION}
 
+# Guard: the Saxon add-on reads internals of the core too, so its dependency on Iwxxm.Net must also be exactly [version]
+RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
+        'unzip $ARGV[0] => \my $nuspec, Name => "Iwxxm.Net.Validation.Saxon.nuspec" or die "nuspec not found: $UnzipError\n"; \
+         $nuspec =~ /<dependency\s+id="Iwxxm\.Net"\s+version="([^"]*)"/ or die "ERROR: no version on the Iwxxm.Net dependency\n"; \
+         my $raw = $1; \
+         $raw eq "[$ARGV[1]]" or die "ERROR: Iwxxm.Net.Validation.Saxon depends on Iwxxm.Net $raw, not on exactly [$ARGV[1]], the version packed with it\n"; \
+         print "Iwxxm.Net.Validation.Saxon depends on Iwxxm.Net $raw, exactly the version packed with it\n";' \
+        /workspace/artifacts/Iwxxm.Net.Validation.Saxon.${PACKAGE_VERSION}.nupkg ${PACKAGE_VERSION}
+
 # Guard: all three packages ship the third-party notices and the licence at the package root (the Saxon package also the
 # SchXslt licence)
 RUN for pkg in Iwxxm.Net Iwxxm.Net.Validation.Saxon Iwxxm.Net.Export.GeoPackage; do \
