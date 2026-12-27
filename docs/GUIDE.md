@@ -105,7 +105,7 @@ Dotted arrows are the failure exits; the four categories shown are values of `Er
 
 ### The layers
 
-The library is a typed read-model parser with a hexagonal-style layering ("ports and adapters"): the domain model knows nothing about XML, and every technology (XSD, Schematron, mapping, GeoJSON) sits behind an outbound port. There are no use-case classes between the facades and the ports: the facades run the pipeline directly. You normally only touch the facades on the left; the one port meant for replacement is `ISchematronValidator`.
+The library is a typed read-model parser with a hexagonal-style layering ("ports and adapters"): the domain model knows nothing about XML, and every technology (XSD, Schematron, mapping, GeoJSON) sits behind an outbound port. Between the facades and the ports there are a few internal use-case helpers (`ValidationPipeline`, `BoundedDocumentBuffer` and `PipelineGuard`) that the facades call to run the pipeline. You normally only touch the facades on the left; the one port meant for replacement is `ISchematronValidator`.
 
 ```mermaid
 flowchart LR
@@ -1939,7 +1939,7 @@ The same pattern exists for `Airmet` (`IsCancelReport`, `CancelledReportSequence
 
 ## 14. Common pitfalls
 
-1. **Reading `Value` before checking.** `result.Value` on a failure throws. Check `IsSuccess`, or use `TryGetValue`, `Match` or `Map`.
+1. **Reading `Value` before checking.** `result.Value` on a failure throws. Check `IsSuccess`, or use `TryGetValue` (`Result<T>` has no `Match` or `Map`).
 2. **Ignoring warnings.** A successful result may have *left something out* (a SIGWX feature given only by reference, a bulletin entry that could not be mapped). Look at `Warnings`, `Sigwx.FeatureErrors` and `MeteorologicalBulletin.ItemErrors` if completeness matters.
 3. **Assuming knots (or metres, or feet).** Read `.Unit`, or convert explicitly with `ToKnots()`, `ToMeters()` and friends.
 4. **Treating anything measured in `FL` as a flight level.** `VerticalLimit.AsFlightLevel()` answers only for `STD` references (or exact hundreds of feet under `STD`). A value of `FL100` with an `MSL` or no reference gives `null`, on purpose.
