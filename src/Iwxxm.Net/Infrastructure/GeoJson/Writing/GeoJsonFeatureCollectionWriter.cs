@@ -9,16 +9,16 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 {
     /// <summary>
     /// Writes an RFC 7946 <c>FeatureCollection</c>. The builders produce the feature entries; this class binds them to the
-    /// public DTOs of the contract (properties per <c>featureType</c>, geometry, metadata) and serializes the DTOs. The
+    /// public DTOs of the contract (properties per <c>featureType</c>, geometry, metadata) and builds the DTOs. The
     /// DTOs decide the members, their order and their types; the text format is decided by <see cref="GeoJsonSerializer"/>.
     /// </summary>
     internal static class GeoJsonFeatureCollectionWriter
     {
-        /// <summary>Writes the collection of a document.</summary>
-        public static string Write(IwxxmDocument document, IReadOnlyList<GeoJsonFeature> features, GeoJsonExportOptions options)
+        /// <summary>Builds the typed collection of a document; the exporter serializes it.</summary>
+        public static GeoJsonFeatureCollectionDto Build(IwxxmDocument document, IReadOnlyList<GeoJsonFeature> features, GeoJsonExportOptions options)
         {
             GeoJsonBoundingBox bbox = GeoJsonBoundingBox.Of(features);
-            var collection = new GeoJsonFeatureCollectionDto
+            return new GeoJsonFeatureCollectionDto
             {
                 BoundingBox = options.IncludeBoundingBox && bbox.HasCoordinates
                     ? new[] { bbox.MinLon, bbox.MinLat, bbox.MaxLon, bbox.MaxLat }
@@ -26,8 +26,6 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 Metadata = MetadataOf(document),
                 Features = features.Select(FeatureOf).ToArray(),
             };
-
-            return GeoJsonSerializer.Serialize(collection, options.Indented);
         }
 
         /// <summary>The properties DTO of a feature, bound from its entries; the entries name the featureType.</summary>

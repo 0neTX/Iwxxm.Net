@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **GeoJSON export: `IwxxmGeoJsonExporter.ToFeatureCollection` and `ToMetadata`** (static, and `ExportFeatureCollection` / `ExportMetadata` on an instance) return the typed `GeoJsonFeatureCollectionDto` and its `MetadataProperties` as a `Result<T>`, so a consumer gets typed access without serializing and parsing the text. Serializing the collection with `GeoJsonSerializerOptions.Create(indented)` gives the same text as `ToGeoJson` for the same options; failures and the `null` document behave as in `ToGeoJson`.
+
 - **GeoJSON: `IGeoJsonReportProperties` and `IGeoJsonValidityProperties`** are implemented by the typed feature DTOs, so the report header (`ReportId`, `ReportType`, `IssueTimeUtc`, `BulletinIdentifier`) and the validity period (`ValidFromUtc`, `ValidUntilUtc`) of any feature are read without a `switch` over the 31 DTOs. The JSON and the schemas do not change.
 
 - **GeoJSON property schemas**: one JSON Schema (draft 2020-12) per `featureType` and one for the `metadata` object, embedded in `Iwxxm.Net` (`Resources/GeoJsonSchema`). They are generated from the key table of the writer and the tests check that every feature of the golden files conforms to them. The schemas describe the output as it is; no key is added, renamed or removed.
