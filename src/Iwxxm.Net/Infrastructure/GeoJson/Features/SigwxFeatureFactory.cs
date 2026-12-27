@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Iwxxm.Net.Reports;
 
-namespace Iwxxm.Net.Reports
+namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
     /// <summary>
     /// Builds the typed features of a WAFS significant weather chart from its domain aggregate. Each feature has the

@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Iwxxm.Net.Reports;
 
-namespace Iwxxm.Net.Reports
+namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
     /// <summary>A WAFS jet stream: its axis, its core level and its maximum wind (GeoJSON <c>JETSTREAM</c>).</summary>
     internal sealed class JetStreamFeature : SigwxFeature
