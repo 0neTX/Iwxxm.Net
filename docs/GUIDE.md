@@ -537,7 +537,7 @@ IWXXM arrives from networks, so the parser enforces limits *before* it allocates
 
 DTDs are always refused and no external resource is ever resolved; XML bombs and XXE attacks cannot even start.
 
-These limits bound size, nesting and memory; they do not bound CPU time. The library is synchronous and has no time limit or cancellation token, and a hostile but within-limit document can still be slow. When you parse untrusted input, bound it on your side:
+These limits bound size, nesting and memory; they do not bound CPU time. The parse itself is synchronous and has no time limit: the asynchronous entry points (`ProcessAsync` and the others, with a `CancellationToken`) make only the reading of the stream or file asynchronous and cancellable, and the token is not observed once parsing starts. A hostile but within-limit document can still be slow. When you parse untrusted input, bound it on your side:
 
 - run the parse on a worker (a `Task.Run` or a job queue) that you can abandon after a timeout, so a slow document cannot hold a request thread;
 - cap the size before the parser sees it (the 50 MiB default is a ceiling, not a target; lower `MaxDocumentBytes` and `MaxCharactersInDocument` together to what your feeds need);

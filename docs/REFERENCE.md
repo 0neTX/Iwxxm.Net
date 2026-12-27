@@ -387,6 +387,8 @@ What the file shows (official XSD, built-in Schematron subset, `Iwxxm.Net.Valida
 
 The instance facade `IwxxmParser.Default` (or the one `IwxxmParserBuilder` returns) takes a `Stream`, a `string`, a `TextReader` (already-decoded text: the declared encoding is ignored, and the reader is not disposed) or a file path in `Process`, `ProcessAs<T>`, `ProcessBulletin`, `ProcessToGeoJson` and `ProcessToCsv` (`ProcessFile*` for the path). The static `Parse*` helpers have no `TextReader` overload.
 
+The same facade has asynchronous entry points for a `Stream` or a file: `ProcessAsync`, `ProcessBulletinAsync`, `ProcessAsAsync<T>`, `ProcessToGeoJsonAsync`, `ProcessToCsvAsync`, and `ProcessFileAsync`, `ProcessFileAsAsync<T>`, `ProcessBulletinFileAsync`, `ProcessFileToGeoJsonAsync`, `ProcessFileToCsvAsync`. Each takes a `CancellationToken` (last, optional) and returns `Task<Result<...>>`. Only the reading is asynchronous: the input is read in chunks with `ReadAsync` under the same size limits as the synchronous API, then the synchronous pipeline runs on the buffered bytes. The token is checked before every chunk and once before parsing; parsing and mapping cannot be cancelled once they start. A cancelled token raises `OperationCanceledException` (it is never a failed `Result`, and there is never a partial value). Argument errors (`null` stream, blank path) are thrown at the call, and I/O and parse failures come back in the `Result`, as in the synchronous API. The static `Parse*` helpers have no asynchronous form.
+
 The export has these rules:
 
 - GML `[latitude, longitude]` is swapped to RFC 7946 section 3.1.1 `[longitude, latitude]`.
