@@ -5,45 +5,23 @@ using System.Linq;
 namespace Iwxxm.Net.Reports
 {
     /// <summary>
-    /// The properties DTO of each <c>featureType</c>. The table is explicit (no reflection in the Domain layer); a test checks
+    /// The properties DTO of each <c>featureType</c>. Derived from <see cref="GeoJsonFeatureTypeTable"/> (no reflection in the Domain layer); a test checks
     /// that it lists every DTO that declares a <c>featureType</c> through <see cref="GeoJsonSchemaAttribute"/>.
     /// </summary>
     internal static class GeoJsonPropertyTypes
     {
-        private static readonly IReadOnlyDictionary<string, Type> ByFeatureType = new Dictionary<string, Type>(StringComparer.Ordinal)
+        private static readonly IReadOnlyDictionary<string, Type> ByFeatureType = BuildByFeatureType();
+
+        private static IReadOnlyDictionary<string, Type> BuildByFeatureType()
         {
-            ["SIGMET_EVOLVING_VOLUME"] = typeof(SigmetEvolvingVolumeProperties),
-            ["SIGMET_FORECAST_VOLUME"] = typeof(SigmetForecastVolumeProperties),
-            ["AIRMET_EVOLVING_VOLUME"] = typeof(AirmetEvolvingVolumeProperties),
-            ["TROPICAL_CYCLONE_CENTRE"] = typeof(TropicalCycloneCentreProperties),
-            ["METAR_OBSERVATION"] = typeof(MetarObservationProperties),
-            ["SPECI_OBSERVATION"] = typeof(SpeciObservationProperties),
-            ["TAF_FORECAST"] = typeof(TafForecastProperties),
-            ["JETSTREAM"] = typeof(JetstreamProperties),
-            ["JETSTREAM_CORE_POINT"] = typeof(JetstreamCorePointProperties),
-            ["CLOUD"] = typeof(CloudProperties),
-            ["TURBULENCE"] = typeof(TurbulenceProperties),
-            ["AIRFRAME_ICING"] = typeof(AirframeIcingProperties),
-            ["TROPOPAUSE_CONTOUR"] = typeof(TropopauseContourProperties),
-            ["TROPOPAUSE_SPOT_HEIGHT"] = typeof(TropopauseSpotHeightProperties),
-            ["TROPICAL_CYCLONE"] = typeof(TropicalCycloneProperties),
-            ["SANDSTORM"] = typeof(SandstormProperties),
-            ["RADIATION_INCIDENT"] = typeof(RadiationIncidentProperties),
-            ["SPACE_WEATHER_ANALYSIS_NIL"] = typeof(SpaceWeatherAnalysisNilProperties),
-            ["SPACE_WEATHER_REGION"] = typeof(SpaceWeatherRegionProperties),
-            ["TC_OBSERVATION"] = typeof(TcObservationProperties),
-            ["TC_FORECAST"] = typeof(TcForecastProperties),
-            ["TC_CUMULONIMBUS_CLOUD"] = typeof(TcCumulonimbusCloudProperties),
-            ["TC_TRACK"] = typeof(TcTrackProperties),
-            ["VONA_VOLCANO"] = typeof(VonaVolcanoProperties),
-            ["VOLCANO"] = typeof(VolcanoProperties),
-            ["ASH_CONCENTRATION_CLOUD"] = typeof(AshConcentrationCloudProperties),
-            ["OBSERVED_ASH_CLOUD"] = typeof(ObservedAshCloudProperties),
-            ["FORECAST_ASH_CLOUD"] = typeof(ForecastAshCloudProperties),
-            ["OBSERVED_ASH_CONDITIONS"] = typeof(ObservedAshConditionsProperties),
-            ["FORECAST_ASH_CONDITIONS"] = typeof(ForecastAshConditionsProperties),
-            ["ERUPTING_VOLCANO"] = typeof(EruptingVolcanoProperties),
-        };
+            var byFeatureType = new Dictionary<string, Type>(StringComparer.Ordinal);
+            foreach ((GeoJsonFeatureType _, string name, Type dto) in GeoJsonFeatureTypeTable.Rows)
+            {
+                byFeatureType.Add(name, dto);
+            }
+
+            return byFeatureType;
+        }
 
         private static readonly IReadOnlyDictionary<Type, string> ByType = ByFeatureType.ToDictionary(pair => pair.Value, pair => pair.Key);
 

@@ -14,7 +14,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
-            var props = CreateBase(report, report.ReportType == IwxxmReportType.Speci ? "SPECI_OBSERVATION" : "METAR_OBSERVATION", bulletinId);
+            var props = CreateBase(report, report.ReportType == IwxxmReportType.Speci ? GeoJsonFeatureTypeNames.SpeciObservation : GeoJsonFeatureTypeNames.MetarObservation, bulletinId);
             props.Add(("aerodromeDesignator", report.AerodromeDesignator));
             props.Add(("aerodromeName", report.AerodromeName));
             props.Add(("observationTimeUtc", FormatInstant(report.ObservationTimeUtc)));
@@ -47,7 +47,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
-            var props = CreateBase(taf, "TAF_FORECAST", bulletinId);
+            var props = CreateBase(taf, GeoJsonFeatureTypeNames.TafForecast, bulletinId);
             props.Add(("aerodromeDesignator", taf.AerodromeDesignator));
             props.Add(("aerodromeName", taf.AerodromeName));
             props.Add(("validFromUtc", FormatInstant(taf.ValidFromUtc)));

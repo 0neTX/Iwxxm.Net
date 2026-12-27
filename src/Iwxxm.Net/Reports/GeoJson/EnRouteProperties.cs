@@ -7,12 +7,12 @@ using System.Text.Json.Serialization;
 namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType SIGMET_EVOLVING_VOLUME.</summary>
-    [GeoJsonSchema("SIGMET_EVOLVING_VOLUME")]
+    [GeoJsonSchema(GeoJsonFeatureTypeNames.SigmetEvolvingVolume)]
     public sealed class SigmetEvolvingVolumeProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SIGMET_EVOLVING_VOLUME")]
-        public string FeatureType { get => "SIGMET_EVOLVING_VOLUME"; private set => GeoJsonConstants.Check("featureType", "SIGMET_EVOLVING_VOLUME", value); }
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SigmetEvolvingVolume)]
+        public string FeatureType { get => GeoJsonFeatureTypeNames.SigmetEvolvingVolume; private set => GeoJsonConstants.Check("featureType", GeoJsonFeatureTypeNames.SigmetEvolvingVolume, value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -85,12 +85,12 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>GeoJSON properties of featureType SIGMET_FORECAST_VOLUME.</summary>
-    [GeoJsonSchema("SIGMET_FORECAST_VOLUME")]
+    [GeoJsonSchema(GeoJsonFeatureTypeNames.SigmetForecastVolume)]
     public sealed class SigmetForecastVolumeProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SIGMET_FORECAST_VOLUME")]
-        public string FeatureType { get => "SIGMET_FORECAST_VOLUME"; private set => GeoJsonConstants.Check("featureType", "SIGMET_FORECAST_VOLUME", value); }
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SigmetForecastVolume)]
+        public string FeatureType { get => GeoJsonFeatureTypeNames.SigmetForecastVolume; private set => GeoJsonConstants.Check("featureType", GeoJsonFeatureTypeNames.SigmetForecastVolume, value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -163,12 +163,12 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>GeoJSON properties of featureType AIRMET_EVOLVING_VOLUME.</summary>
-    [GeoJsonSchema("AIRMET_EVOLVING_VOLUME")]
+    [GeoJsonSchema(GeoJsonFeatureTypeNames.AirmetEvolvingVolume)]
     public sealed class AirmetEvolvingVolumeProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("AIRMET_EVOLVING_VOLUME")]
-        public string FeatureType { get => "AIRMET_EVOLVING_VOLUME"; private set => GeoJsonConstants.Check("featureType", "AIRMET_EVOLVING_VOLUME", value); }
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.AirmetEvolvingVolume)]
+        public string FeatureType { get => GeoJsonFeatureTypeNames.AirmetEvolvingVolume; private set => GeoJsonConstants.Check("featureType", GeoJsonFeatureTypeNames.AirmetEvolvingVolume, value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -280,12 +280,12 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>GeoJSON properties of featureType TROPICAL_CYCLONE_CENTRE.</summary>
-    [GeoJsonSchema("TROPICAL_CYCLONE_CENTRE")]
+    [GeoJsonSchema(GeoJsonFeatureTypeNames.TropicalCycloneCentre)]
     public sealed class TropicalCycloneCentreProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("TROPICAL_CYCLONE_CENTRE")]
-        public string FeatureType { get => "TROPICAL_CYCLONE_CENTRE"; private set => GeoJsonConstants.Check("featureType", "TROPICAL_CYCLONE_CENTRE", value); }
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TropicalCycloneCentre)]
+        public string FeatureType { get => GeoJsonFeatureTypeNames.TropicalCycloneCentre; private set => GeoJsonConstants.Check("featureType", GeoJsonFeatureTypeNames.TropicalCycloneCentre, value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }

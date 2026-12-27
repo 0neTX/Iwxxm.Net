@@ -14,8 +14,8 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             List<CsvRow> rows)
         {
             string featureType = report.ReportType == IwxxmReportType.Speci
-                ? "SPECI_OBSERVATION"
-                : "METAR_OBSERVATION";
+                ? GeoJsonFeatureTypeNames.SpeciObservation
+                : GeoJsonFeatureTypeNames.MetarObservation;
 
             CsvRow row = CsvRow.CreateBase(
                 report,
@@ -57,7 +57,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
         {
             CsvRow row = CsvRow.CreateBase(
                 taf,
-                "TAF_FORECAST",
+                GeoJsonFeatureTypeNames.TafForecast,
                 taf.Id,
                 bulletinId,
                 taf.AerodromeDesignator,

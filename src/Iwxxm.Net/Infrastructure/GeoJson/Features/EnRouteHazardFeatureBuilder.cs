@@ -17,7 +17,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
         {
             if (sigmet.EruptingVolcano != null)
             {
-                var vProps = CreateBase(sigmet, "ERUPTING_VOLCANO", bulletinId, sigmet.ValidFromUtc, sigmet.ValidUntilUtc);
+                var vProps = CreateBase(sigmet, GeoJsonFeatureTypeNames.EruptingVolcano, bulletinId, sigmet.ValidFromUtc, sigmet.ValidUntilUtc);
                 vProps.Add(("name", sigmet.EruptingVolcano.Name));
                 vProps.Add(("iavceiNumber", sigmet.EruptingVolcano.IavceiNumber));
                 vProps.Add(("firDesignator", sigmet.FirDesignator));
@@ -28,12 +28,12 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? phenomenonUri = CodeListTables.SigmetPhenomena.ToReference(sigmet.Phenomenon);
             foreach (var vol in sigmet.EvolvingConditions)
             {
-                AddVolumeFeatures(sigmet, "SIGMET_EVOLVING_VOLUME", sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, phenomenonUri, vol, bulletinId, features);
+                AddVolumeFeatures(sigmet, GeoJsonFeatureTypeNames.SigmetEvolvingVolume, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, phenomenonUri, vol, bulletinId, features);
             }
 
             foreach (var vol in sigmet.ForecastPositions)
             {
-                AddVolumeFeatures(sigmet, "SIGMET_FORECAST_VOLUME", sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, phenomenonUri, vol, bulletinId, features);
+                AddVolumeFeatures(sigmet, GeoJsonFeatureTypeNames.SigmetForecastVolume, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, phenomenonUri, vol, bulletinId, features);
             }
         }
 
@@ -51,7 +51,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             {
                 AddVolumeFeatures(
                     airmet,
-                    "AIRMET_EVOLVING_VOLUME",
+                    GeoJsonFeatureTypeNames.AirmetEvolvingVolume,
                     airmet.ValidFromUtc,
                     airmet.ValidUntilUtc,
                     airmet.FirDesignator,
@@ -119,7 +119,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 
             if (vol.TropicalCycloneCentre.HasValue)
             {
-                var tcProps = CreateBase(report, "TROPICAL_CYCLONE_CENTRE", bulletinId, validFromUtc, validUntilUtc);
+                var tcProps = CreateBase(report, GeoJsonFeatureTypeNames.TropicalCycloneCentre, bulletinId, validFromUtc, validUntilUtc);
                 tcProps.Add(("firDesignator", firDesignator));
                 tcProps.Add(("sequenceNumber", sequenceNumber));
                 tcProps.Add(("phenomenonUri", phenomenonUri));

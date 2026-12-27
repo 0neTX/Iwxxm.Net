@@ -21,7 +21,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (Volcano vol in vona.Volcanoes)
             {
-                CsvRow row = CsvRow.CreateBase(vona, "VONA_VOLCANO", vol.Id, bulletinId, vol.Name);
+                CsvRow row = CsvRow.CreateBase(vona, GeoJsonFeatureTypeNames.VonaVolcano, vol.Id, bulletinId, vol.Name);
                 row.SetPoint(vol.Position, includeWkt);
                 row.SetVerticalLimits(vol.SourceElevation, vona.AshCloudElevation);
                 row.SetText(CsvColumns.Phenomenon, vol.Name);
@@ -35,7 +35,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
         {
             foreach (Volcano vol in qvaci.Volcanoes)
             {
-                CsvRow row = CsvRow.CreateBase(qvaci, "VOLCANO", vol.Id, bulletinId, qvaci.OriginatingCentreName);
+                CsvRow row = CsvRow.CreateBase(qvaci, GeoJsonFeatureTypeNames.Volcano, vol.Id, bulletinId, qvaci.OriginatingCentreName);
                 row.SetPoint(vol.Position, includeWkt);
                 row.SetVerticalLimits(vol.SourceElevation, null);
                 row.SetText(CsvColumns.Phenomenon, vol.Name);
@@ -47,7 +47,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             {
                 CsvRow row = CsvRow.CreateBase(
                     qvaci,
-                    "ASH_CONCENTRATION_CLOUD",
+                    GeoJsonFeatureTypeNames.AshConcentrationCloud,
                     cloud.Id,
                     bulletinId,
                     qvaci.OriginatingCentreName,
@@ -74,7 +74,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
         {
             if (vaa.Volcano != null)
             {
-                CsvRow volRow = CsvRow.CreateBase(vaa, "VOLCANO", vaa.Volcano.Id, bulletinId, vaa.IssuingVaacName);
+                CsvRow volRow = CsvRow.CreateBase(vaa, GeoJsonFeatureTypeNames.Volcano, vaa.Volcano.Id, bulletinId, vaa.IssuingVaacName);
                 volRow.SetPoint(vaa.Volcano.Position, includeWkt);
                 volRow.SetText(CsvColumns.Phenomenon, vaa.Volcano.Name);
                 volRow.SetText(CsvColumns.Details, vaa.AdvisoryNumber);
@@ -82,10 +82,10 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             }
 
             if (vaa.Observation != null)
-                AddConditions(vaa, vaa.Observation, "OBSERVED_ASH_CLOUD", "OBSERVED_ASH_CONDITIONS", bulletinId, includeWkt, rows);
+                AddConditions(vaa, vaa.Observation, GeoJsonFeatureTypeNames.ObservedAshCloud, GeoJsonFeatureTypeNames.ObservedAshConditions, bulletinId, includeWkt, rows);
 
             foreach (VolcanicAshConditions forecast in vaa.Forecasts)
-                AddConditions(vaa, forecast, "FORECAST_ASH_CLOUD", "FORECAST_ASH_CONDITIONS", bulletinId, includeWkt, rows);
+                AddConditions(vaa, forecast, GeoJsonFeatureTypeNames.ForecastAshCloud, GeoJsonFeatureTypeNames.ForecastAshConditions, bulletinId, includeWkt, rows);
 
             if (vaa.IsTranslationFailed && rows.Count == 0)
             {

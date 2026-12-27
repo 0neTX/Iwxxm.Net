@@ -23,7 +23,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             {
                 if (analysis.IntensityAndRegions.Count == 0 && analysis.NilReason != null)
                 {
-                    var nilProps = CreateAnalysisBase(swx, analysis, "SPACE_WEATHER_ANALYSIS_NIL", bulletinId);
+                    var nilProps = CreateAnalysisBase(swx, analysis, GeoJsonFeatureTypeNames.SpaceWeatherAnalysisNil, bulletinId);
                     nilProps.Add(("nilReason", NilReasonText(analysis.NilReason)));
                     features.Add(GeoJsonFeature.WithoutGeometry($"{analysis.Id}#nil", nilProps));
                     continue;
@@ -67,7 +67,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             SpaceWeatherRegion region,
             string? bulletinId)
         {
-            var props = CreateAnalysisBase(swx, analysis, "SPACE_WEATHER_REGION", bulletinId);
+            var props = CreateAnalysisBase(swx, analysis, GeoJsonFeatureTypeNames.SpaceWeatherRegion, bulletinId);
             props.Add(("intensity", group.Intensity));
             if (region.LocationIndicators.Count > 0)
             {

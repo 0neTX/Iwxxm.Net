@@ -10,7 +10,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
         {
             foreach (JetStream js in sigwx.JetStreams)
             {
-                CsvRow jsRow = CreateSigwxBase(sigwx, "JETSTREAM", js.Id, bulletinId);
+                CsvRow jsRow = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.Jetstream, js.Id, bulletinId);
                 jsRow.SetLineString(js.AxisTrajectory, includeWkt);
                 jsRow.SetVerticalLimits(js.CoreLevel, js.CoreLevel);
                 jsRow.SetWind(null, js.MaxWindSpeed);
@@ -20,7 +20,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
                 for (int i = 0; i < js.CorePoints.Count; i++)
                 {
                     JetStreamCorePoint cp = js.CorePoints[i];
-                    CsvRow cpRow = CreateSigwxBase(sigwx, "JETSTREAM_CORE_POINT", $"{js.Id}#core-{i + 1}", bulletinId);
+                    CsvRow cpRow = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.JetstreamCorePoint, $"{js.Id}#core-{i + 1}", bulletinId);
                     cpRow.SetPoint(cp.Location, includeWkt);
                     cpRow.SetVerticalLimits(cp.Level, cp.Level);
                     cpRow.SetWind(null, cp.WindSpeed);
@@ -32,7 +32,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (Cloud cloud in sigwx.Clouds)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "CLOUD", cloud.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.Cloud, cloud.Id, bulletinId);
                 row.SetSurfaces(cloud.Areas, includeWkt);
                 row.SetVerticalLimits(cloud.Base, cloud.Top);
                 row.SetText(CsvColumns.Phenomenon, cloud.CloudType?.ToString() ?? "CLOUD");
@@ -42,7 +42,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (Turbulence turb in sigwx.Turbulences)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "TURBULENCE", turb.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.Turbulence, turb.Id, bulletinId);
                 row.SetSurfaces(turb.Areas, includeWkt);
                 row.SetVerticalLimits(turb.Base, turb.Top);
                 row.SetText(CsvColumns.Phenomenon, "TURBULENCE");
@@ -52,7 +52,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (AirframeIcing icing in sigwx.AirframeIcings)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "AIRFRAME_ICING", icing.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.AirframeIcing, icing.Id, bulletinId);
                 row.SetSurfaces(icing.Areas, includeWkt);
                 row.SetVerticalLimits(icing.Base, icing.Top);
                 row.SetText(CsvColumns.Phenomenon, "AIRFRAME_ICING");
@@ -64,7 +64,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             {
                 if (trop.ContourPolygon != null)
                 {
-                    CsvRow row = CreateSigwxBase(sigwx, "TROPOPAUSE_CONTOUR", trop.Id, bulletinId);
+                    CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.TropopauseContour, trop.Id, bulletinId);
                     row.SetSurface(trop.ContourPolygon, includeWkt);
                     row.SetVerticalLimits(trop.ContourLevel, trop.ContourLevel);
                     row.SetText(CsvColumns.Phenomenon, "TROPOPAUSE");
@@ -75,7 +75,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
                 for (int i = 0; i < trop.SpotHeights.Count; i++)
                 {
                     TropopauseSpotHeight sh = trop.SpotHeights[i];
-                    CsvRow row = CreateSigwxBase(sigwx, "TROPOPAUSE_SPOT_HEIGHT", $"{trop.Id}#spot-{i + 1}", bulletinId);
+                    CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.TropopauseSpotHeight, $"{trop.Id}#spot-{i + 1}", bulletinId);
                     row.SetPoint(sh.Location, includeWkt);
                     row.SetVerticalLimits(sh.Level, sh.Level);
                     row.SetText(CsvColumns.Phenomenon, "TROPOPAUSE");
@@ -86,7 +86,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (Volcano vol in sigwx.Volcanoes)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "VOLCANO", vol.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.Volcano, vol.Id, bulletinId);
                 row.SetPoint(vol.Position, includeWkt);
                 row.SetText(CsvColumns.Phenomenon, vol.Name);
                 row.SetText(CsvColumns.Details, vol.IavceiNumber);
@@ -95,7 +95,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (TropicalCyclone tc in sigwx.TropicalCyclones)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "TROPICAL_CYCLONE", tc.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.TropicalCyclone, tc.Id, bulletinId);
                 row.SetPoint(tc.Position, includeWkt);
                 row.SetText(CsvColumns.Phenomenon, tc.Name);
                 rows.Add(row);
@@ -103,7 +103,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (Sandstorm ss in sigwx.Sandstorms)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "SANDSTORM", ss.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.Sandstorm, ss.Id, bulletinId);
                 row.SetPoint(ss.Position, includeWkt);
                 row.SetText(CsvColumns.Phenomenon, "SANDSTORM");
                 rows.Add(row);
@@ -111,7 +111,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             foreach (RadiationIncident rad in sigwx.RadiationIncidents)
             {
-                CsvRow row = CreateSigwxBase(sigwx, "RADIATION_INCIDENT", rad.Id, bulletinId);
+                CsvRow row = CreateSigwxBase(sigwx, GeoJsonFeatureTypeNames.RadiationIncident, rad.Id, bulletinId);
                 row.SetPoint(rad.Position, includeWkt);
                 row.SetText(CsvColumns.Phenomenon, "RADIATION");
                 row.SetText(CsvColumns.Details, rad.SiteName);
