@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType JETSTREAM.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.Jetstream)]
-    public sealed class JetstreamProperties : GeoJsonPropertiesBase
+    public sealed class JetstreamProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.Jetstream)]
@@ -49,7 +49,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType JETSTREAM_CORE_POINT.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.JetstreamCorePoint)]
-    public sealed class JetstreamCorePointProperties : GeoJsonPropertiesBase
+    public sealed class JetstreamCorePointProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.JetstreamCorePoint)]
@@ -116,7 +116,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType CLOUD.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.Cloud)]
-    public sealed class CloudProperties : GeoJsonPropertiesBase
+    public sealed class CloudProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.Cloud)]
@@ -188,7 +188,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TURBULENCE.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.Turbulence)]
-    public sealed class TurbulenceProperties : GeoJsonPropertiesBase
+    public sealed class TurbulenceProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.Turbulence)]
@@ -254,7 +254,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType AIRFRAME_ICING.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.AirframeIcing)]
-    public sealed class AirframeIcingProperties : GeoJsonPropertiesBase
+    public sealed class AirframeIcingProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.AirframeIcing)]
@@ -320,7 +320,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPOPAUSE_CONTOUR.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TropopauseContour)]
-    public sealed class TropopauseContourProperties : GeoJsonPropertiesBase
+    public sealed class TropopauseContourProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TropopauseContour)]
@@ -359,7 +359,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPOPAUSE_SPOT_HEIGHT.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TropopauseSpotHeight)]
-    public sealed class TropopauseSpotHeightProperties : GeoJsonPropertiesBase
+    public sealed class TropopauseSpotHeightProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TropopauseSpotHeight)]
@@ -398,7 +398,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPICAL_CYCLONE.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TropicalCyclone)]
-    public sealed class TropicalCycloneProperties : GeoJsonPropertiesBase
+    public sealed class TropicalCycloneProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TropicalCyclone)]
@@ -425,7 +425,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SANDSTORM.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.Sandstorm)]
-    public sealed class SandstormProperties : GeoJsonPropertiesBase
+    public sealed class SandstormProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.Sandstorm)]
@@ -450,7 +450,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType RADIATION_INCIDENT.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.RadiationIncident)]
-    public sealed class RadiationIncidentProperties : GeoJsonPropertiesBase
+    public sealed class RadiationIncidentProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.RadiationIncident)]

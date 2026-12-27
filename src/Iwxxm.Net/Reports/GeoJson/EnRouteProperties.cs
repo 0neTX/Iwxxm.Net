@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType SIGMET_EVOLVING_VOLUME.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.SigmetEvolvingVolume)]
-    public sealed class SigmetEvolvingVolumeProperties : GeoJsonPropertiesBase
+    public sealed class SigmetEvolvingVolumeProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SigmetEvolvingVolume)]
@@ -86,7 +86,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SIGMET_FORECAST_VOLUME.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.SigmetForecastVolume)]
-    public sealed class SigmetForecastVolumeProperties : GeoJsonPropertiesBase
+    public sealed class SigmetForecastVolumeProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SigmetForecastVolume)]
@@ -164,7 +164,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType AIRMET_EVOLVING_VOLUME.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.AirmetEvolvingVolume)]
-    public sealed class AirmetEvolvingVolumeProperties : GeoJsonPropertiesBase
+    public sealed class AirmetEvolvingVolumeProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.AirmetEvolvingVolume)]
@@ -281,7 +281,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TROPICAL_CYCLONE_CENTRE.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TropicalCycloneCentre)]
-    public sealed class TropicalCycloneCentreProperties : GeoJsonPropertiesBase
+    public sealed class TropicalCycloneCentreProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TropicalCycloneCentre)]

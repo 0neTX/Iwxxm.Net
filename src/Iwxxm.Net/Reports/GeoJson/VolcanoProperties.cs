@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType VONA_VOLCANO.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.VonaVolcano)]
-    public sealed class VonaVolcanoProperties : GeoJsonPropertiesBase
+    public sealed class VonaVolcanoProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.VonaVolcano)]
@@ -65,7 +65,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType VOLCANO.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.Volcano)]
-    public sealed class VolcanoProperties : GeoJsonPropertiesBase
+    public sealed class VolcanoProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.Volcano)]
@@ -114,7 +114,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType ASH_CONCENTRATION_CLOUD.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.AshConcentrationCloud)]
-    public sealed class AshConcentrationCloudProperties : GeoJsonPropertiesBase
+    public sealed class AshConcentrationCloudProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.AshConcentrationCloud)]
@@ -165,7 +165,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType OBSERVED_ASH_CLOUD.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.ObservedAshCloud)]
-    public sealed class ObservedAshCloudProperties : GeoJsonPropertiesBase
+    public sealed class ObservedAshCloudProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.ObservedAshCloud)]
@@ -233,7 +233,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType FORECAST_ASH_CLOUD.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.ForecastAshCloud)]
-    public sealed class ForecastAshCloudProperties : GeoJsonPropertiesBase
+    public sealed class ForecastAshCloudProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.ForecastAshCloud)]
@@ -301,7 +301,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType OBSERVED_ASH_CONDITIONS.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.ObservedAshConditions)]
-    public sealed class ObservedAshConditionsProperties : GeoJsonPropertiesBase
+    public sealed class ObservedAshConditionsProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.ObservedAshConditions)]
@@ -328,7 +328,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType FORECAST_ASH_CONDITIONS.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.ForecastAshConditions)]
-    public sealed class ForecastAshConditionsProperties : GeoJsonPropertiesBase
+    public sealed class ForecastAshConditionsProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.ForecastAshConditions)]
@@ -355,7 +355,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType ERUPTING_VOLCANO.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.EruptingVolcano)]
-    public sealed class EruptingVolcanoProperties : GeoJsonPropertiesBase
+    public sealed class EruptingVolcanoProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.EruptingVolcano)]

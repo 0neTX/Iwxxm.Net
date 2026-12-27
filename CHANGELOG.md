@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **GeoJSON: `IGeoJsonReportProperties` and `IGeoJsonValidityProperties`** are implemented by the typed feature DTOs, so the report header (`ReportId`, `ReportType`, `IssueTimeUtc`, `BulletinIdentifier`) and the validity period (`ValidFromUtc`, `ValidUntilUtc`) of any feature are read without a `switch` over the 31 DTOs. The JSON and the schemas do not change.
+
 - **GeoJSON property schemas**: one JSON Schema (draft 2020-12) per `featureType` and one for the `metadata` object, embedded in `Iwxxm.Net` (`Resources/GeoJsonSchema`). They are generated from the key table of the writer and the tests check that every feature of the golden files conforms to them. The schemas describe the output as it is; no key is added, renamed or removed.
 
 - **GeoJSON export: the vertical bounds of a SIGWX chart** are in the root `metadata` (`lowerElevation`, `lowerElevationUom`, `lowerElevationReference`, `lowerElevationSpecialValue`, `lowerElevationNilReason`, `lowerElevationFlightLevel` and the same keys for `upperElevation`; a key is written only when it applies), from the `boundingVolume/ElevatedEnvelope` of a `WAFSSignificantWeatherForecast` (or the `lowerLimit` / `upperLimit` of the compact `SIGWXReport`), also for a chart without features (NO DATA), so that SWH (FL250-600) and SWM (FL100-450) charts can be told apart. The vertical reference is written only when the document reports it. A bulletin with SIGWX charts has `metadata.sigwxReports`, one entry per chart (`id`, `validFromUtc`, `validUntilUtc` and the elevation keys). Other products are unchanged. The golden masters of the SIGWX samples and the example GeoJSON files are updated.
