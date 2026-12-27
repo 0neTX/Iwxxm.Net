@@ -43,11 +43,11 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             return (IGeoJsonProperties)GeoJsonPropertyBinder.Bind(GeoJsonPropertyTypes.For(name), entries);
         }
 
-        private static GeoJsonFeatureDto FeatureOf(GeoJsonFeature feature) => new GeoJsonFeatureDto
+        internal static GeoJsonFeatureDto FeatureOf(GeoJsonFeature feature) => new GeoJsonFeatureDto
         {
             Id = string.IsNullOrWhiteSpace(feature.Id) ? null : feature.Id,
             Geometry = feature.Geometry == null ? null : GeometryOf(feature.Geometry),
-            Properties = PropertiesOf(feature.Properties),
+            Properties = feature.TypedProperties ?? PropertiesOf(feature.Properties),
         };
 
         private static GeoJsonGeometryDto GeometryOf(GeoJsonGeometry geometry)
