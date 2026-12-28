@@ -62,7 +62,7 @@ dotnet add package Iwxxm.Net.Validation.Saxon   # optional: the complete officia
 dotnet add package Iwxxm.Net.Export.GeoPackage  # optional: export to OGC GeoPackage (.gpkg); brings SQLite
 ```
 
-Until `2.0.0` is stable, `dotnet add package Iwxxm.Net` installs the latest stable version (`1.1.1`). To try the 2.0 prerelease, use `dotnet add package Iwxxm.Net --version 2.0.0-beta.1` (or `--prerelease`, which takes the newest prerelease); the add-on packages need the same version as the core.
+Until `2.0.0` is stable, `dotnet add package Iwxxm.Net` installs the latest stable version (`1.1.1`). To try the 2.0 prerelease, use `dotnet add package Iwxxm.Net --version 2.0.0-beta.2` (or `--prerelease`, which takes the newest prerelease); the add-on packages need the same version as the core.
 
 If your environment does not have `nuget.org` configured as a source, add it once:
 
@@ -242,7 +242,7 @@ The reference build is the container pipeline, which runs `restore`, `build` (wa
 
 ```bash
 podman build --target test -t iwxxm-net-test .        # or: docker build --target test .
-podman build --target pack --build-arg PACKAGE_VERSION=2.0.0-beta.1 .
+podman build --target pack --build-arg PACKAGE_VERSION=2.0.0-beta.2 .
 
 bash tools/run-local-ci.sh                            # full pipeline, artifacts in ./artifacts
 BUILD_NUMBER=5 bash tools/run-local-ci.sh             # custom incremental build number
