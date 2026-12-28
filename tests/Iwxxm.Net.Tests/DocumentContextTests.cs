@@ -122,6 +122,13 @@ namespace Iwxxm.Net.Tests
                 LastOptions = options;
                 return "{}";
             }
+
+            public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options)
+            {
+                Calls++;
+                LastOptions = options;
+                return new GeoJsonFeatureCollectionDto();
+            }
         }
 
         private sealed class CountingValidator : ISchemaValidator, ISchematronValidator

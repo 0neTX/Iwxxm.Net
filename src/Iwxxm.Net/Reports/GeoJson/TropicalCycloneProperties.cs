@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType TC_OBSERVATION.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TcObservation)]
-    public sealed class TcObservationProperties : GeoJsonPropertiesBase
+    public sealed class TcObservationProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TcObservation)]
@@ -41,7 +41,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_FORECAST.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TcForecast)]
-    public sealed class TcForecastProperties : GeoJsonPropertiesBase
+    public sealed class TcForecastProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TcForecast)]
@@ -72,7 +72,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_CUMULONIMBUS_CLOUD.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TcCumulonimbusCloud)]
-    public sealed class TcCumulonimbusCloudProperties : GeoJsonPropertiesBase
+    public sealed class TcCumulonimbusCloudProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TcCumulonimbusCloud)]
@@ -132,7 +132,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TC_TRACK.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TcTrack)]
-    public sealed class TcTrackProperties : GeoJsonPropertiesBase
+    public sealed class TcTrackProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TcTrack)]

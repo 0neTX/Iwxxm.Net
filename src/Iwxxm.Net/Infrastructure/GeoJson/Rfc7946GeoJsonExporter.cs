@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Iwxxm.Net.Application.Ports.Out;
 using Iwxxm.Net.Extensibility;
+using Iwxxm.Net.Infrastructure.GeoJson.Serialization;
 using Iwxxm.Net.Infrastructure.GeoJson.Writing;
 using Iwxxm.Net.Reports;
 
@@ -23,8 +24,17 @@ namespace Iwxxm.Net.Infrastructure.GeoJson
             if (document == null)
                 throw new ArgumentNullException(nameof(document));
 
+            options = options ?? GeoJsonExportOptions.Default;
+            return GeoJsonSerializer.Serialize(Build(document, options), options.Indented);
+        }
+
+        public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options)
+        {
+            if (document == null)
+                throw new ArgumentNullException(nameof(document));
+
             IReadOnlyList<GeoJsonFeature> features = document.Accept(new GeoJsonFeatureCollector());
-            return GeoJsonFeatureCollectionWriter.Write(document, features, options ?? GeoJsonExportOptions.Default);
+            return GeoJsonFeatureCollectionWriter.Build(document, features, options ?? GeoJsonExportOptions.Default);
         }
     }
 }

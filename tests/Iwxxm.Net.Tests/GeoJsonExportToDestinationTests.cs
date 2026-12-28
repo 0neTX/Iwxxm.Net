@@ -140,6 +140,9 @@ namespace Iwxxm.Net.Tests
         {
             public string Export(IwxxmDocument document, GeoJsonExportOptions options) =>
                 throw new InvalidOperationException("Simulated exporter failure.");
+
+            public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options) =>
+                throw new InvalidOperationException("Simulated exporter failure.");
         }
 
         private sealed class RecordingWriter : StringWriter

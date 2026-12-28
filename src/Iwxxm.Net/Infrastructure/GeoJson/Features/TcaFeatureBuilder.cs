@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Iwxxm.Net.Reports;
-using static Iwxxm.Net.Infrastructure.GeoJson.GeoJsonProperties;
 
 namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
@@ -12,49 +11,96 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
+            ReportHeader header = ReportHeader.Of(tca, bulletinId);
             var trackCoordinates = new List<GeoCoordinate>();
 
             if (tca.Observation != null)
             {
-                trackCoordinates.Add(tca.Observation.Position);
-                var props = CreateBase(tca, GeoJsonFeatureTypeNames.TcObservation, bulletinId);
-                props.Add(("cycloneName", tca.CycloneName));
-                props.Add(("advisoryNumber", tca.AdvisoryNumber));
-                props.Add(("phenomenonTimeUtc", FormatInstant(tca.Observation.PhenomenonTimeUtc)));
-                AddSpeed(props, "maxSurfaceWindSpeed", tca.Observation.MaxSurfaceWindSpeed);
-                props.Add(("centralPressureHpa", tca.Observation.CentralPressureHpa));
-                features.Add(GeoJsonFeature.ForPoint($"{tca.Id}#obs", tca.Observation.Position, props));
+                TropicalCycloneTrackPoint observation = tca.Observation;
+                trackCoordinates.Add(observation.Position);
+                MeasureParts wind = MeasureParts.Of(observation.MaxSurfaceWindSpeed);
+                features.Add(GeoJsonFeature.ForPoint($"{tca.Id}#obs", observation.Position, geometry => new TcObservationProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    CycloneName = tca.CycloneName,
+                    AdvisoryNumber = tca.AdvisoryNumber,
+                    PhenomenonTimeUtc = observation.PhenomenonTimeUtc,
+                    MaxSurfaceWindSpeed = wind.Value,
+                    MaxSurfaceWindSpeedUom = wind.Uom,
+                    CentralPressureHpa = observation.CentralPressureHpa
+                }));
             }
 
             foreach (EnRoutePhenomenonVolume cbCloud in tca.CumulonimbusCloudLocations)
             {
                 if (cbCloud.Area == null) continue;
-                var props = CreateBase(tca, GeoJsonFeatureTypeNames.TcCumulonimbusCloud, bulletinId);
-                props.Add(("cycloneName", tca.CycloneName));
-                props.Add(("advisoryNumber", tca.AdvisoryNumber));
-                AddVerticalLimit(props, "lowerLimit", cbCloud.LowerLimit);
-                AddVerticalLimit(props, "upperLimit", cbCloud.UpperLimit);
-                features.Add(GeoJsonFeature.ForSurface(cbCloud.Id, cbCloud.Area, props));
+                VerticalLimitParts lower = VerticalLimitParts.Of(cbCloud.LowerLimit);
+                VerticalLimitParts upper = VerticalLimitParts.Of(cbCloud.UpperLimit);
+                features.Add(GeoJsonFeature.ForSurface(cbCloud.Id, cbCloud.Area, geometry => new TcCumulonimbusCloudProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    CycloneName = tca.CycloneName,
+                    AdvisoryNumber = tca.AdvisoryNumber,
+                    LowerLimit = lower.Value,
+                    LowerLimitUom = lower.Uom,
+                    LowerLimitReference = lower.Reference,
+                    LowerLimitSpecialValue = lower.SpecialValue,
+                    LowerLimitNilReason = lower.NilReason,
+                    LowerLimitFlightLevel = lower.FlightLevel,
+                    UpperLimit = upper.Value,
+                    UpperLimitUom = upper.Uom,
+                    UpperLimitReference = upper.Reference,
+                    UpperLimitSpecialValue = upper.SpecialValue,
+                    UpperLimitNilReason = upper.NilReason,
+                    UpperLimitFlightLevel = upper.FlightLevel,
+                    Center = geometry.Center,
+                    Radius = geometry.Radius,
+                    RadiusUom = geometry.RadiusUom,
+                    CircleSegments = geometry.CircleSegments,
+                    PatchCount = geometry.PatchCount
+                }));
             }
 
             for (int i = 0; i < tca.Forecasts.Count; i++)
             {
                 var fcst = tca.Forecasts[i];
                 trackCoordinates.Add(fcst.Position);
-                var props = CreateBase(tca, GeoJsonFeatureTypeNames.TcForecast, bulletinId);
-                props.Add(("cycloneName", tca.CycloneName));
-                props.Add(("advisoryNumber", tca.AdvisoryNumber));
-                props.Add(("phenomenonTimeUtc", FormatInstant(fcst.PhenomenonTimeUtc)));
-                AddSpeed(props, "maxSurfaceWindSpeed", fcst.MaxSurfaceWindSpeed);
-                features.Add(GeoJsonFeature.ForPoint($"{tca.Id}#fcst-{i + 1}", fcst.Position, props));
+                MeasureParts wind = MeasureParts.Of(fcst.MaxSurfaceWindSpeed);
+                features.Add(GeoJsonFeature.ForPoint($"{tca.Id}#fcst-{i + 1}", fcst.Position, geometry => new TcForecastProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    CycloneName = tca.CycloneName,
+                    AdvisoryNumber = tca.AdvisoryNumber,
+                    PhenomenonTimeUtc = fcst.PhenomenonTimeUtc,
+                    MaxSurfaceWindSpeed = wind.Value,
+                    MaxSurfaceWindSpeedUom = wind.Uom
+                }));
             }
 
             if (trackCoordinates.Count >= 2)
             {
-                var trackProps = CreateBase(tca, GeoJsonFeatureTypeNames.TcTrack, bulletinId);
-                trackProps.Add(("cycloneName", tca.CycloneName));
-                trackProps.Add(("advisoryNumber", tca.AdvisoryNumber));
-                features.Add(GeoJsonFeature.ForLineString($"{tca.Id}#track", trackCoordinates, trackProps));
+                features.Add(GeoJsonFeature.ForLineString($"{tca.Id}#track", trackCoordinates, geometry => new TcTrackProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    CycloneName = tca.CycloneName,
+                    AdvisoryNumber = tca.AdvisoryNumber
+                }));
             }
         }
     }

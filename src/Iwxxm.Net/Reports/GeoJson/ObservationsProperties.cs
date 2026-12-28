@@ -8,7 +8,7 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType METAR_OBSERVATION.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.MetarObservation)]
-    public sealed class MetarObservationProperties : GeoJsonPropertiesBase
+    public sealed class MetarObservationProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.MetarObservation)]
@@ -62,7 +62,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType SPECI_OBSERVATION.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.SpeciObservation)]
-    public sealed class SpeciObservationProperties : GeoJsonPropertiesBase
+    public sealed class SpeciObservationProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SpeciObservation)]
@@ -116,7 +116,7 @@ namespace Iwxxm.Net.Reports
 
     /// <summary>GeoJSON properties of featureType TAF_FORECAST.</summary>
     [GeoJsonSchema(GeoJsonFeatureTypeNames.TafForecast)]
-    public sealed class TafForecastProperties : GeoJsonPropertiesBase
+    public sealed class TafForecastProperties : GeoJsonPropertiesBase, IGeoJsonReportProperties, IGeoJsonValidityProperties
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
         [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.TafForecast)]
