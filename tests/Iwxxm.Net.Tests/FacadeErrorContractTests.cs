@@ -183,6 +183,26 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
+        public void ExporterFacade_TypedAccess_ExporterReturnsNull_ReturnsGeoJsonExportError()
+        {
+            IwxxmDocument document = IwxxmParser.ParseFile(MetarPath).Value;
+            IwxxmGeoJsonExporter facade = new IwxxmParserBuilder().UseGeoJsonExporter(new NullReturningGeoJsonExporter()).BuildGeoJsonExporter();
+
+            Assert.Equal(IwxxmErrorCodes.GeoJsonExportError, Assert.Single(facade.ExportFeatureCollection(document).Errors).Code);
+            Assert.Equal(IwxxmErrorCodes.GeoJsonExportError, Assert.Single(facade.ExportMetadata(document).Errors).Code);
+        }
+
+        [Fact]
+        public void ExporterFacade_TypedAccess_OutOfMemory_IsNotConvertedToAnError()
+        {
+            IwxxmDocument document = IwxxmParser.ParseFile(MetarPath).Value;
+            IwxxmGeoJsonExporter facade = new IwxxmParserBuilder().UseGeoJsonExporter(new OutOfMemoryGeoJsonExporter()).BuildGeoJsonExporter();
+
+            Assert.Throws<OutOfMemoryException>(() => facade.ExportFeatureCollection(document));
+            Assert.Throws<OutOfMemoryException>(() => facade.ExportMetadata(document));
+        }
+
+        [Fact]
         public void ExporterFacade_NullDocument_StillThrows_AndASuccessIsAResultWithTheJson()
         {
             Assert.Throws<ArgumentNullException>(() => IwxxmGeoJsonExporter.ToGeoJson(null!));
@@ -256,16 +276,23 @@ namespace Iwxxm.Net.Tests
         {
             public string Export(IwxxmDocument document, GeoJsonExportOptions options) =>
                 throw new InvalidOperationException("Simulated exporter failure.");
+
+            public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options) =>
+                throw new InvalidOperationException("Simulated exporter failure.");
         }
 
         private sealed class NullReturningGeoJsonExporter : IGeoJsonExporter
         {
             public string Export(IwxxmDocument document, GeoJsonExportOptions options) => null!;
+
+            public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options) => null!;
         }
 
         private sealed class OutOfMemoryGeoJsonExporter : IGeoJsonExporter
         {
             public string Export(IwxxmDocument document, GeoJsonExportOptions options) => throw new OutOfMemoryException();
+
+            public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options) => throw new OutOfMemoryException();
         }
 
         private sealed class ThrowingValidator : ISchemaValidator, ISchematronValidator

@@ -85,6 +85,16 @@ namespace Iwxxm.Net.Tests
                 .ToArray();
 
             AssertNoDependency(Layer.Domain, forbidden);
+
+            // System.Text.Json is forbidden everywhere in the Domain except in the GeoJSON contract types (see
+            // Domain_SystemTextJson_OnlyInTheGeoJsonContract), identified by their exact full names, never by simple name.
+            HashSet<string> contract = GeoJsonContractTypeNames();
+            TestResult json = Types.InAssembly(CoreAssembly).That()
+                .MeetCustomRule(new LayerMembershipRule(Layer.Domain))
+                .And().MeetCustomRule(new OutsideNamesRule(contract))
+                .ShouldNot().HaveDependencyOn("System.Text.Json")
+                .GetResult();
+            Assert.True(json.IsSuccessful, "Domain types outside the GeoJSON contract that depend on System.Text.Json: " + FailingNames(json));
         }
 
         [Fact]
@@ -105,7 +115,7 @@ namespace Iwxxm.Net.Tests
             // Positive control: the scanner must see a reference to another layer on a field, or the test above proves nothing.
             Assert.Contains(
                 DomainAttributesNamingOtherLayers(typeof(ProbeHolder)),
-                offender => offender.EndsWith(typeof(GeoJsonPropertyBinder).FullName!, StringComparison.Ordinal));
+                offender => offender.EndsWith(typeof(GeoJsonSerializer).FullName!, StringComparison.Ordinal));
         }
 
         /// <summary>Lists the types of the attributes on a type and on its members that belong to another layer.</summary>
@@ -205,7 +215,7 @@ namespace Iwxxm.Net.Tests
 
         private sealed class ProbeHolder
         {
-            [Probe(typeof(GeoJsonPropertyBinder))]
+            [Probe(typeof(GeoJsonSerializer))]
             public int Field = 0;
         }
 
@@ -218,7 +228,7 @@ namespace Iwxxm.Net.Tests
             Assert.NotEmpty(allowed);
 
             var offenders = new List<string>();
-            foreach (Type type in CoreAssembly.GetTypes().Where(t => ArchitectureLayers.Classify(t.Namespace, t.Name) == Layer.Domain && !allowed.Contains(t.Name)))
+            foreach (Type type in CoreAssembly.GetTypes().Where(t => ArchitectureLayers.Classify(t.Namespace, t.Name) == Layer.Domain && !allowed.Contains(OutermostFullName(t))))
             {
                 offenders.AddRange(SystemTextJsonUsesIn(type));
             }
@@ -238,17 +248,55 @@ namespace Iwxxm.Net.Tests
         {
         }
 
-        /// <summary>The names of the types declared in src/Iwxxm.Net/Reports/GeoJson, the place of the exception.</summary>
+        private static string OutermostFullName(Type type)
+        {
+            while (type.DeclaringType != null)
+            {
+                type = type.DeclaringType;
+            }
+
+            return type.Namespace + "." + type.Name;
+        }
+
+        /// <summary>Excludes the types whose outermost declaring type has one of the given full names.</summary>
+        private sealed class OutsideNamesRule : ICustomRule
+        {
+            private readonly HashSet<string> _names;
+
+            public OutsideNamesRule(HashSet<string> names)
+            {
+                _names = names;
+            }
+
+            public bool MeetsRule(TypeDefinition type)
+            {
+                TypeDefinition outermost = type;
+                while (outermost.DeclaringType != null)
+                {
+                    outermost = outermost.DeclaringType;
+                }
+
+                return !_names.Contains(outermost.Namespace + "." + outermost.Name);
+            }
+        }
+
+        /// <summary>
+        /// The full names (namespace and name) of the types declared in src/Iwxxm.Net/Reports/GeoJson, the only place of the
+        /// exception. The folder shares the namespace Iwxxm.Net.Reports with the aggregates, so the exemption is by exact full name.
+        /// </summary>
         private static HashSet<string> GeoJsonContractTypeNames()
         {
             var names = new HashSet<string>(StringComparer.Ordinal);
+            var namespaceDeclaration = new Regex(@"^namespace\s+([\w.]+)", RegexOptions.Multiline);
             var declaration = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+|abstract\s+|static\s+|readonly\s+)*(?:partial\s+)?(?:class|struct|interface|enum)\s+(\w+)", RegexOptions.Multiline);
             string folder = Path.Combine(RepositoryRoot(), "src", "Iwxxm.Net", "Reports", "GeoJson");
             foreach (string file in Directory.GetFiles(folder, "*.cs"))
             {
-                foreach (Match match in declaration.Matches(File.ReadAllText(file)))
+                string text = File.ReadAllText(file);
+                string ns = namespaceDeclaration.Match(text).Groups[1].Value;
+                foreach (Match match in declaration.Matches(text))
                 {
-                    names.Add(match.Groups[1].Value);
+                    names.Add(ns + "." + match.Groups[1].Value);
                 }
             }
 

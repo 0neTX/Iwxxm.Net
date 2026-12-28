@@ -5,8 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using Iwxxm.Net.Export.GeoPackage.Model;
-using Iwxxm.Net.Infrastructure.GeoJson;
-using Iwxxm.Net.Infrastructure.GeoJson.Writing;
 using Iwxxm.Net.Reports;
 using Microsoft.Data.Sqlite;
 
@@ -188,25 +186,23 @@ namespace Iwxxm.Net.Export.GeoPackage
             ElevationBounds.SelectMany(bound => ElevationParts.Select(part => bound + part.Suffix));
 
         /// <summary>Sets the parameters of one bound in <see cref="ElevationParts"/> order; all <c>NULL</c> when the report has no bound.</summary>
-        private static void SetElevation(SqliteParameter[] parameters, VerticalLimit? limit)
+        private static void SetElevation(SqliteParameter[] parameters, GeoPackageElevation? limit)
         {
-            if (!limit.HasValue)
+            if (limit == null)
             {
                 foreach (SqliteParameter parameter in parameters)
                     parameter.Value = DBNull.Value;
                 return;
             }
 
-            VerticalLimit value = limit.Value;
-            object amount = value.Amount.HasValue ? value.Amount.Value : (object)DBNull.Value;
-            parameters[0].Value = amount;
-            parameters[1].Value = ValueOf(value.UnitOfMeasure);
-            parameters[2].Value = ValueOf(value.ReferenceCode);
-            parameters[3].Value = ValueOf(value.SpecialValueCode);
-            parameters[4].Value = ValueOf(value.IsNil ? (GeoJsonProperties.NilReasonText(value.NilReason) ?? "nil") : null);
-            // The GeoJSON rule (the same helper as lowerElevationFlightLevel): only a standard-pressure flight level, so FL against MSL is NULL.
-            FlightLevel? flightLevel = value.AsFlightLevel();
-            parameters[5].Value = flightLevel.HasValue ? (object)(double)flightLevel.Value.Number : DBNull.Value;
+            parameters[0].Value = limit.Amount.HasValue ? limit.Amount.Value : (object)DBNull.Value;
+            parameters[1].Value = ValueOf(limit.Unit);
+            parameters[2].Value = ValueOf(limit.Reference);
+            parameters[3].Value = ValueOf(limit.SpecialValue);
+            parameters[4].Value = ValueOf(limit.NilReason);
+            // The GeoJSON rule (lowerElevationFlightLevel): only a standard-pressure flight level, so FL against MSL is NULL.
+            double? flightLevel = limit.FlightLevelNumber;
+            parameters[5].Value = flightLevel.HasValue ? (object)flightLevel.Value : DBNull.Value;
         }
 
         private static void WriteReports(SqliteTransaction transaction, IReadOnlyList<GeoPackageReportRecord> reports, string lastChange, CancellationToken cancellationToken)

@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Iwxxm.Net.Infrastructure.GeoJson.Writing;
 using Iwxxm.Net.Infrastructure.Mapping.CodeLists;
 using Iwxxm.Net.Reports;
 using static Iwxxm.Net.Infrastructure.GeoJson.GeoJsonProperties;
@@ -19,13 +21,23 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
+            ReportHeader header = ReportHeader.Of(swx, bulletinId);
             foreach (SpaceWeatherAnalysis analysis in swx.Analyses)
             {
                 if (analysis.IntensityAndRegions.Count == 0 && analysis.NilReason != null)
                 {
-                    var nilProps = CreateAnalysisBase(swx, analysis, "SPACE_WEATHER_ANALYSIS_NIL", bulletinId);
-                    nilProps.Add(("nilReason", NilReasonText(analysis.NilReason)));
-                    features.Add(GeoJsonFeature.WithoutGeometry($"{analysis.Id}#nil", nilProps));
+                    features.Add(GeoJsonFeature.WithoutGeometry($"{analysis.Id}#nil", new SpaceWeatherAnalysisNilProperties
+                    {
+                        ReportId = header.ReportId,
+                        ReportType = header.ReportType,
+                        IssueTimeUtc = header.IssueTimeUtc,
+                        BulletinIdentifier = header.BulletinIdentifier,
+                        IssuingSwxcName = RequireCentreName(swx, nameof(SpaceWeatherAnalysisNilProperties)),
+                        AdvisoryNumber = swx.AdvisoryNumber,
+                        TimeIndicator = FormatTimeIndicator(analysis.TimeIndicator),
+                        PhenomenonTimeUtc = analysis.PhenomenonTimeUtc,
+                        NilReason = NilReasonText(analysis.NilReason)
+                    }));
                     continue;
                 }
 
@@ -43,7 +55,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
                             noExtent++;
                             features.Add(GeoJsonFeature.WithoutGeometry(
                                 $"{analysis.Id}#{group.Id}#noextent-{noExtent}",
-                                CreateRegionProperties(swx, analysis, group, region, bulletinId)));
+                                CreateRegionProperties(swx, header, analysis, group, region, GeometryParts.Of((GeoJsonGeometry?)null))));
                             continue;
                         }
 
@@ -53,47 +65,62 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
                             features.Add(GeoJsonFeature.ForSurface(
                                 $"{analysis.Id}#{group.Id}#poly-{polygon}",
                                 area,
-                                CreateRegionProperties(swx, analysis, group, region, bulletinId)));
+                                geometry => CreateRegionProperties(swx, header, analysis, group, region, geometry)));
                         }
                     }
                 }
             }
         }
 
-        private static List<(string Key, object? Value)> CreateRegionProperties(
+        private static SpaceWeatherRegionProperties CreateRegionProperties(
             SpaceWx swx,
+            ReportHeader header,
             SpaceWeatherAnalysis analysis,
             SpaceWeatherIntensityAndRegion group,
             SpaceWeatherRegion region,
-            string? bulletinId)
+            GeometryParts geometry)
         {
-            var props = CreateAnalysisBase(swx, analysis, "SPACE_WEATHER_REGION", bulletinId);
-            props.Add(("intensity", group.Intensity));
-            if (region.LocationIndicators.Count > 0)
+            VerticalLimitParts lower = VerticalLimitParts.Of(region.LowerLimit);
+            VerticalLimitParts upper = VerticalLimitParts.Of(region.UpperLimit);
+            return new SpaceWeatherRegionProperties
             {
+                DroppedInteriorRings = geometry.DroppedInteriorRings,
+                ReportId = header.ReportId,
+                ReportType = header.ReportType,
+                IssueTimeUtc = header.IssueTimeUtc,
+                BulletinIdentifier = header.BulletinIdentifier,
+                IssuingSwxcName = RequireCentreName(swx, nameof(SpaceWeatherRegionProperties)),
+                AdvisoryNumber = swx.AdvisoryNumber,
+                TimeIndicator = FormatTimeIndicator(analysis.TimeIndicator),
+                PhenomenonTimeUtc = analysis.PhenomenonTimeUtc,
+                Intensity = group.Intensity,
                 // Linked-Data output: the original code-list references are rebuilt from the Domain codes.
-                props.Add(("locationIndicatorUris", region.LocationIndicators
-                    .Select(location => CodeListTables.SpaceWeatherLocations.ToReference(location)!)
-                    .ToList()));
-            }
-
-            AddVerticalLimit(props, "lowerLimit", region.LowerLimit);
-            AddVerticalLimit(props, "upperLimit", region.UpperLimit);
-            return props;
+                LocationIndicatorUris = region.LocationIndicators.Count > 0
+                    ? region.LocationIndicators.Select(location => CodeListTables.SpaceWeatherLocations.ToReference(location)!).ToList()
+                    : null,
+                LowerLimit = lower.Value,
+                LowerLimitUom = lower.Uom,
+                LowerLimitReference = lower.Reference,
+                LowerLimitSpecialValue = lower.SpecialValue,
+                LowerLimitNilReason = lower.NilReason,
+                LowerLimitFlightLevel = lower.FlightLevel,
+                UpperLimit = upper.Value,
+                UpperLimitUom = upper.Uom,
+                UpperLimitReference = upper.Reference,
+                UpperLimitSpecialValue = upper.SpecialValue,
+                UpperLimitNilReason = upper.NilReason,
+                UpperLimitFlightLevel = upper.FlightLevel,
+                Center = geometry.Center,
+                Radius = geometry.Radius,
+                RadiusUom = geometry.RadiusUom,
+                CircleSegments = geometry.CircleSegments,
+                PatchCount = geometry.PatchCount
+            };
         }
 
-        private static List<(string Key, object? Value)> CreateAnalysisBase(
-            SpaceWx swx,
-            SpaceWeatherAnalysis analysis,
-            string featureType,
-            string? bulletinId)
-        {
-            var props = CreateBase(swx, featureType, bulletinId);
-            props.Add(("issuingSwxcName", swx.IssuingSwxcName));
-            props.Add(("advisoryNumber", swx.AdvisoryNumber));
-            props.Add(("timeIndicator", FormatTimeIndicator(analysis.TimeIndicator)));
-            props.Add(("phenomenonTimeUtc", FormatInstant(analysis.PhenomenonTimeUtc)));
-            return props;
-        }
+        // The centre name is required by both DTOs; the former property binder rejected its absence with this message.
+        private static string RequireCentreName(SpaceWx swx, string dtoName) =>
+            swx.IssuingSwxcName
+                ?? throw new InvalidOperationException($"'issuingSwxcName' is required by {dtoName}, but the GeoJSON feature does not carry it.");
     }
 }

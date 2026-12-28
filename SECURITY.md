@@ -9,8 +9,8 @@ The project has no long-term-support branches. Only the following receive securi
 | Version | Supported |
 | :--- | :---: |
 | Latest `main` | Yes |
-| Latest published stable version (`1.x`) | Yes |
-| Any older version, any prerelease (`1.0.0-rc.*`) or fork | No |
+| Latest published stable version (`1.x` today; the `2.x` line from the first stable `2.0.0`) | Yes |
+| Any older version, any prerelease (for example `2.0.0-beta.*` or `1.0.0-rc.*`) or fork | No |
 
 Fixes are released as a new version; we do not backport them. If you depend on an older build, update to the latest one first.
 
@@ -62,7 +62,7 @@ The details and defaults are in the [guide](docs/GUIDE.md#6-options-and-security
 
 - DTDs are always prohibited and no external resource is ever resolved (`XML-MALFORMED`); the XSD, XSLT and Schematron resolvers only serve resources embedded in the assemblies, so there is no network or file-system access during validation;
 - configurable limits in `IwxxmParserOptions` (`MaxElementDepth` is described under [Element depth limit](#element-depth-limit)): `MaxDocumentBytes` (50 MiB = 52,428,800 bytes), `MaxCharactersInDocument` (52,428,800), `MaxCharactersFromEntities` (1,024), `MaxValidationErrors` (100) and `MaxRuleReportBytes` (4 MiB, `SCHEMATRON-REPORT-SIZE-LIMIT`); the input is read once with these limits before any adapter sees it. The two size defaults are the same number on purpose: a character takes at least one byte of UTF-8 (two of UTF-16), so a document that passes the byte limit never exceeds the character quota whatever its encoding;
-- the core package `Iwxxm.Net` has **zero runtime dependencies**; the optional Saxon package only requests Saxon-HE capabilities and runs air-gapped;
+- the core package `Iwxxm.Net` depends only on Microsoft runtime packages (`System.Text.Json` and its transitive packages since 2.0; the 1.x core had no dependency) and on no third-party package, which the `pack` guard and an architecture test enforce; the optional Saxon package only requests Saxon-HE capabilities and runs air-gapped;
 - the official schemas, code lists and Schematron are embedded byte for byte and checked by tests (for example the SHA-256 of `iwxxm.sch`);
 - expected failures (malformed input, limits, rule violations) are returned as `Result<T>` values with stable error codes, and GeoJSON strings are escaped by a dedicated writer.
 

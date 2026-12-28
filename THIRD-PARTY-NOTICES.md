@@ -53,13 +53,14 @@ Facts checked on 2026-11-05. Web pages fetched on that date are marked "(fetched
 | Official `iwxxm.sch` | IWXXM 2025-2 | no | yes (embedded) | no | no licence file upstream; see 5 |
 | SchXslt | 1.10.1 | no | yes (embedded) | no | MIT |
 | SaxonCS-HE | 13.1.0 | no | no (NuGet dependency, installed by the consumer) | no | MPL-2.0 |
+| System.Text.Json and its transitive packages (8) | 9.0.10 and others | no (NuGet dependency, installed by the consumer) | no | no | MIT (nuspec expression or `LICENSE.TXT` in the package); see 7B |
 | SQLite (native, in `SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | no | no | no (NuGet dependency, installed by the consumer) | public domain (not verified from a primary source); see 7A |
 | Microsoft.Data.Sqlite | 10.0.15 | no | no | no (NuGet dependency, installed by the consumer) | MIT (nuspec); see 7A |
 | SQLitePCLRaw (bundle, core, providers, native lib) | 2.1.13 | no | no | no (NuGet dependency, installed by the consumer) | Apache-2.0 (nuspec); see 7A |
 | Test, benchmark and demo packages | various | no | no | no | various; see 8 |
 
-Nothing third-party is redistributed in binary form other than the embedded resources above. The `Iwxxm.Net` package has
-zero NuGet dependencies; `Iwxxm.Net.Validation.Saxon` declares dependencies on `Iwxxm.Net` and `SaxonCS-HE`;
+Nothing third-party is redistributed in binary form other than the embedded resources above. The `Iwxxm.Net` package
+declares one NuGet dependency, `System.Text.Json` (Microsoft runtime packages only, see 7B); `Iwxxm.Net.Validation.Saxon` declares dependencies on `Iwxxm.Net` and `SaxonCS-HE`;
 `Iwxxm.Net.Export.GeoPackage` declares dependencies on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, which brings the native
 SQLite binaries through the consumer's NuGet restore.
 
@@ -430,7 +431,23 @@ four `System.*` packages, before the GeoPackage package is published.
 
 ## 7B. System.Text.Json (runtime dependency of Iwxxm.Net)
 
-`Iwxxm.Net` references **System.Text.Json 9.0.10** (Microsoft, MIT licence, the licence in its nuspec). It is a Microsoft runtime package, not a third-party one: the core's policy allows the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, and the `pack` guard of the container pipeline checks the nuspec. On `netstandard2.0` it brings these packages, all listed in the nuspec of 9.0.10: `Microsoft.Bcl.AsyncInterfaces` 9.0.10, `System.IO.Pipelines` 9.0.10, `System.Text.Encodings.Web` 9.0.10, `System.Buffers` 4.5.1, `System.Memory` 4.5.5, `System.Runtime.CompilerServices.Unsafe` 6.0.0 and `System.Threading.Tasks.Extensions` 4.5.4. Nothing of it is copied into this repository's packages; the consumer's restore downloads it.
+`Iwxxm.Net` references **System.Text.Json 9.0.10** (Microsoft). It is a Microsoft runtime package, not a third-party one: the core's policy allows the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, and the `pack` guard of the container pipeline checks the nuspec. Nothing of it is copied into this repository's packages; the consumer's restore downloads it.
+
+The nuspec of 9.0.10 lists seven packages for `netstandard2.0` (NuGet resolves that group for `netstandard2.1` too), and `System.Memory` adds `System.Numerics.Vectors`. `dotnet list package --include-transitive` of `src/Iwxxm.Net/Iwxxm.Net.csproj` shows these resolved versions on both targets (checked on 2026-12-24; `NETStandard.Library` and `Microsoft.NETCore.Platforms` are build-time references of the SDK and are not listed):
+
+| Package | Version | Licence | Source of the licence data |
+| :--- | :--- | :--- | :--- |
+| System.Text.Json | 9.0.10 | MIT | nuspec licence expression; `LICENSE.TXT` in the package |
+| Microsoft.Bcl.AsyncInterfaces | 9.0.10 | MIT | nuspec licence expression; `LICENSE.TXT` in the package |
+| System.IO.Pipelines | 9.0.10 | MIT | nuspec licence expression; `LICENSE.TXT` in the package |
+| System.Text.Encodings.Web | 9.0.10 | MIT | nuspec licence expression; `LICENSE.TXT` in the package |
+| System.Runtime.CompilerServices.Unsafe | 6.0.0 | MIT | nuspec licence expression; `LICENSE.TXT` in the package |
+| System.Buffers | 4.5.1 | MIT | no expression in the nuspec (only a `licenseUrl` to the corefx `LICENSE.TXT`); `LICENSE.TXT` in the package is the MIT License |
+| System.Memory | 4.5.5 | MIT | as System.Buffers |
+| System.Threading.Tasks.Extensions | 4.5.4 | MIT | as System.Buffers |
+| System.Numerics.Vectors (brought by System.Memory) | 4.4.0 | MIT | as System.Buffers |
+
+The copyright line in each nuspec is "Microsoft Corporation"; the `LICENSE.TXT` files read "Copyright (c) .NET Foundation and Contributors". The licence texts were read in the local NuGet cache, not fetched from a primary online source. On .NET Framework 4.6.2 the consumer also gets `System.ValueTuple` (not checked here).
 
 ## 8. Test, benchmark and demo dependencies (not redistributed)
 

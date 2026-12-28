@@ -66,13 +66,14 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
-        public void GetFeatureType_OfAReadFeature_WithAnUnknownType_IsUnknown_WhileGetPropertiesThrows()
+        public void GetFeatureType_OfAReadFeature_WithAnUnknownType_IsUnknown_WhileGetPropertiesThrows_AndPropertiesKeepsTheRawString()
         {
             const string json = "{\"type\":\"Feature\",\"geometry\":null,\"properties\":{\"featureType\":\"SOME_FUTURE_TYPE\"}}";
             GeoJsonFeatureDto feature = JsonSerializer.Deserialize<GeoJsonFeatureDto>(json)!;
 
             Assert.Equal(GeoJsonFeatureType.Unknown, feature.GetFeatureType());
             Assert.Throws<JsonException>(() => feature.GetProperties());
+            Assert.Equal("SOME_FUTURE_TYPE", Assert.IsType<UnknownGeoJsonProperties>(feature.Properties).FeatureType);
         }
 
         [Theory]
@@ -90,7 +91,8 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void GetFeatureType_OfAKnownReadFeature_IsTheMember()
         {
-            const string json = "{\"type\":\"Feature\",\"geometry\":null,\"properties\":{\"featureType\":\"JETSTREAM_CORE_POINT\"}}";
+            // The properties are read as the DTO of their featureType, so the members that DTO requires must be there.
+            string json = JsonSerializer.Serialize(new GeoJsonFeatureDto { Properties = new JetstreamCorePointProperties() });
             GeoJsonFeatureDto feature = JsonSerializer.Deserialize<GeoJsonFeatureDto>(json)!;
 
             Assert.Equal(GeoJsonFeatureType.JetstreamCorePoint, feature.GetFeatureType());

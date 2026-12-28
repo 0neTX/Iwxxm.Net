@@ -78,6 +78,64 @@ namespace Iwxxm.Net
         }
 
         /// <summary>
+        /// Builds the typed <c>FeatureCollection</c> of <paramref name="document"/>, the same tree that <see cref="Export"/> serializes,
+        /// without the text and the JSON round trip.
+        /// </summary>
+        /// <remarks>
+        /// Serializing the value with <c>GeoJsonSerializerOptions.Create(indented)</c> gives exactly the text of <see cref="Export"/> for
+        /// the same options (<see cref="GeoJsonExportOptions.Indented"/> selects the layout of the text;
+        /// <see cref="GeoJsonExportOptions.IncludeBoundingBox"/> is honoured here too). The tree is a new object per call.
+        /// </remarks>
+        /// <returns>
+        /// The collection, or a failure with <see cref="IwxxmErrorCodes.GeoJsonExportError"/>
+        /// (<see cref="ErrorCategory.DomainMapping"/>, located at the document id) when the exporter threw or returned nothing.
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="document"/> is <c>null</c> (a programming error).</exception>
+        public Result<GeoJsonFeatureCollectionDto> ExportFeatureCollection(IwxxmDocument document, GeoJsonExportOptions? options = null)
+        {
+            if (document == null)
+                throw new ArgumentNullException(nameof(document));
+
+            try
+            {
+                GeoJsonFeatureCollectionDto collection = _exporter.Build(document, options ?? GeoJsonExportOptions.Default);
+                if (collection == null)
+                {
+                    return Result<GeoJsonFeatureCollectionDto>.Failure(
+                        IwxxmErrorCodes.GeoJsonExportError,
+                        "The GeoJSON exporter returned no document.",
+                        ErrorCategory.DomainMapping,
+                        document.Id);
+                }
+
+                return Result<GeoJsonFeatureCollectionDto>.Success(collection);
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException))
+            {
+                return Result<GeoJsonFeatureCollectionDto>.Failure(
+                    IwxxmErrorCodes.GeoJsonExportError,
+                    $"The GeoJSON export failed: {ex.Message}",
+                    ErrorCategory.DomainMapping,
+                    document.Id);
+            }
+        }
+
+        /// <summary>
+        /// Gets the <c>metadata</c> member of the collection of <paramref name="document"/>: the report identification and, for a
+        /// bulletin, the bulletin identifier, the report count and one <see cref="SigwxReportMetadata"/> per SIGWX chart.
+        /// </summary>
+        /// <remarks>It is the <see cref="GeoJsonFeatureCollectionDto.Metadata"/> of <see cref="ExportFeatureCollection"/>.</remarks>
+        /// <returns>The metadata, or the failure of <see cref="ExportFeatureCollection"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="document"/> is <c>null</c>.</exception>
+        public Result<MetadataProperties> ExportMetadata(IwxxmDocument document)
+        {
+            Result<GeoJsonFeatureCollectionDto> collection = ExportFeatureCollection(document);
+            return collection.IsFailure
+                ? Result<MetadataProperties>.Failure(collection.Errors)
+                : Result<MetadataProperties>.Success(collection.Value.Metadata);
+        }
+
+        /// <summary>
         /// Writes the GeoJSON of <paramref name="document"/> to <paramref name="writer"/>. The text is produced in full before
         /// anything is written (the document is not streamed), so a failed export writes nothing.
         /// </summary>
@@ -213,5 +271,17 @@ namespace Iwxxm.Net
         /// <exception cref="ArgumentNullException"><paramref name="document"/> is <c>null</c>.</exception>
         public static Result<string> ToGeoJson(IwxxmDocument document, GeoJsonExportOptions? options = null) =>
             Default.Export(document, options);
+
+        /// <summary>Builds the typed <c>FeatureCollection</c> of <paramref name="document"/> using <see cref="Default"/>.</summary>
+        /// <returns>See <see cref="ExportFeatureCollection"/>: the collection or a <see cref="IwxxmErrorCodes.GeoJsonExportError"/> failure.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="document"/> is <c>null</c>.</exception>
+        public static Result<GeoJsonFeatureCollectionDto> ToFeatureCollection(IwxxmDocument document, GeoJsonExportOptions? options = null) =>
+            Default.ExportFeatureCollection(document, options);
+
+        /// <summary>Gets the <c>metadata</c> member of the collection of <paramref name="document"/> using <see cref="Default"/>. It builds the whole collection and returns its <c>metadata</c> member, so the cost grows with the number of features.</summary>
+        /// <returns>See <see cref="ExportMetadata"/>: the metadata or a <see cref="IwxxmErrorCodes.GeoJsonExportError"/> failure.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="document"/> is <c>null</c>.</exception>
+        public static Result<MetadataProperties> ToMetadata(IwxxmDocument document) =>
+            Default.ExportMetadata(document);
     }
 }

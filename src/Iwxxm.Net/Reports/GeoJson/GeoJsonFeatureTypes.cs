@@ -5,44 +5,11 @@ namespace Iwxxm.Net.Reports
 {
     /// <summary>
     /// Converts between <see cref="GeoJsonFeatureType"/> and the <c>featureType</c> string of a GeoJSON feature. The match
-    /// is case-sensitive and ordinal. The table is explicit (no reflection).
+    /// is case-sensitive and ordinal. Both directions derive from <see cref="GeoJsonFeatureTypeTable"/> (no reflection).
     /// </summary>
     public static class GeoJsonFeatureTypes
     {
-        private static readonly IReadOnlyDictionary<GeoJsonFeatureType, string> Names = new Dictionary<GeoJsonFeatureType, string>
-        {
-            [GeoJsonFeatureType.SigmetEvolvingVolume] = "SIGMET_EVOLVING_VOLUME",
-            [GeoJsonFeatureType.SigmetForecastVolume] = "SIGMET_FORECAST_VOLUME",
-            [GeoJsonFeatureType.AirmetEvolvingVolume] = "AIRMET_EVOLVING_VOLUME",
-            [GeoJsonFeatureType.TropicalCycloneCentre] = "TROPICAL_CYCLONE_CENTRE",
-            [GeoJsonFeatureType.MetarObservation] = "METAR_OBSERVATION",
-            [GeoJsonFeatureType.SpeciObservation] = "SPECI_OBSERVATION",
-            [GeoJsonFeatureType.TafForecast] = "TAF_FORECAST",
-            [GeoJsonFeatureType.Jetstream] = "JETSTREAM",
-            [GeoJsonFeatureType.JetstreamCorePoint] = "JETSTREAM_CORE_POINT",
-            [GeoJsonFeatureType.Cloud] = "CLOUD",
-            [GeoJsonFeatureType.Turbulence] = "TURBULENCE",
-            [GeoJsonFeatureType.AirframeIcing] = "AIRFRAME_ICING",
-            [GeoJsonFeatureType.TropopauseContour] = "TROPOPAUSE_CONTOUR",
-            [GeoJsonFeatureType.TropopauseSpotHeight] = "TROPOPAUSE_SPOT_HEIGHT",
-            [GeoJsonFeatureType.TropicalCyclone] = "TROPICAL_CYCLONE",
-            [GeoJsonFeatureType.Sandstorm] = "SANDSTORM",
-            [GeoJsonFeatureType.RadiationIncident] = "RADIATION_INCIDENT",
-            [GeoJsonFeatureType.SpaceWeatherAnalysisNil] = "SPACE_WEATHER_ANALYSIS_NIL",
-            [GeoJsonFeatureType.SpaceWeatherRegion] = "SPACE_WEATHER_REGION",
-            [GeoJsonFeatureType.TcObservation] = "TC_OBSERVATION",
-            [GeoJsonFeatureType.TcForecast] = "TC_FORECAST",
-            [GeoJsonFeatureType.TcCumulonimbusCloud] = "TC_CUMULONIMBUS_CLOUD",
-            [GeoJsonFeatureType.TcTrack] = "TC_TRACK",
-            [GeoJsonFeatureType.VonaVolcano] = "VONA_VOLCANO",
-            [GeoJsonFeatureType.Volcano] = "VOLCANO",
-            [GeoJsonFeatureType.AshConcentrationCloud] = "ASH_CONCENTRATION_CLOUD",
-            [GeoJsonFeatureType.ObservedAshCloud] = "OBSERVED_ASH_CLOUD",
-            [GeoJsonFeatureType.ForecastAshCloud] = "FORECAST_ASH_CLOUD",
-            [GeoJsonFeatureType.ObservedAshConditions] = "OBSERVED_ASH_CONDITIONS",
-            [GeoJsonFeatureType.ForecastAshConditions] = "FORECAST_ASH_CONDITIONS",
-            [GeoJsonFeatureType.EruptingVolcano] = "ERUPTING_VOLCANO",
-        };
+        private static readonly IReadOnlyDictionary<GeoJsonFeatureType, string> Names = BuildNames();
 
         private static readonly IReadOnlyDictionary<string, GeoJsonFeatureType> ByName = BuildByName();
 
@@ -79,6 +46,17 @@ namespace Iwxxm.Net.Reports
 
             featureType = GeoJsonFeatureType.Unknown;
             return false;
+        }
+
+        private static IReadOnlyDictionary<GeoJsonFeatureType, string> BuildNames()
+        {
+            var names = new Dictionary<GeoJsonFeatureType, string>();
+            foreach ((GeoJsonFeatureType member, string name, Type _) in GeoJsonFeatureTypeTable.Rows)
+            {
+                names.Add(member, name);
+            }
+
+            return names;
         }
 
         private static IReadOnlyDictionary<string, GeoJsonFeatureType> BuildByName()

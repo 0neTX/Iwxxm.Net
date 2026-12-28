@@ -15,25 +15,35 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
+            ReportHeader header = ReportHeader.Of(sigmet, bulletinId);
             if (sigmet.EruptingVolcano != null)
             {
-                var vProps = CreateBase(sigmet, "ERUPTING_VOLCANO", bulletinId, sigmet.ValidFromUtc, sigmet.ValidUntilUtc);
-                vProps.Add(("name", sigmet.EruptingVolcano.Name));
-                vProps.Add(("iavceiNumber", sigmet.EruptingVolcano.IavceiNumber));
-                vProps.Add(("firDesignator", sigmet.FirDesignator));
-                vProps.Add(("sequenceNumber", sigmet.SequenceNumber));
-                features.Add(GeoJsonFeature.ForPoint(sigmet.EruptingVolcano.Id, sigmet.EruptingVolcano.Position, vProps));
+                Volcano volcano = sigmet.EruptingVolcano;
+                features.Add(GeoJsonFeature.ForPoint(volcano.Id, volcano.Position, geometry => new EruptingVolcanoProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    Name = volcano.Name,
+                    IavceiNumber = volcano.IavceiNumber,
+                    FirDesignator = sigmet.FirDesignator,
+                    SequenceNumber = sigmet.SequenceNumber,
+                    ValidFromUtc = sigmet.ValidFromUtc,
+                    ValidUntilUtc = sigmet.ValidUntilUtc
+                }));
             }
 
-            string? phenomenonUri = CodeListTables.SigmetPhenomena.ToReference(sigmet.Phenomenon);
+            var context = new VolumeContext(header, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, CodeListTables.SigmetPhenomena.ToReference(sigmet.Phenomenon));
             foreach (var vol in sigmet.EvolvingConditions)
             {
-                AddVolumeFeatures(sigmet, "SIGMET_EVOLVING_VOLUME", sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, phenomenonUri, vol, bulletinId, features);
+                AddVolumeFeatures(context, vol, features, (v, g) => CreateSigmetEvolving(context, v, g));
             }
 
             foreach (var vol in sigmet.ForecastPositions)
             {
-                AddVolumeFeatures(sigmet, "SIGMET_FORECAST_VOLUME", sigmet.ValidFromUtc, sigmet.ValidUntilUtc, sigmet.FirDesignator, sigmet.SequenceNumber, phenomenonUri, vol, bulletinId, features);
+                AddVolumeFeatures(context, vol, features, (v, g) => CreateSigmetForecast(context, v, g));
             }
         }
 
@@ -46,85 +56,214 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             if (airmet.IsCancelReport)
                 return;
 
-            string? phenomenonUri = CodeListTables.AirmetPhenomena.ToReference(airmet.Phenomenon);
+            var context = new VolumeContext(ReportHeader.Of(airmet, bulletinId), airmet.ValidFromUtc, airmet.ValidUntilUtc, airmet.FirDesignator, airmet.SequenceNumber, CodeListTables.AirmetPhenomena.ToReference(airmet.Phenomenon));
             foreach (AirmetEvolvingCondition condition in airmet.EvolvingConditions)
             {
-                AddVolumeFeatures(
-                    airmet,
-                    "AIRMET_EVOLVING_VOLUME",
-                    airmet.ValidFromUtc,
-                    airmet.ValidUntilUtc,
-                    airmet.FirDesignator,
-                    airmet.SequenceNumber,
-                    phenomenonUri,
-                    condition.Volume,
-                    bulletinId,
-                    features,
-                    props => AddAirmetContent(props, condition));
+                AddVolumeFeatures(context, condition.Volume, features, (v, g) => CreateAirmetEvolving(context, condition, v, g));
             }
         }
 
-        private static void AddAirmetContent(List<(string Key, object? Value)> props, AirmetEvolvingCondition condition)
+        // The report-level values every volume feature of one SIGMET or AIRMET shares.
+        // PhenomenonUri: code-list reference rebuilt from the Domain phenomenon (Linked-Data output).
+        private readonly struct VolumeContext
         {
-            AddVerticalLimit(props, "cloudBase", condition.CloudBase);
-            AddVerticalLimit(props, "cloudTop", condition.CloudTop);
-            if (condition.IsCloudTopAbove.HasValue)
-                props.Add(("cloudTopAbove", condition.IsCloudTopAbove.Value));
-            if (condition.SurfaceVisibility.HasValue)
-                AddLength(props, "surfaceVisibility", condition.SurfaceVisibility);
-            if (condition.SurfaceVisibilityCauses.Count > 0)
+            public VolumeContext(ReportHeader header, DateTimeOffset? validFromUtc, DateTimeOffset? validUntilUtc, string? firDesignator, string? sequenceNumber, string? phenomenonUri)
             {
-                IReadOnlyList<string> uris = condition.SurfaceVisibilityCauses
-                    .Select(c => CodeListTables.VisibilityReductionCauses.ToReference(c) ?? c.Notation)
-                    .ToList();
-                props.Add(("surfaceVisibilityCauseUris", uris));
+                Header = header;
+                ValidFromUtc = validFromUtc;
+                ValidUntilUtc = validUntilUtc;
+                FirDesignator = firDesignator;
+                SequenceNumber = sequenceNumber;
+                PhenomenonUri = phenomenonUri;
             }
 
-            if (condition.SurfaceWindDirectionDegrees.HasValue)
-                props.Add(("surfaceWindDirectionDegrees", condition.SurfaceWindDirectionDegrees));
-            if (condition.SurfaceWindSpeed.HasValue)
-                AddSpeed(props, "surfaceWindSpeed", condition.SurfaceWindSpeed);
+            public ReportHeader Header { get; }
+            public DateTimeOffset? ValidFromUtc { get; }
+            public DateTimeOffset? ValidUntilUtc { get; }
+            public string? FirDesignator { get; }
+            public string? SequenceNumber { get; }
+            public string? PhenomenonUri { get; }
         }
 
-        // phenomenonUri: code-list reference rebuilt from the Domain phenomenon (Linked-Data output).
         private static void AddVolumeFeatures(
-            IwxxmReport report,
-            string featureType,
-            DateTimeOffset? validFromUtc,
-            DateTimeOffset? validUntilUtc,
-            string? firDesignator,
-            string? sequenceNumber,
-            string? phenomenonUri,
+            VolumeContext context,
             EnRoutePhenomenonVolume vol,
-            string? bulletinId,
             List<GeoJsonFeature> features,
-            Action<List<(string Key, object? Value)>>? addSpecificContent = null)
+            Func<EnRoutePhenomenonVolume, GeometryParts, IGeoJsonProperties> createVolume)
         {
             if (vol.Area != null)
-            {
-                var props = CreateBase(report, featureType, bulletinId, validFromUtc, validUntilUtc);
-                props.Add(("firDesignator", firDesignator));
-                props.Add(("sequenceNumber", sequenceNumber));
-                props.Add(("phenomenonUri", phenomenonUri));
-                props.Add(("timeIndicator", FormatTimeIndicator(vol.TimeIndicator)));
-                props.Add(("phenomenonTimeUtc", FormatInstant(vol.PhenomenonTimeUtc)));
-                AddVerticalLimit(props, "lowerLimit", vol.LowerLimit);
-                AddVerticalLimit(props, "upperLimit", vol.UpperLimit);
-                props.Add(("intensityChange", FormatIntensityChange(vol.IntensityChange)));
-                props.Add(("directionOfMotionDegrees", vol.DirectionOfMotionDegrees));
-                AddSpeed(props, "speedOfMotion", vol.SpeedOfMotion);
-                addSpecificContent?.Invoke(props);
-                features.Add(GeoJsonFeature.ForSurface(vol.Id, vol.Area, props));
-            }
+                features.Add(GeoJsonFeature.ForSurface(vol.Id, vol.Area, geometry => createVolume(vol, geometry)));
 
             if (vol.TropicalCycloneCentre.HasValue)
             {
-                var tcProps = CreateBase(report, "TROPICAL_CYCLONE_CENTRE", bulletinId, validFromUtc, validUntilUtc);
-                tcProps.Add(("firDesignator", firDesignator));
-                tcProps.Add(("sequenceNumber", sequenceNumber));
-                tcProps.Add(("phenomenonUri", phenomenonUri));
-                features.Add(GeoJsonFeature.ForPoint($"{vol.Id}#tc-centre", vol.TropicalCycloneCentre.Value, tcProps));
+                features.Add(GeoJsonFeature.ForPoint($"{vol.Id}#tc-centre", vol.TropicalCycloneCentre.Value, geometry => new TropicalCycloneCentreProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = context.Header.ReportId,
+                    ReportType = context.Header.ReportType,
+                    IssueTimeUtc = context.Header.IssueTimeUtc,
+                    BulletinIdentifier = context.Header.BulletinIdentifier,
+                    FirDesignator = context.FirDesignator,
+                    SequenceNumber = context.SequenceNumber,
+                    PhenomenonUri = context.PhenomenonUri,
+                    ValidFromUtc = context.ValidFromUtc,
+                    ValidUntilUtc = context.ValidUntilUtc
+                }));
             }
+        }
+
+        private static SigmetEvolvingVolumeProperties CreateSigmetEvolving(VolumeContext context, EnRoutePhenomenonVolume vol, GeometryParts geometry)
+        {
+            VerticalLimitParts lower = VerticalLimitParts.Of(vol.LowerLimit);
+            VerticalLimitParts upper = VerticalLimitParts.Of(vol.UpperLimit);
+            MeasureParts speed = MeasureParts.Of(vol.SpeedOfMotion);
+            return new SigmetEvolvingVolumeProperties
+            {
+                DroppedInteriorRings = geometry.DroppedInteriorRings,
+                ReportId = context.Header.ReportId,
+                ReportType = context.Header.ReportType,
+                IssueTimeUtc = context.Header.IssueTimeUtc,
+                BulletinIdentifier = context.Header.BulletinIdentifier,
+                FirDesignator = context.FirDesignator,
+                SequenceNumber = context.SequenceNumber,
+                PhenomenonUri = context.PhenomenonUri,
+                TimeIndicator = FormatTimeIndicator(vol.TimeIndicator),
+                PhenomenonTimeUtc = vol.PhenomenonTimeUtc,
+                LowerLimit = lower.Value,
+                LowerLimitUom = lower.Uom,
+                LowerLimitReference = lower.Reference,
+                LowerLimitSpecialValue = lower.SpecialValue,
+                LowerLimitNilReason = lower.NilReason,
+                LowerLimitFlightLevel = lower.FlightLevel,
+                UpperLimit = upper.Value,
+                UpperLimitUom = upper.Uom,
+                UpperLimitReference = upper.Reference,
+                UpperLimitSpecialValue = upper.SpecialValue,
+                UpperLimitNilReason = upper.NilReason,
+                UpperLimitFlightLevel = upper.FlightLevel,
+                IntensityChange = FormatIntensityChange(vol.IntensityChange),
+                DirectionOfMotionDegrees = vol.DirectionOfMotionDegrees,
+                SpeedOfMotion = speed.Value,
+                SpeedOfMotionUom = speed.Uom,
+                Center = geometry.Center,
+                Radius = geometry.Radius,
+                RadiusUom = geometry.RadiusUom,
+                CircleSegments = geometry.CircleSegments,
+                PatchCount = geometry.PatchCount,
+                ValidFromUtc = context.ValidFromUtc,
+                ValidUntilUtc = context.ValidUntilUtc
+            };
+        }
+
+        private static SigmetForecastVolumeProperties CreateSigmetForecast(VolumeContext context, EnRoutePhenomenonVolume vol, GeometryParts geometry)
+        {
+            VerticalLimitParts lower = VerticalLimitParts.Of(vol.LowerLimit);
+            VerticalLimitParts upper = VerticalLimitParts.Of(vol.UpperLimit);
+            MeasureParts speed = MeasureParts.Of(vol.SpeedOfMotion);
+            return new SigmetForecastVolumeProperties
+            {
+                DroppedInteriorRings = geometry.DroppedInteriorRings,
+                ReportId = context.Header.ReportId,
+                ReportType = context.Header.ReportType,
+                IssueTimeUtc = context.Header.IssueTimeUtc,
+                BulletinIdentifier = context.Header.BulletinIdentifier,
+                FirDesignator = context.FirDesignator,
+                SequenceNumber = context.SequenceNumber,
+                PhenomenonUri = context.PhenomenonUri,
+                TimeIndicator = FormatTimeIndicator(vol.TimeIndicator),
+                PhenomenonTimeUtc = vol.PhenomenonTimeUtc,
+                LowerLimit = lower.Value,
+                LowerLimitUom = lower.Uom,
+                LowerLimitReference = lower.Reference,
+                LowerLimitSpecialValue = lower.SpecialValue,
+                LowerLimitNilReason = lower.NilReason,
+                LowerLimitFlightLevel = lower.FlightLevel,
+                UpperLimit = upper.Value,
+                UpperLimitUom = upper.Uom,
+                UpperLimitReference = upper.Reference,
+                UpperLimitSpecialValue = upper.SpecialValue,
+                UpperLimitNilReason = upper.NilReason,
+                UpperLimitFlightLevel = upper.FlightLevel,
+                IntensityChange = FormatIntensityChange(vol.IntensityChange),
+                DirectionOfMotionDegrees = vol.DirectionOfMotionDegrees,
+                SpeedOfMotion = speed.Value,
+                SpeedOfMotionUom = speed.Uom,
+                Center = geometry.Center,
+                Radius = geometry.Radius,
+                RadiusUom = geometry.RadiusUom,
+                CircleSegments = geometry.CircleSegments,
+                PatchCount = geometry.PatchCount,
+                ValidFromUtc = context.ValidFromUtc,
+                ValidUntilUtc = context.ValidUntilUtc
+            };
+        }
+
+        private static AirmetEvolvingVolumeProperties CreateAirmetEvolving(VolumeContext context, AirmetEvolvingCondition condition, EnRoutePhenomenonVolume vol, GeometryParts geometry)
+        {
+            VerticalLimitParts lower = VerticalLimitParts.Of(vol.LowerLimit);
+            VerticalLimitParts upper = VerticalLimitParts.Of(vol.UpperLimit);
+            VerticalLimitParts cloudBase = VerticalLimitParts.Of(condition.CloudBase);
+            VerticalLimitParts cloudTop = VerticalLimitParts.Of(condition.CloudTop);
+            MeasureParts speed = MeasureParts.Of(vol.SpeedOfMotion);
+            MeasureParts visibility = MeasureParts.Of(condition.SurfaceVisibility);
+            MeasureParts windSpeed = MeasureParts.Of(condition.SurfaceWindSpeed);
+            return new AirmetEvolvingVolumeProperties
+            {
+                DroppedInteriorRings = geometry.DroppedInteriorRings,
+                ReportId = context.Header.ReportId,
+                ReportType = context.Header.ReportType,
+                IssueTimeUtc = context.Header.IssueTimeUtc,
+                BulletinIdentifier = context.Header.BulletinIdentifier,
+                FirDesignator = context.FirDesignator,
+                SequenceNumber = context.SequenceNumber,
+                PhenomenonUri = context.PhenomenonUri,
+                TimeIndicator = FormatTimeIndicator(vol.TimeIndicator),
+                PhenomenonTimeUtc = vol.PhenomenonTimeUtc,
+                LowerLimit = lower.Value,
+                LowerLimitUom = lower.Uom,
+                LowerLimitReference = lower.Reference,
+                LowerLimitSpecialValue = lower.SpecialValue,
+                LowerLimitNilReason = lower.NilReason,
+                LowerLimitFlightLevel = lower.FlightLevel,
+                UpperLimit = upper.Value,
+                UpperLimitUom = upper.Uom,
+                UpperLimitReference = upper.Reference,
+                UpperLimitSpecialValue = upper.SpecialValue,
+                UpperLimitNilReason = upper.NilReason,
+                UpperLimitFlightLevel = upper.FlightLevel,
+                IntensityChange = FormatIntensityChange(vol.IntensityChange),
+                DirectionOfMotionDegrees = vol.DirectionOfMotionDegrees,
+                SpeedOfMotion = speed.Value,
+                SpeedOfMotionUom = speed.Uom,
+                Center = geometry.Center,
+                Radius = geometry.Radius,
+                RadiusUom = geometry.RadiusUom,
+                CircleSegments = geometry.CircleSegments,
+                PatchCount = geometry.PatchCount,
+                ValidFromUtc = context.ValidFromUtc,
+                ValidUntilUtc = context.ValidUntilUtc,
+                CloudBase = cloudBase.Value,
+                CloudBaseUom = cloudBase.Uom,
+                CloudBaseReference = cloudBase.Reference,
+                CloudBaseSpecialValue = cloudBase.SpecialValue,
+                CloudBaseNilReason = cloudBase.NilReason,
+                CloudBaseFlightLevel = cloudBase.FlightLevel,
+                CloudTop = cloudTop.Value,
+                CloudTopUom = cloudTop.Uom,
+                CloudTopReference = cloudTop.Reference,
+                CloudTopSpecialValue = cloudTop.SpecialValue,
+                CloudTopNilReason = cloudTop.NilReason,
+                CloudTopFlightLevel = cloudTop.FlightLevel,
+                CloudTopAbove = condition.IsCloudTopAbove,
+                SurfaceVisibility = visibility.Value,
+                SurfaceVisibilityUom = visibility.Uom,
+                SurfaceVisibilityCauseUris = condition.SurfaceVisibilityCauses.Count > 0
+                    ? condition.SurfaceVisibilityCauses.Select(c => CodeListTables.VisibilityReductionCauses.ToReference(c) ?? c.Notation).ToList()
+                    : null,
+                SurfaceWindDirectionDegrees = condition.SurfaceWindDirectionDegrees,
+                SurfaceWindSpeed = windSpeed.Value,
+                SurfaceWindSpeedUom = windSpeed.Uom
+            };
         }
     }
 }

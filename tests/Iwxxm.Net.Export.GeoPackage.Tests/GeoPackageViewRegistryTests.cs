@@ -11,10 +11,10 @@ using static Iwxxm.Net.Export.GeoPackage.Tests.GeoPackageTestDatabase;
 namespace Iwxxm.Net.Export.GeoPackage.Tests
 {
     /// <summary>
-    /// The registry of typed views (<see cref="GeoPackageViewRegistry"/>) against what the GeoJSON feature builders emit. The core of
-    /// it is the contract: every key a builder writes for the feature types of a view is a column of the view or is listed, with a
+    /// The registry of typed views (<see cref="GeoPackageViewRegistry"/>) against what the GeoJSON properties DTOs declare. The core of
+    /// it is the contract: every key the DTO of a feature type of a view declares is a column of the view or is listed, with a
     /// reason, as not promoted, so the views cannot fall behind the GeoJSON without a test failing, and the registry cannot name a
-    /// key that no builder writes.
+    /// key that no DTO declares.
     /// </summary>
     public sealed class GeoPackageViewRegistryTests
     {
@@ -22,6 +22,10 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
 
         // Feature types that the builders emit without a geometry: they are written to iwxxm_attributes and have no view.
         private static readonly string[] FeatureTypesWithoutGeometry = { "OBSERVED_ASH_CONDITIONS", "FORECAST_ASH_CONDITIONS", "SPACE_WEATHER_ANALYSIS_NIL" };
+
+        // Notes on how a polygon was built that every properties DTO declares, though only the features built from a surface can carry them;
+        // the registry classifies them only for the views of such features, so a view of another feature type need not list them.
+        private static readonly string[] GeometryNoteKeys = { "droppedInteriorRings", "patchCount" };
 
         // Upper-case literals of the builders that are values of a property, not feature types.
         private static readonly string[] ValueLiterals =
@@ -180,9 +184,9 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
             }
         }
 
-        // The builders' source, not the samples, is the account of what a builder can write: a key in a branch that no sample reaches counts too.
+        // The properties DTOs, not the samples, are the account of what a feature can carry: a key in a branch that no sample reaches counts too.
         [Fact]
-        public void EveryKeyTheBuilderSourcesWrite_IsAColumn_OrNotPromotedWithAReason()
+        public void EveryKeyTheDtosDeclare_IsAColumn_OrNotPromotedWithAReason()
         {
             var problems = new SortedSet<string>(StringComparer.Ordinal);
             foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
@@ -190,56 +194,77 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 HashSet<string> classified = view.ClassifiedKeys;
                 foreach (string type in view.FeatureTypes)
                 {
-                    (HashSet<string> keys, int blocks) = GeoPackageBuilderSourceScan.KeysOf(type);
-                    if (blocks == 0)
-                        problems.Add(view.Name + ": no builder writes the feature type '" + type + "'");
-                    foreach (string key in keys.Where(k => !classified.Contains(k)))
-                        problems.Add(view.Name + ": the builder of " + type + " writes the key '" + key + "', which is neither a column nor classified as not promoted");
+                    if (!GeoJsonDtoKeys.DtoByFeatureType.ContainsKey(type))
+                    {
+                        problems.Add(view.Name + ": no properties DTO declares the feature type '" + type + "'");
+                        continue;
+                    }
+
+                    foreach (string key in GeoJsonDtoKeys.KeysOf(type).Where(k => !classified.Contains(k) && !GeometryNoteKeys.Contains(k)))
+                        problems.Add(view.Name + ": the DTO of " + type + " declares the key '" + key + "', which is neither a column nor classified as not promoted");
                 }
             }
 
             AssertNone(problems);
         }
 
-        // The other direction, per view: every key of every entry of the registry is written by the builder of one of the feature types of the view.
+        // The other direction, per view: every key of every entry of the registry is declared by the DTO of one of the feature types of the view.
         [Fact]
-        public void TheRegistry_NamesNoKeyThatTheBuildersOfItsFeatureTypesDoNotWrite()
+        public void TheRegistry_NamesNoKeyThatTheDtosOfItsFeatureTypesDoNotDeclare()
         {
             var problems = new SortedSet<string>(StringComparer.Ordinal);
             foreach (GeoPackageViewDefinition view in GeoPackageViewRegistry.Views)
             {
-                var written = new HashSet<string>(view.FeatureTypes.SelectMany(t => GeoPackageBuilderSourceScan.KeysOf(t).Keys), StringComparer.Ordinal);
+                var written = new HashSet<string>(view.FeatureTypes.Where(GeoJsonDtoKeys.DtoByFeatureType.ContainsKey).SelectMany(GeoJsonDtoKeys.KeysOf), StringComparer.Ordinal);
                 foreach (GeoPackageViewKeyGroup group in view.KeyGroups)
                 {
                     foreach (string key in group.Keys.Where(k => !written.Contains(k)))
-                        problems.Add(view.Name + ": no builder of " + string.Join("/", view.FeatureTypes) + " writes the key '" + key + "' (entry '" + group.Stem + "')");
+                        problems.Add(view.Name + ": no DTO of " + string.Join("/", view.FeatureTypes) + " declares the key '" + key + "' (entry '" + group.Stem + "')");
                 }
 
                 foreach (string key in view.Columns.SelectMany(c => c.Keys).Where(k => !written.Contains(k)))
-                    problems.Add(view.Name + ": a column reads the key '" + key + "', which no builder of its feature types writes");
+                    problems.Add(view.Name + ": a column reads the key '" + key + "', which no DTO of its feature types declares");
             }
 
             AssertNone(problems);
         }
 
         [Fact]
-        public void TheSourceScan_FindsTheKeysOfKnownTypes_AndTheKeysOfTheMeasureHelpers()
+        public void TheDtoKeys_AreDerivedFromTheSerializedNamesOfEveryFeatureType_AndHoldTheKnownKeys()
         {
-            Assert.Equal(new[] { "FlightLevel", "NilReason", "Reference", "SpecialValue", "Uom" }, GeoPackageBuilderSourceScan.Suffixes("AddVerticalLimit").OrderBy(k => k, StringComparer.Ordinal));
-            Assert.Equal(new[] { "Uom" }, GeoPackageBuilderSourceScan.Suffixes("AddSpeed"));
-            Assert.Equal(new[] { "Uom" }, GeoPackageBuilderSourceScan.Suffixes("AddLength"));
+            // One DTO per feature type of the library (31), each found by its name and declaring that feature type.
+            Assert.Equal(31, GeoJsonDtoKeys.DtoByFeatureType.Count);
+            Assert.All(GeoJsonDtoKeys.DtoByFeatureType.Values, dto => Assert.True(typeof(Iwxxm.Net.Reports.IGeoJsonProperties).IsAssignableFrom(dto)));
+            Assert.All(GeoJsonDtoKeys.DtoByFeatureType, pair => Assert.Contains("featureType", GeoJsonDtoKeys.KeysOfDto(pair.Value)));
 
-            HashSet<string> sigmet = GeoPackageBuilderSourceScan.KeysOf("SIGMET_EVOLVING_VOLUME").Keys;
-            HashSet<string> airmet = GeoPackageBuilderSourceScan.KeysOf("AIRMET_EVOLVING_VOLUME").Keys;
+            HashSet<string> sigmet = GeoJsonDtoKeys.KeysOf("SIGMET_EVOLVING_VOLUME");
+            HashSet<string> airmet = GeoJsonDtoKeys.KeysOf("AIRMET_EVOLVING_VOLUME");
             Assert.Subset(sigmet, new HashSet<string> { "firDesignator", "lowerLimitSpecialValue", "speedOfMotionUom", "center", "radiusUom", "circleSegments", "droppedInteriorRings" });
-            Assert.DoesNotContain("patchCount", sigmet);
             Assert.DoesNotContain("cloudTopAbove", sigmet);
             Assert.Subset(airmet, new HashSet<string> { "cloudTopAbove", "cloudBaseFlightLevel", "surfaceVisibilityUom", "surfaceWindSpeedUom", "surfaceVisibilityCauseUris" });
-            Assert.Contains("patchCount", GeoPackageBuilderSourceScan.KeysOf("CLOUD").Keys);
-            Assert.Subset(GeoPackageBuilderSourceScan.KeysOf("SPACE_WEATHER_REGION").Keys, new HashSet<string> { "issuingSwxcName", "intensity", "locationIndicatorUris", "center", "upperLimitNilReason" });
-            Assert.Subset(GeoPackageBuilderSourceScan.KeysOf("VOLCANO").Keys, new HashSet<string> { "issuingVaacName", "originatingCentreName", "sourceElevationReference", "activityStatus", "iavceiNumber" });
-            Assert.Equal(new[] { "droppedInteriorRings", "level", "levelFlightLevel", "levelModification", "levelNilReason", "levelReference", "levelSpecialValue", "levelUom" }, GeoPackageBuilderSourceScan.KeysOf("TROPOPAUSE_CONTOUR").Keys.OrderBy(k => k, StringComparer.Ordinal));
-            Assert.DoesNotContain("center", GeoPackageBuilderSourceScan.KeysOf("JETSTREAM_CORE_POINT").Keys);
+            Assert.Contains("patchCount", GeoJsonDtoKeys.KeysOf("CLOUD"));
+            Assert.Subset(GeoJsonDtoKeys.KeysOf("SPACE_WEATHER_REGION"), new HashSet<string> { "issuingSwxcName", "intensity", "locationIndicatorUris", "center", "upperLimitNilReason" });
+            Assert.Subset(GeoJsonDtoKeys.KeysOf("VOLCANO"), new HashSet<string> { "issuingVaacName", "originatingCentreName", "sourceElevationReference", "activityStatus", "iavceiNumber" });
+            Assert.Equal(new[] { "droppedInteriorRings", "level", "levelFlightLevel", "levelModification", "levelNilReason", "levelReference", "levelSpecialValue", "levelUom" }, GeoJsonDtoKeys.KeysOf("TROPOPAUSE_CONTOUR").OrderBy(k => k, StringComparer.Ordinal));
+            Assert.DoesNotContain("center", GeoJsonDtoKeys.KeysOf("JETSTREAM_CORE_POINT"));
+        }
+
+        // The registry spells the feature types again: each must be one of the 31 names of the library, and together with the ones that are
+        // written without geometry they are all of them (a renamed type would otherwise leave the view selecting nothing).
+        [Fact]
+        public void EveryFeatureTypeOfTheViews_IsAKnownName_AndTogetherWithTheTypesWithoutGeometryTheyAreAllTheNames()
+        {
+            string[] names = Enum.GetValues(typeof(Iwxxm.Net.Reports.GeoJsonFeatureType)).Cast<Iwxxm.Net.Reports.GeoJsonFeatureType>()
+                .Where(m => m != Iwxxm.Net.Reports.GeoJsonFeatureType.Unknown)
+                .Select(Iwxxm.Net.Reports.GeoJsonFeatureTypes.ToName)
+                .ToArray();
+            Assert.Equal(31, names.Length);
+
+            string[] inViews = GeoPackageViewRegistry.Views.SelectMany(v => v.FeatureTypes).Distinct(StringComparer.Ordinal).ToArray();
+            Assert.All(inViews, t => Assert.Contains(t, names));
+            Assert.All(FeatureTypesWithoutGeometry, t => Assert.Contains(t, names));
+            Assert.Empty(inViews.Intersect(FeatureTypesWithoutGeometry, StringComparer.Ordinal));
+            Assert.Equal(names.OrderBy(n => n, StringComparer.Ordinal), inViews.Concat(FeatureTypesWithoutGeometry).OrderBy(n => n, StringComparer.Ordinal));
         }
 
         // A feature type that a builder emits and nobody classified (neither a view nor "no geometry") is a failure.
