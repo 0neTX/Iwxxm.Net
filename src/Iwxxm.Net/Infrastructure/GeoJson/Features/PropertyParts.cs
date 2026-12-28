@@ -4,10 +4,9 @@ using Iwxxm.Net.Reports;
 
 namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
-    // Typed counterparts of the bag helpers of GeoJsonProperties: each part holds exactly the values the helper put in
-    // the (string, object) bag, so a builder can copy them into a typed DTO member by member.
+    // Shared pieces of the typed DTOs: each part holds the values a builder copies into a DTO member by member.
 
-    /// <summary>The report identification every feature carries (the typed <c>CreateBase</c>).</summary>
+    /// <summary>The report identification every feature carries.</summary>
     internal readonly struct ReportHeader
     {
         private ReportHeader(string reportId, string reportType, DateTimeOffset issueTimeUtc, string? bulletinIdentifier)

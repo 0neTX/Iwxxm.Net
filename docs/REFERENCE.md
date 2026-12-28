@@ -1809,9 +1809,10 @@ src/Iwxxm.Net/
 │   │   ├── Xml/                # Shared LINQ to XML readers: GML time and geometry, AIXM features, text, error codes
 │   │   ├── CodeLists/          # WMO code-list anti-corruption layer (tables checked against the embedded RDFs)
 │   │   └── Wafs/               # WAFS and compact SIGWX mappers, one extractor per phenomenon family
-│   └── GeoJson/                # Rfc7946GeoJsonExporter + GeoJsonFeatureCollector (an IIwxxmDocumentVisitor)
-│       ├── Features/           # One feature builder per report family
-│       └── Writing/            # FeatureCollection writer
+│   └── GeoJson/                # Rfc7946GeoJsonExporter + GeoJsonFeatureCollector (an IIwxxmDocumentVisitor); GeoJsonFeature holds the typed IGeoJsonProperties DTO
+│       ├── Features/           # One feature builder per report family (they construct the typed DTOs directly) + PropertyParts.cs (ReportHeader, MeasureParts, VerticalLimitParts, GeometryParts)
+│       ├── Serialization/      # GeoJsonSerializer (System.Text.Json with GeoJsonSerializerOptions)
+│       └── Writing/            # Geometry factory, antimeridian splitter and FeatureCollection writer
 ├── Composition/                # IwxxmParserBuilder: the only place that references Infrastructure  (ns Iwxxm.Net)
 └── Presentation/               # Facades running the pipeline over outbound ports                   (ns Iwxxm.Net)
 
