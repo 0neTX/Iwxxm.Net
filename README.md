@@ -6,13 +6,13 @@
 [![Target frameworks](https://img.shields.io/badge/targets-netstandard2.0%20%7C%20netstandard2.1-purple)](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
 [![.NET SDK](https://img.shields.io/badge/build%20SDK-.NET%2010-512bd4)](global.json)
 
-`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` 9.0.10 and its transitive packages, the same seven on `netstandard2.0` and on `netstandard2.1`: `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines`, `System.Text.Encodings.Web`, `System.Buffers`, `System.Memory`, `System.Runtime.CompilerServices.Unsafe` and `System.Threading.Tasks.Extensions`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
+`Iwxxm.Net` reads the XML, checks it against the official WMO schemas and rules, and hands you a small, immutable, strongly typed domain model, or an RFC 7946 GeoJSON document, RFC 4180 CSV, or (with an optional package) an OGC GeoPackage file. Its only runtime dependencies are Microsoft runtime packages (`System.Text.Json` 9.0.10 and its transitive packages, the same eight on `netstandard2.0` and on `netstandard2.1`: `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines`, `System.Text.Encodings.Web`, `System.Buffers`, `System.Memory`, `System.Numerics.Vectors`, `System.Runtime.CompilerServices.Unsafe` and `System.Threading.Tasks.Extensions`), with no third-party dependency. It runs from .NET Framework 4.6.2 to .NET 10 (`netstandard2.0` and `netstandard2.1`).
 
 New here? Start with the **[Getting started guide](docs/GUIDE.md)**: a progressive tour with runnable examples, diagrams, and worked examples that read jet streams and cumulonimbus clouds from an official WAFS chart.
 
 ## What you get
 
-- **Every IWXXM 2025-2 product**, plus `collect:MeteorologicalBulletin` envelopes with partial results (one bad report does not discard the rest).
+- **Every IWXXM 2025-2 product**, plus `collect:MeteorologicalBulletin` envelopes. A bulletin can return partial results: when one report of the bulletin cannot be mapped to the domain model, the others are still returned and the failure is reported as an item error. Schema and rule validation stay all-or-nothing: a bulletin that fails them returns no document.
 - **Honest data**: nothing is invented. A missing value is `null`; speeds and lengths keep their reported unit (`Speed`, `Length`); vertical limits keep unit and reference (`VerticalLimit`: FL, MSL, SFC); WMO code lists become typed `CodeListValue<T>` that never drop an unknown code.
 - **Failures are values**: every operation returns a `Result<T>` with structured, stable error codes (`IwxxmErrorCodes` for the ones you branch on) and warnings; only argument mistakes throw.
 - **Safe by default**: no DTDs, no external resolution, size and character limits, no network or file-system access at runtime. All schemas, rules and code lists are embedded.
@@ -62,6 +62,8 @@ dotnet add package Iwxxm.Net.Validation.Saxon   # optional: the complete officia
 dotnet add package Iwxxm.Net.Export.GeoPackage  # optional: export to OGC GeoPackage (.gpkg); brings SQLite
 ```
 
+Until `2.0.0` is stable, `dotnet add package Iwxxm.Net` installs the latest stable version (`1.1.1`). To try the 2.0 prerelease, use `dotnet add package Iwxxm.Net --version 2.0.0-beta.2` (or `--prerelease`, which takes the newest prerelease); the add-on packages need the same version as the core.
+
 If your environment does not have `nuget.org` configured as a source, add it once:
 
 ```bash
@@ -70,17 +72,19 @@ dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"
 
 | Package | Targets | Runtime dependencies |
 | :--- | :--- | :--- |
-| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` 9.0.10 and its transitive Microsoft packages (the same seven on both targets, see above); no third-party package |
+| `Iwxxm.Net` | `netstandard2.0`, `netstandard2.1` | `System.Text.Json` 9.0.10 and its transitive Microsoft packages (the same eight on both targets, see above); no third-party package |
 | `Iwxxm.Net.Validation.Saxon` | `net10.0` | `Iwxxm.Net`, `SaxonCS-HE` 13.1.0 (MPL-2.0, with its own transitive dependencies) |
 | `Iwxxm.Net.Export.GeoPackage` | `netstandard2.0` | `Iwxxm.Net`, `Microsoft.Data.Sqlite` 10.0.15 (MIT), which brings SQLitePCLRaw 2.1.13 (Apache-2.0) and the native SQLite binaries |
 
-**Use the add-on with the `Iwxxm.Net` it was released with.** `Iwxxm.Net.Export.GeoPackage` needs that exact version of the core and fails with `GEOPACKAGE-EXPORT-ERROR` with another; when you reference the add-on, NuGet brings the matching core, and if you also reference `Iwxxm.Net`, use the same version. Why, and what NuGet reports when the versions differ, is in [docs/RELEASING.md](docs/RELEASING.md#the-geopackage-package).
+**Use each add-on with the `Iwxxm.Net` it was released with.** `Iwxxm.Net.Export.GeoPackage` and `Iwxxm.Net.Validation.Saxon` declare an exact dependency (`[version]`) on the core; the GeoPackage add-on fails with `GEOPACKAGE-EXPORT-ERROR` with another version; when you reference the add-on, NuGet brings the matching core, and if you also reference `Iwxxm.Net`, use the same version. Why, and what NuGet reports when the versions differ, is in [docs/RELEASING.md](docs/RELEASING.md#the-geopackage-package).
 
 **Size of the GeoPackage package.** The package itself is small, but restoring it downloads about 19 MB, 95% of it the native SQLite libraries for every supported platform (`SQLitePCLRaw.lib.e_sqlite3`). They end up in the application's `runtimes/` folder. Applications that do not export GeoPackages should not reference it. On .NET Framework there are extra steps; read [the notes in the guide](docs/GUIDE.md#net-framework-and-native-sqlite) before relying on it there.
 
 Building from source needs the **.NET 10 SDK** (see [`global.json`](global.json)).
 
 ## Quick start
+
+The example reads a WMO sample document. Download [metar-A3-1.xml](https://raw.githubusercontent.com/0neTX/Iwxxm.Net/main/tests/Iwxxm.Net.Tests/Samples/wmo-examples/metar-A3-1.xml) into a `samples` folder next to the project (or pass the path of any IWXXM 2025-2 file you have, or the XML text itself to `IwxxmParser.Parse(string)`).
 
 ```csharp
 using System;
@@ -151,12 +155,15 @@ GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeature
 
 foreach (GeoJsonFeatureDto feature in document.Features)
 {
-    if (feature.GetProperties() is MetarObservationProperties metar)
+    if (feature.GetFeatureType() == GeoJsonFeatureType.MetarObservation
+        && feature.Properties is MetarObservationProperties metar)
     {
         Console.WriteLine($"{metar.AerodromeDesignator} at {metar.ObservationTimeUtc:u}");
     }
 }
 ```
+
+`feature.Properties` is the DTO of the feature's `featureType`, chosen while the document is read (no options needed); a `featureType` this version does not know is an `UnknownGeoJsonProperties` that keeps the raw JSON and is written back unchanged. The lists of the DTOs are `IReadOnlyList<T>`, `Type` and `FeatureType` are constants, and members that a properties DTO does not declare are kept in `AdditionalProperties` and written after the declared members (unknown members of the `FeatureCollection` and `Feature` objects are not kept, and byte identity holds only when the unknown members were last).
 
 The `featureType` is also available as an enumeration. New members may be added in any 2.x release, so always write a `default` branch:
 
@@ -166,7 +173,7 @@ switch (feature.GetFeatureType())
     case GeoJsonFeatureType.MetarObservation:
         Console.WriteLine(feature.GetProperties<MetarObservationProperties>().AerodromeDesignator);
         break;
-    default: // Unknown, or a featureType added by a later release
+    default: // Unknown: feature.Properties is an UnknownGeoJsonProperties (raw featureType and JSON) for a featureType added by a later release
         break;
 }
 ```
@@ -193,6 +200,13 @@ The file has `iwxxm_points`, `iwxxm_lines` and `iwxxm_polygons` tables (only tho
 
 Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open without installing anything, are in [docs/examples](docs/examples/README.md). Recipes for opening them in QGIS and GDAL (filtering one chart of a multi-chart bulletin, flight levels or metres) are in [docs/QGIS.md](docs/QGIS.md).
 
+## Compatibility notes
+
+- **Trimming and Native AOT are not supported.** The library as a whole (the XML parsing, which uses reflection, the exporters, the GeoJSON binder and typed DTO read path, and the GeoPackage add-on) is not trim-safe or AOT-safe, and does not declare itself as such. Do not publish an application that uses it with `PublishTrimmed` or `PublishAot`.
+- **Adding a document type is source-breaking for `IIwxxmDocumentVisitor<TResult>` implementers.** The hierarchy of documents is closed, and each document type has a `Visit` overload in the visitor, so a new type (a new report family) adds a member that your implementation must handle; that happens in a major release. `GeoJsonFeatureType` has its own rule: a `switch` over it needs a default branch, because new values can arrive in a minor release.
+- **Options evolve through constructor overloads.** New options of the options types arrive as new constructor overloads (as in `GeoPackageExportOptions`), never as new optional parameters, so that a compiled caller keeps working.
+- **The typed GeoJSON read path parses a node several times.** Reading a document with the typed DTOs (`GeoJsonFeatureCollection` and the properties binder) is meant for convenience, not for large volumes: each node is read more than once. For bulk work use the exporter output directly or a `JsonDocument`.
+
 ## Documentation
 
 | Document | What is in it |
@@ -203,7 +217,7 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 | [Documentation index](docs/README.md) | The map of everything under `docs/`. |
 | [Contributing](CONTRIBUTING.md) | Pull request workflow, local setup, architecture rules, how to add a report family, golden-master tests. |
 | [Code of conduct](CODE_OF_CONDUCT.md) | Contributor Covenant v2.1 community standards and reporting guidelines. |
-| [Releasing](docs/RELEASING.md) | Versioning, the tag procedure, package contents and the v1.0.0 publication checklist. |
+| [Releasing](docs/RELEASING.md) | Versioning, the tag procedure, package contents and the publication checklist of a stable version. |
 | [Third-party notices](THIRD-PARTY-NOTICES.md) | Licences and notices of the schemas, code lists, rules and packages that are redistributed or depended on. |
 | [Security policy](SECURITY.md) | Supported versions, how to report a vulnerability privately, scope and secure-usage guidance. |
 | [Changelog](CHANGELOG.md) | Release notes. |
@@ -228,7 +242,7 @@ The reference build is the container pipeline, which runs `restore`, `build` (wa
 
 ```bash
 podman build --target test -t iwxxm-net-test .        # or: docker build --target test .
-podman build --target pack --build-arg PACKAGE_VERSION=1.0.0 .
+podman build --target pack --build-arg PACKAGE_VERSION=2.0.0-beta.2 .
 
 bash tools/run-local-ci.sh                            # full pipeline, artifacts in ./artifacts
 BUILD_NUMBER=5 bash tools/run-local-ci.sh             # custom incremental build number

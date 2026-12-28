@@ -12,6 +12,10 @@ namespace Iwxxm.Net.Extensibility
     /// identifier as <see cref="ValidationError.Code"/>. A finding with <see cref="ValidationSeverity.Error"/> stops the pipeline before
     /// domain mapping; <see cref="ValidationSeverity.Warning"/> findings (e.g. a <c>warning</c> role or a fired
     /// <c>svrl:successful-report</c>) do not and are returned as <see cref="Result{T}.Warnings"/> of the successful result.
+    /// <para>
+    /// <see cref="Validate"/> must be thread-safe: a parser built once, including <c>IwxxmParser.Default</c>, is shared and can call
+    /// it from several threads at the same time with different documents.
+    /// </para>
     /// </remarks>
     public interface ISchematronValidator
     {

@@ -59,19 +59,18 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.True(expectedId == actual.FeatureId, where + ": id");
 
                 JsonProperty[] expectedProperties = feature.GetProperty("properties").EnumerateObject().ToArray();
-                // The GeoJSON members follow the properties DTO, not the order the builder adds them, so the members are compared by key.
-                var written = actual.Properties.Where(p => p.Value != null).ToList();
-                Assert.Equal(
-                    expectedProperties.Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal),
-                    written.Select(p => p.Key).OrderBy(n => n, StringComparer.Ordinal));
-                foreach ((string key, object? value) in written)
-                    AssertSameValue(expectedProperties.First(e => e.Name == key).Value, value!, where + " / " + key);
+                // The properties column is the properties member of the GeoJSON feature: same members, same values.
+                using JsonDocument written = JsonDocument.Parse(GeoPackagePropertiesJson.Write(actual));
+                JsonProperty[] writtenProperties = written.RootElement.EnumerateObject().ToArray();
+                Assert.Equal(expectedProperties.Select(p => p.Name), writtenProperties.Select(p => p.Name));
+                for (int p = 0; p < expectedProperties.Length; p++)
+                    Assert.True(JsonSerializer.Serialize(expectedProperties[p].Value, Compact) == JsonSerializer.Serialize(writtenProperties[p].Value, Compact), where + " / " + expectedProperties[p].Name);
 
                 AssertColumn(expectedProperties, "featureType", actual.FeatureType, where);
                 AssertColumn(expectedProperties, "reportId", actual.ReportId, where);
                 AssertColumn(expectedProperties, "reportType", actual.ReportType, where);
                 AssertColumn(expectedProperties, "bulletinIdentifier", actual.BulletinIdentifier, where);
-                AssertColumn(expectedProperties, "issueTimeUtc", actual.IssueTimeText, where);
+                AssertColumn(expectedProperties, "issueTimeUtc", actual.IssueTime?.ToString("O", System.Globalization.CultureInfo.InvariantCulture), where);
             }
         }
 
@@ -149,26 +148,6 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         public void Read_NullDocument_Throws() =>
             Assert.Throws<ArgumentNullException>(() => GeoPackageFeatureSource.Read(null!));
 
-        [Fact]
-        public void StringProperty_MissingKey_IsNull() =>
-            Assert.Null(GeoPackageFeature.StringProperty(new List<(string, object?)> { ("a", "x") }, "b"));
-
-        [Fact]
-        public void StringProperty_NullOrNonStringValue_IsNull()
-        {
-            var properties = new List<(string, object?)> { ("a", null), ("b", 3), ("c", new[] { "x" }) };
-            Assert.Null(GeoPackageFeature.StringProperty(properties, "a"));
-            Assert.Null(GeoPackageFeature.StringProperty(properties, "b"));
-            Assert.Null(GeoPackageFeature.StringProperty(properties, "c"));
-        }
-
-        [Fact]
-        public void StringProperty_FirstStringValueWins()
-        {
-            var properties = new List<(string, object?)> { ("a", null), ("a", "first"), ("a", "second") };
-            Assert.Equal("first", GeoPackageFeature.StringProperty(properties, "a"));
-        }
-
         private static void AssertColumn(JsonProperty[] expectedProperties, string key, string? actual, string where)
         {
             string? expected = expectedProperties.Where(p => p.Name == key).Select(p => p.Value.GetString()).FirstOrDefault();
@@ -193,40 +172,6 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 && e == a;
         }
 
-        private static void AssertSameValue(JsonElement expected, object actual, string where)
-        {
-            switch (actual)
-            {
-                case string s:
-                    Assert.Equal(JsonValueKind.String, expected.ValueKind);
-                    Assert.True(SameText(expected.GetString(), s), where);
-                    break;
-                case int i:
-                    Assert.Equal(i, expected.GetInt32());
-                    break;
-                case double d:
-                    if (double.IsNaN(d) || double.IsInfinity(d))
-                        Assert.Equal(JsonValueKind.Null, expected.ValueKind);
-                    else
-                        Assert.Equal(d, expected.GetDouble());
-                    break;
-                case bool b:
-                    Assert.Equal(b ? JsonValueKind.True : JsonValueKind.False, expected.ValueKind);
-                    break;
-                case IReadOnlyList<double> numbers:
-                    Assert.Equal(numbers.Count, expected.GetArrayLength());
-                    for (int n = 0; n < numbers.Count; n++)
-                        AssertSameValue(expected[n], numbers[n], where + "[" + n + "]");
-                    break;
-                case IReadOnlyList<string?> texts:
-                    Assert.Equal(texts.Count, expected.GetArrayLength());
-                    for (int n = 0; n < texts.Count; n++)
-                        Assert.True(texts[n] == expected[n].GetString(), where + "[" + n + "]");
-                    break;
-                default:
-                    Assert.Equal(actual.ToString(), expected.GetString());
-                    break;
-            }
-        }
+        private static readonly JsonSerializerOptions Compact = GeoJsonSerializerOptions.Create();
     }
 }

@@ -33,8 +33,8 @@ RUN dotnet restore Iwxxm.Net.slnx
 # (IsPackable is false, and the test and pack stages work by project path).
 # ==============================================================================
 FROM restore AS build
-ARG PACKAGE_VERSION=1.0.0-rc.1
-ARG FILE_VERSION=1.0.0.1
+ARG PACKAGE_VERSION=2.0.0-beta.2
+ARG FILE_VERSION=2.0.0.1
 
 COPY . .
 
@@ -73,8 +73,8 @@ RUN dotnet test tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj \
 # Stage 4: pack — Compile NuGet Package (.nupkg) & Symbol Package (.snupkg)
 # ==============================================================================
 FROM test AS pack
-ARG PACKAGE_VERSION=1.0.0-rc.1
-ARG FILE_VERSION=1.0.0.1
+ARG PACKAGE_VERSION=2.0.0-beta.2
+ARG FILE_VERSION=2.0.0.1
 
 RUN for project in src/Iwxxm.Net/Iwxxm.Net.csproj src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj; do \
         dotnet pack "$project" \
@@ -105,7 +105,7 @@ RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         /workspace/artifacts/Iwxxm.Net.${PACKAGE_VERSION}.snupkg
 
 # Guard: the GeoPackage package ships its assembly and depends on the core and on Microsoft.Data.Sqlite (which brings
-# the native SQLite binaries); the core must keep zero dependencies, which the guard above enforces
+# the native SQLite binaries); the core may declare only Microsoft runtime packages, which the guard above enforces
 RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
         'unzip $ARGV[0] => \my $nuspec, Name => "Iwxxm.Net.Export.GeoPackage.nuspec" or die "nuspec not found: $UnzipError\n"; \
          for my $id ("Iwxxm.Net", "Microsoft.Data.Sqlite") { \
@@ -124,6 +124,15 @@ RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
          $raw eq "[$ARGV[1]]" or die "ERROR: Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $raw, not on exactly [$ARGV[1]], the version packed with it\n"; \
          print "Iwxxm.Net.Export.GeoPackage depends on Iwxxm.Net $raw, exactly the version packed with it\n";' \
         /workspace/artifacts/Iwxxm.Net.Export.GeoPackage.${PACKAGE_VERSION}.nupkg ${PACKAGE_VERSION}
+
+# Guard: the Saxon add-on reads internals of the core too, so its dependency on Iwxxm.Net must also be exactly [version]
+RUN perl -MIO::Uncompress::Unzip=unzip,\$UnzipError -e \
+        'unzip $ARGV[0] => \my $nuspec, Name => "Iwxxm.Net.Validation.Saxon.nuspec" or die "nuspec not found: $UnzipError\n"; \
+         $nuspec =~ /<dependency\s+id="Iwxxm\.Net"\s+version="([^"]*)"/ or die "ERROR: no version on the Iwxxm.Net dependency\n"; \
+         my $raw = $1; \
+         $raw eq "[$ARGV[1]]" or die "ERROR: Iwxxm.Net.Validation.Saxon depends on Iwxxm.Net $raw, not on exactly [$ARGV[1]], the version packed with it\n"; \
+         print "Iwxxm.Net.Validation.Saxon depends on Iwxxm.Net $raw, exactly the version packed with it\n";' \
+        /workspace/artifacts/Iwxxm.Net.Validation.Saxon.${PACKAGE_VERSION}.nupkg ${PACKAGE_VERSION}
 
 # Guard: all three packages ship the third-party notices and the licence at the package root (the Saxon package also the
 # SchXslt licence)

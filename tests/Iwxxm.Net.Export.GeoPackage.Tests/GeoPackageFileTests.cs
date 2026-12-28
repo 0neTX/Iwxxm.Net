@@ -104,7 +104,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                                 Assert.Equal(feature.ReportId, reader.IsDBNull(2) ? null : reader.GetString(2));
                                 Assert.Equal(feature.ReportType, reader.IsDBNull(3) ? null : reader.GetString(3));
                                 Assert.Equal(feature.BulletinIdentifier, reader.IsDBNull(4) ? null : reader.GetString(4));
-                                Assert.Equal(GeoPackageDateTime.Normalize(feature.IssueTimeText), reader.IsDBNull(5) ? null : reader.GetString(5));
+                                Assert.Equal(feature.IssueTime.HasValue ? GeoPackageDateTime.Format(feature.IssueTime.Value) : null, reader.IsDBNull(5) ? null : reader.GetString(5));
 
                                 string properties = reader.GetString(6);
                                 using (JsonDocument stored = JsonDocument.Parse(properties))

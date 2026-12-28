@@ -17,11 +17,11 @@ namespace Iwxxm.Net
         private const string ResourceSuffix = ".schema.json";
 
         private static readonly Lazy<IReadOnlyList<string>> AvailableNames = new Lazy<IReadOnlyList<string>>(() =>
-            typeof(GeoJsonSchemas).Assembly.GetManifestResourceNames()
+            Array.AsReadOnly(typeof(GeoJsonSchemas).Assembly.GetManifestResourceNames()
                 .Where(name => name.StartsWith(ResourcePrefix, StringComparison.Ordinal) && name.EndsWith(ResourceSuffix, StringComparison.Ordinal))
                 .Select(name => name.Substring(ResourcePrefix.Length, name.Length - ResourcePrefix.Length - ResourceSuffix.Length))
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToArray());
+                .ToArray()));
 
         /// <summary>
         /// The names accepted by <see cref="GetSchema"/>: every <c>featureType</c> (for example <c>METAR_OBSERVATION</c>)

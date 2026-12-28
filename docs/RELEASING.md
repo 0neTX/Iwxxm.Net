@@ -1,15 +1,15 @@
 # Releasing
 
-How a version is built and published, what the packages contain, what the workflow does when a tag is pushed, and what must be checked before and after the first stable version, v1.0.0.
+How a version is built and published, what the packages contain, what the workflow does when a tag is pushed, and what must be checked before and after a stable version (the first one, `1.0.0`, and each later one).
 
 ## Versioning and tags
 
 - Versions follow [Semantic Versioning 2.0](https://semver.org/spec/v2.0.0.html). The version of both packages is the tag name without the leading `v`: tag `v1.0.0` publishes `1.0.0`; tag `v1.0.0-rc.3` publishes `1.0.0-rc.3`.
-- A stable version has no prerelease suffix (`v1.0.0`). Only a tag with a suffix (`v1.0.0-rc.3`) publishes a prerelease. Consumers need `--prerelease` (or an explicit `--version`) in `dotnet add package` only for a prerelease; once `1.0.0` is on the feed, `dotnet add package Iwxxm.Net` resolves it without any flag.
+- A stable version has no prerelease suffix (`v1.0.0`; the examples below use `1.0.0` and `1.0.0-rc.3`). Only a tag with a suffix (`v1.0.0-rc.3`) publishes a prerelease. Consumers need `--prerelease` (or an explicit `--version`) in `dotnet add package` only for a prerelease; once a stable version is the newest on the feed, `dotnet add package Iwxxm.Net` resolves it without any flag (while the newest stable version is `1.1.1`, a `2.0.0` prerelease is installed only with `--prerelease` or `--version`).
 - Only tags `vMAJOR.MINOR.PATCH[-PRERELEASE]` publish (for example `v1.0.0-rc.3`, `v1.0.0`). Any other tag name fails the version check of the workflow.
 - Tag only commits that are on `main`. Both publish jobs of `.github/workflows/ci-cd.yml` refuse a tagged commit that is not reachable from `origin/main`.
 - Pushes to `main` and pull requests build and test `-ci.<run>.<attempt>` prereleases that are never published.
-- The release candidates are numbered in sequence (`v1.0.0-rc.1`, `v1.0.0-rc.2`, ...). The next candidate is the last one plus one; v1.0.0 follows the last release candidate.
+- The prereleases of a version are numbered in sequence (`v1.0.0-rc.1`, `v1.0.0-rc.2`, ...; `v2.0.0-beta.1`, ...). The next one is the last one plus one; the stable version follows the last prerelease.
 - **A published version is immutable.** Neither feed lets you replace a version with different content, and NuGet.org does not allow deleting one (it can only be unlisted). Do not move or re-push a release tag; if something is wrong after publication, fix it and publish a new version (for example `1.0.1`).
 - The workflow pushes with `--skip-duplicate`: pushing a tag whose version already exists on a feed is not an error and publishes nothing new on that feed.
 
@@ -17,7 +17,7 @@ How a version is built and published, what the packages contain, what the workfl
 
 Pushing a tag `v*` starts `.github/workflows/ci-cd.yml` (a manual run selected on a tag does the same):
 
-1. **`build-and-test`** (Ubuntu and Windows): computes the package version from the tag, rejecting anything that is not `vMAJOR.MINOR.PATCH[-PRERELEASE]`; restores, builds in `Release` with warnings as errors, runs the three test projects (the GeoPackage tests on `net10.0` on both runners, and on `net48` as a 64-bit and a 32-bit process on Windows), packs the three `.nupkg` and `.snupkg` files on Ubuntu, checks that `Iwxxm.Net` declares no dependency and that `Iwxxm.Net.Export.GeoPackage` depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and uploads the packages as a workflow artifact.
+1. **`build-and-test`** (Ubuntu and Windows): computes the package version from the tag, rejecting anything that is not `vMAJOR.MINOR.PATCH[-PRERELEASE]`; restores, builds in `Release` with warnings as errors, runs the three test projects (the GeoPackage tests on `net10.0` on both runners, and on `net48` as a 64-bit and a 32-bit process on Windows), packs the three `.nupkg` and `.snupkg` files on Ubuntu, checks that `Iwxxm.Net` declares only Microsoft runtime dependencies and that `Iwxxm.Net.Export.GeoPackage` depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, and uploads the packages as a workflow artifact.
 2. **`publish-github-packages`** (after `build-and-test`): checks that the tagged commit is reachable from `origin/main`, then pushes the packages to GitHub Packages with the workflow `GITHUB_TOKEN`.
 3. **`publish-nuget`** (after `build-and-test`, in parallel with the previous job): runs in the GitHub environment `nuget-release`, checks that the tagged commit is reachable from `origin/main`, obtains a short-lived NuGet API key with `NuGet/login` (Trusted Publishing, no stored secret) and pushes the packages to NuGet.org (`https://api.nuget.org/v3/index.json`).
 
@@ -39,9 +39,9 @@ git tag -a v1.0.0 -m "v1.0.0"
 git push origin v1.0.0          # the tag push starts the workflow, which tests, packs and publishes
 ```
 
-Before tagging, `CHANGELOG.md` must already have the release under a dated version heading (for example `## [1.0.0] - YYYY-MM-DD`, the real publication date) above an empty `## [Unreleased]` section, in the commit that precedes the tag and that is on `main`. The package contains `CHANGELOG.md` as of the tagged commit. The `Dockerfile` pack stage uses `PACKAGE_VERSION` (default `1.0.0-rc.1`) only for its local check; the real version is computed by the workflow from the tag.
+Before tagging, `CHANGELOG.md` must already have the release under a dated version heading (for example `## [1.0.0] - YYYY-MM-DD`, the real publication date) above an empty `## [Unreleased]` section, in the commit that precedes the tag and that is on `main`. The package contains `CHANGELOG.md` as of the tagged commit. The `Dockerfile` pack stage uses `PACKAGE_VERSION` (default `2.0.0-beta.2`) only for its local check; the real version is computed by the workflow from the tag.
 
-Optional dry run: before the stable tag, push a release candidate tag (for example `v1.0.0-rc.3`, the next number after the last existing candidate) from the same commit. It exercises the whole chain, including the environment approval and the Trusted Publishing login, and publishes only a prerelease that does not affect `1.0.0`. It is still a real publication and is immutable like any other version, so use a number that has not been used.
+Optional dry run: before the stable tag, push a prerelease tag (for example `v1.0.0-rc.3`, the next number after the last existing candidate) from the same commit. It exercises the whole chain, including the environment approval and the Trusted Publishing login, and publishes only a prerelease that does not affect `1.0.0`. It is still a real publication and is immutable like any other version, so use a number that has not been used.
 
 ### What the first release candidate (1.1.0-rc.1) showed
 
@@ -78,6 +78,16 @@ Read from git and the GitHub and NuGet.org APIs for this document; check them ag
 - **Lesson: a commit that only rewrites binary files cannot be admitted by the official review**, because the reviewer cannot read binaries. For the regenerated example `.gpkg` files the evidence was a byte-identical regeneration with `tools/generate-examples.sh` plus `PRAGMA integrity_check` and `validate_gpkg.py --extra --warning-as-error` (as recorded by the maintainer); keep that evidence next to such a commit.
 - **Still not verified:** ArcGIS; QGIS before 4.5 and GDAL before 3.13; the QGIS desktop application (the styles and recipes ran through QGIS's Python API headless); a reader whose SQLite has no JSON functions, which may refuse the whole file; polygons that reach the poles in a polar projection; editing through a view; the circle centre columns on a document other than the SIGMET sample (no other sample has a circle centre); the macOS and Windows ARM64 native binaries; `packages.config` projects; hosts that shadow-copy assemblies other than the xUnit runners.
 
+### What 2.0.0-beta.1 showed
+
+Read from git and the GitHub API for this document; check them again if you need them later. `2.0.0-beta.1` is the first prerelease of a major version (typed GeoJSON contract, see `CHANGELOG.md`) and the first release whose core has a package dependency (`System.Text.Json`).
+
+- **The release went through a pull request from `dev`.** PR #18 (`release: 2.0.0-beta.1 (typed GeoJSON contract)`) was squash-merged into `main` as `e4a6e65` on 2026-12-21. The annotated tag `v2.0.0-beta.1` points at that commit.
+- **CI on the pull request failed on Windows and was fixed before the merge.** Three differences from Ubuntu, found only by the Windows job: indented GeoJSON was written with the platform line ending instead of LF, the number text differed on .NET Framework, and the embedded JSON Schemas needed LF line endings. The fixes are `6bc88c2` (LF for indented output) and `5c14dc7` (the 1.x number text on .NET Framework, LF for the embedded schemas). Run the Windows job on the pull request before the merge; do not rely on the Ubuntu job alone.
+- **The tag run published.** Run 50742774181 (push of the tag, `e4a6e65`): both build jobs (Ubuntu and Windows), `Publish to GitHub Packages` and `Publish to NuGet.org` succeeded. GitHub Packages was published automatically; NuGet.org was published after the approval of the `nuget-release` environment. The three packages appeared on the NuGet.org feed a few minutes after the run finished, so check the feed before the smoke test.
+- **The GitHub Release was created by hand** (`v2.0.0-beta.1`, marked as a prerelease, published 2026-12-22) with the three `.nupkg` files attached: the workflow does not create it.
+- **Lesson: a squash merge to `main` makes `dev` and `main` diverge.** The squash has the same content as `dev` but a different history, so `dev` must be synced after every release. PR #19 (`chore: bring the 2.0.0-beta.1 release changes back into dev`) did it by applying the content that `dev` lacked, not by merging `main` (a merge conflicts in every file `dev` changed since).
+
 ## What the packages contain
 
 The files bundled in every package come from `Directory.Build.targets` (README, `LICENSE`, `CHANGELOG.md`, `THIRD-PARTY-NOTICES.md` and `assets/icon.png`, packed as `icon.png`) and from the project files.
@@ -89,7 +99,11 @@ The files bundled in every package come from `Directory.Build.targets` (README, 
 | `Iwxxm.Net.Export.GeoPackage` | `lib/netstandard2.0` assembly; `README.md`, `LICENSE`, `CHANGELOG.md`, `THIRD-PARTY-NOTICES.md`, `icon.png`. Depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite` 10.0.15 (which brings SQLitePCLRaw 2.1.13 and the native SQLite binaries; about 19 MB on restore). Built, tested and packed by the `Dockerfile` and by the workflow, which publishes it with the others: see "The GeoPackage package". |
 | `.snupkg` symbol packages | PDBs with SourceLink maps to the GitHub sources. |
 
-The `Dockerfile` pack stage (the local check) fails the build if the core nuspec declares a dependency other than the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, if the core symbol package lacks SourceLink, if the GeoPackage nuspec does not depend on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, or if any package lacks `THIRD-PARTY-NOTICES.md` or `LICENSE`. The workflow itself checks that the core package declares no dependency and that the GeoPackage package depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`; the other guards (SourceLink, notices and licence, the exact `Iwxxm.Net` version of the GeoPackage dependency) run in the container build, so run it before tagging.
+The `Dockerfile` pack stage (the local check) fails the build if the core nuspec declares a dependency other than the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`, if the core symbol package lacks SourceLink, if the GeoPackage nuspec does not depend on `Iwxxm.Net` and `Microsoft.Data.Sqlite`, or if any package lacks `THIRD-PARTY-NOTICES.md` or `LICENSE`. The workflow itself checks that the core package declares only Microsoft runtime dependencies (the `System.*` family and `Microsoft.Bcl.AsyncInterfaces`) and that the GeoPackage package depends on `Iwxxm.Net` and `Microsoft.Data.Sqlite`; the other guards (SourceLink, notices and licence, the exact `Iwxxm.Net` version of the GeoPackage dependency) run in the container build, so run it before tagging.
+
+## Evolution of the options types
+
+`IwxxmParserOptions`, `GeoJsonExportOptions`, `CsvExportOptions` and `GeoPackageExportOptions` are immutable classes built by a constructor. The rule from `2.0.0`: **the parameters of an existing constructor never change, and a new option is added as a new constructor overload, never as a new optional parameter** (the new overload takes the new parameter as required, so `new Options()` still binds to the existing one). An optional parameter is baked into the caller's compiled code, so adding one breaks binary compatibility for code compiled against the earlier version, and package validation reports it. The same rule applies to a flags enumeration such as `GeoPackageContent`: a new flag is a new power of two, and the values already shipped never change.
 
 ## The GeoPackage package
 
@@ -101,11 +115,11 @@ The `Dockerfile` pack stage (the local check) fails the build if the core nuspec
 
 **Versions.** The add-on went through three release candidates before `1.1.0`, all published on NuGet.org and GitHub Packages with a matching `Iwxxm.Net` and `Iwxxm.Net.Validation.Saxon`: `1.1.0-rc.1` (the GeoPackage export), `1.1.0-rc.2` (the typed views) and `1.1.0-rc.3` (the circle centre columns `center_lon` and `center_lat`, the QGIS recipes and styles, the example outputs). `1.1.0` is the first stable version of the add-on; its code is that of `1.1.0-rc.3`. While only prereleases of the add-on existed, `dotnet add package Iwxxm.Net.Export.GeoPackage` needed `--version` or `--prerelease`; with a stable release it does not. What each candidate showed is recorded in the sections "What the first/second/third release candidate showed" above.
 
-**Version coupling.** The add-on reads internals of `Iwxxm.Net` through `InternalsVisibleTo`, which only the core it was built against grants. With another version an export fails at run time with `GEOPACKAGE-EXPORT-ERROR` and a message that says the versions do not match. With `Iwxxm.Net` 1.0.0, which does not grant the access, NuGet restore refuses the combination (`NU1605`); if that warning is silenced the export fails with the same error (both checked with the published `1.1.0-rc.1`, and with `1.1.0-rc.2` and `1.1.0-rc.3` in the maintainer's smoke tests). The packages are released together with the same version. In the packages published up to `1.1.0` the dependency of the add-on on `Iwxxm.Net` is a lower bound (`>= version`); from the next release it is the exact range `[version]` (see "The dependency of the add-on on the core" below).
+**Version coupling.** The add-on is built against the public API of the `Iwxxm.Net` it is released with (it no longer reads internals; the `InternalsVisibleTo` of the core for the add-on was removed). With another version an export can fail at run time with `GEOPACKAGE-EXPORT-ERROR` and a message that says the versions do not match. With `Iwxxm.Net` 1.0.0, which lacks the API the add-on uses, NuGet restore refuses the combination (`NU1605`); if that warning is silenced the export fails with the same error (both checked with the published `1.1.0-rc.1`, and with `1.1.0-rc.2` and `1.1.0-rc.3` in the maintainer's smoke tests). The packages are released together with the same version. In the packages published up to `1.1.0` the dependency of the add-on on `Iwxxm.Net` is a lower bound (`>= version`); from the next release it is the exact range `[version]` (see "The dependency of the add-on on the core" below).
 
 What applies to every release of this package:
 
-- **Release both packages with the same version.** `Iwxxm.Net.Export.GeoPackage` reads internals of `Iwxxm.Net` through `InternalsVisibleTo`, which `Iwxxm.Net` 1.0.0 does not grant. Its nuspec dependency on `Iwxxm.Net` was a **lower bound** (`>= 1.1.0-rc.1` for that release) in every package published up to `1.1.0`, so NuGet did not exclude a version of `Iwxxm.Net` above it. From the release after `1.1.0` it is an **exact range**, `[version]` with the version the two packages are packed with (see "The dependency of the add-on on the core" below). Checked with the published `1.1.0-rc.1`: with `Iwxxm.Net` 1.0.0 NuGet restore refuses the combination (`NU1605`), and with that warning silenced an export returns `GEOPACKAGE-EXPORT-ERROR` with the message about the versions.
+- **Release both packages with the same version.** `Iwxxm.Net.Export.GeoPackage` is built against the public typed GeoJSON API of the same `Iwxxm.Net` version, which `Iwxxm.Net` 1.0.0 does not have. Its nuspec dependency on `Iwxxm.Net` was a **lower bound** (`>= 1.1.0-rc.1` for that release) in every package published up to `1.1.0`, so NuGet did not exclude a version of `Iwxxm.Net` above it. From the release after `1.1.0` it is an **exact range**, `[version]` with the version the two packages are packed with (see "The dependency of the add-on on the core" below). Checked with the published `1.1.0-rc.1`: with `Iwxxm.Net` 1.0.0 NuGet restore refuses the combination (`NU1605`), and with that warning silenced an export returns `GEOPACKAGE-EXPORT-ERROR` with the message about the versions.
 - **The Trusted Publishing policy covers the package id.** It covered `Iwxxm.Net.Export.GeoPackage` (and the other two ids) for `1.1.0-rc.1`: the NuGet.org publication worked. A new package id needs the policy first (see "What the workflow does on a tag").
 - **Verified for `1.1.0-rc.1`** by CI run 45901356325: the Windows job runs the GeoPackage tests on `net48` x64 and x86 and passes (see "What has and has not been run"), and the Ubuntu job packs the package and checks its dependencies.
 - **Verified from the published package** (a clean `net10.0` project that restores from nuget.org only): restoring the add-on `1.1.0-rc.1` brings `Iwxxm.Net` `1.1.0-rc.1`, `Microsoft.Data.Sqlite` 10.0.15 and SQLitePCLRaw 2.1.13; exports of 5 samples succeed; the Met Office SIGWX sample gives 15 distinct `valid_from_utc` values and 231 core points with `lowerIsotachLevel`; `GeoPackageContent.None` writes no `gpkg_data_columns`; two exports of the same document have the same canonical dump; failure paths return `GEOPACKAGE-EXPORT-ERROR`; GDAL 3.13.3 `ogrinfo` and `validate_gpkg.py --extra --warning-as-error` pass on 11 files. **Not verified from the published package:** `net48` at runtime (it was run only from the local build in CI), the symbol packages (`.snupkg`), the repository signature, Windows ARM64, macOS, ASP.NET and other shadow-copying hosts, the QGIS desktop application and ArcGIS.
@@ -119,7 +133,7 @@ What applies to every release of this package:
 
 ### The dependency of the add-on on the core
 
-NuGet writes the dependency of a `ProjectReference` as a lower bound (`version="1.1.0"` means `>= 1.1.0`). The add-on needs the core it was built against, so `src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj` has a target (`UseExactVersionOfProjectReferencesInNuspec`, after NuGet's `_GetProjectReferenceVersions`) that turns the version of each referenced project into `[version]`. Nothing is written by hand: `-p:Version=1.1.0` gives `<dependency id="Iwxxm.Net" version="[1.1.0]" ...>` and `-p:Version=1.1.0-rc.3` gives `[1.1.0-rc.3]`. The target uses names internal to the NuGet pack targets, so after an SDK update check the nuspec: the `pack` stage of the `Dockerfile` fails when the dependency is not exactly the version packed with the add-on, and the workflow check has the same rule.
+NuGet writes the dependency of a `ProjectReference` as a lower bound (`version="1.1.0"` means `>= 1.1.0`). The add-ons need the core they were built against (the GeoPackage add-on uses the public API added in the same release, the Saxon add-on reads internals through `InternalsVisibleTo`), so `src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj` and `src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj` each have a target (`UseExactVersionOfProjectReferencesInNuspec`, after NuGet's `_GetProjectReferenceVersions`) that turns the version of each referenced project into `[version]`. Nothing is written by hand: `-p:Version=1.1.0` gives `<dependency id="Iwxxm.Net" version="[1.1.0]" ...>` and `-p:Version=1.1.0-rc.3` gives `[1.1.0-rc.3]`. The target uses names internal to the NuGet pack targets, so after an SDK update check the nuspec: the `pack` stage of the `Dockerfile` fails when the dependency of the GeoPackage or the Saxon add-on is not exactly the version packed with it (the same exact range of the Saxon add-on is checked the same way), and the workflow check has the same rule.
 
 What NuGet does when a project references the add-on and also a core of another version (tested with local packages `1.1.0` and `1.1.1` and an add-on `[1.1.0]`):
 
@@ -130,7 +144,9 @@ What NuGet does when a project references the add-on and also a core of another 
 | the add-on and a **later** `Iwxxm.Net` (`1.1.1`) | succeeds with a **warning** `NU1608` ("Iwxxm.Net.Export.GeoPackage 1.1.0 requires Iwxxm.Net (= 1.1.0) but version Iwxxm.Net 1.1.1 was resolved"); the later core is used and the add-on then fails at run time with `GEOPACKAGE-EXPORT-ERROR`. Treat `NU1608` as an error in the consuming project (`<WarningsAsErrors>NU1608</WarningsAsErrors>`) |
 | the add-on and an **earlier** `Iwxxm.Net` (`1.0.0`) | fails with the error `NU1605` (package downgrade) |
 
-## Publication checklist for v1.0.0
+## Publication checklist for a stable version
+
+The step numbers below use `1.0.0` as the example; replace it with the version being released.
 
 Before tagging:
 
@@ -148,7 +164,7 @@ Tag and publish (see "Procedure"), approve the `nuget-release` deployment if it 
 9. Create the GitHub Release for the tag (`v1.0.0`) with notes taken from the `## [1.0.0]` section of `CHANGELOG.md`. It is a stable release, so do not mark it as a prerelease; a release candidate tag would be marked as one.
 10. Apply the follow-ups listed under "Other follow-ups" below.
 
-## After v1.0.0 is published
+## After a stable version is published
 
 ### Package validation
 
@@ -162,5 +178,5 @@ What it said when it was enabled, from the pack stage of the container, with the
 
 ### Other follow-ups
 
-- Review the default `VersionSuffix` (`rc.1`) in `Directory.Build.props` and the `PACKAGE_VERSION` default of the `Dockerfile` (`1.0.0-rc.1`): they apply only to local builds that do not pass a version, but they still describe a release candidate (to be decided by the maintainer).
+- Review the default `VersionPrefix` and `VersionSuffix` (`2.0.0` and `beta.2`) in `Directory.Build.props`, the `PACKAGE_VERSION` default of the `Dockerfile` and `tools/run-local-ci.sh` (`2.0.0-beta.2`) and `VERSION_PREFIX` in the workflow (`2.0.0`): the first three apply only to local builds that do not pass a version, and the workflow passes the version computed from the tag (or `VERSION_PREFIX-ci.<run>.<attempt>`) with `-p:Version`. Move them when the prerelease line changes (to be decided by the maintainer).
 - Update the README and the `docs/` examples if they still show a release candidate version.

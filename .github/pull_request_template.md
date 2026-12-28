@@ -16,5 +16,5 @@
 - [ ] Added or updated tests covering the change (and `.NET Framework 4.8` compatibility preserved where applicable)
 - [ ] Golden-master files under `tests/Iwxxm.Net.Tests/Golden/` are unchanged, or intentional changes are explained and updated
 - [ ] Public members carry English XML documentation comments (`CS1591`) and runnable doc snippets remain valid
-- [ ] Zero runtime `<PackageReference>` dependencies added to `src/Iwxxm.Net/Iwxxm.Net.csproj`
+- [ ] No runtime `<PackageReference>` added to `src/Iwxxm.Net/Iwxxm.Net.csproj` other than the `System.*` family and `Microsoft.Bcl.AsyncInterfaces` (the pack guard of the workflow rejects any other package)
 - [ ] Official WMO schemas (`Resources/Xsd/Official/`), code lists (`Resources/Codelists/`), and `iwxxm.sch` remain unmodified (or `THIRD-PARTY-NOTICES.md` updated if upgraded)

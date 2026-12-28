@@ -38,4 +38,16 @@
     <None Include="Resources\SchXslt\LICENSE" Pack="true" PackagePath="licenses\SchXslt" />
   </ItemGroup>
 
+  <!--
+    The package reads internals of Iwxxm.Net (SecureXml.CreateReader) through InternalsVisibleTo, which only the core it was built
+    against grants. NuGet writes the dependency of a ProjectReference as a lower bound, which would let a later core be restored;
+    this target turns it into the exact range "[version]" (same target as in Iwxxm.Net.Export.GeoPackage). _GetProjectReferenceVersions
+    and _ProjectReferencesWithVersions are internal to the NuGet pack targets: check the nuspec after an SDK update.
+  -->
+  <Target Name="UseExactVersionOfProjectReferencesInNuspec" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)" Condition="!$([System.String]::Copy('%(ProjectVersion)').StartsWith('['))" ProjectVersion="[%(ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+
 </Project>

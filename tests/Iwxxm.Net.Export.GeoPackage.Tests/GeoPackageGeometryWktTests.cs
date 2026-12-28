@@ -119,7 +119,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             GeoPackageGeometry geometry = feature.Geometry!;
             var tags = new List<string> { geometry.Kind.ToString().ToLowerInvariant() };
-            if (feature.Properties.Any(p => p.Key == "circleSegments")) tags.Add("circle");
+            if (GeoPackagePropertiesJson.Write(feature).Contains("\"circleSegments\":",StringComparison.Ordinal)) tags.Add("circle");
             if (geometry.Kind == GeoPackageGeometryKind.MultiPolygon)
             {
                 if (IsAntimeridianSplit(geometry)) tags.Add("antimeridian");

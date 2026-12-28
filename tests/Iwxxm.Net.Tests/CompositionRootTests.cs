@@ -192,6 +192,9 @@ namespace Iwxxm.Net.Tests
             }
 
             public string Export(IwxxmDocument document, GeoJsonExportOptions options) => _json;
+
+            public GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options) =>
+                throw new NotSupportedException("The fixed exporter only serializes.");
         }
 
         private sealed class FailingDocumentMapper : IIwxxmDocumentMapper

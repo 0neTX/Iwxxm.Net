@@ -47,7 +47,7 @@ namespace Iwxxm.Net.Export.GeoPackage
     /// built next to the target, so a network share without reliable file locking is not supported (a SQLite restriction).
     /// <see cref="ExportToBytes"/> uses the shared temporary directory of the machine for a moment: on a multi-user host
     /// another user may be able to read it, so call <see cref="Export"/> with a path in a private directory instead.</para>
-    /// <para>The add-on reads internals of <c>Iwxxm.Net</c> and needs the version of <c>Iwxxm.Net</c> it was built against
+    /// <para>The add-on is released together with <c>Iwxxm.Net</c> and needs the version of <c>Iwxxm.Net</c> it was built against
     /// (never an older one); with another version an export fails with <see cref="GeoPackageErrorCodes.ExportError"/> and a
     /// message that says so.</para>
     /// </remarks>

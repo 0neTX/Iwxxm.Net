@@ -96,6 +96,24 @@ namespace Iwxxm.Net.Tests
             Assert.Equal(0, missing);
         }
 
+        [Fact]
+        public void TryGetValue_ReferenceType_IsNullOnFailureAndAnnotatedMaybeNullWhenFalse()
+        {
+            Assert.False(Result<string>.Failure(Error).TryGetValue(out string? missing));
+            Assert.Null(missing);
+
+            // Nullable flow analysis: the out parameter carries [MaybeNullWhen(false)], so a caller needs no null check after "true".
+            System.Reflection.ParameterInfo parameter = typeof(Result<string>).GetMethod(nameof(Result<string>.TryGetValue))!.GetParameters().Single();
+            var attribute = parameter.GetCustomAttributesData().SingleOrDefault(a => a.AttributeType.Name == "MaybeNullWhenAttribute");
+            Assert.NotNull(attribute);
+            Assert.Equal(false, attribute!.ConstructorArguments.Single().Value);
+
+            if (Result<string>.Success("x").TryGetValue(out string? present))
+            {
+                Assert.Equal(1, present.Length);
+            }
+        }
+
         private sealed class FixedValidator : ISchematronValidator, ISchemaValidator
         {
             private readonly ValidationError[] _findings;

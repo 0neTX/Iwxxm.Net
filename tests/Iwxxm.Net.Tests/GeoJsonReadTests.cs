@@ -26,7 +26,7 @@ namespace Iwxxm.Net.Tests
 
             foreach (GeoJsonGeometryDto geometry in geometries)
             {
-                string written = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry, Properties = new object() });
+                string written = JsonSerializer.Serialize(new GeoJsonFeatureDto { Geometry = geometry });
                 GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(written)!;
 
                 Assert.Equal(geometry.GetType(), read.Geometry!.GetType());
@@ -77,9 +77,25 @@ namespace Iwxxm.Net.Tests
             JsonElement feature = document.RootElement.GetProperty("features")[0];
 
             GeoJsonFeatureDto read = JsonSerializer.Deserialize<GeoJsonFeatureDto>(feature.GetRawText())!;
-            var properties = JsonSerializer.Deserialize<MetarObservationProperties>(JsonSerializer.Serialize(read.Properties))!;
+            var properties = Assert.IsType<MetarObservationProperties>(read.Properties);
 
             Assert.Equal("YUDO", properties.AerodromeDesignator);
+        }
+
+        [Fact]
+        public void Schemas_Names_CannotBeMutatedThroughACast()
+        {
+            IReadOnlyList<string> names = GeoJsonSchemas.Names;
+            Assert.False(names is string[]);
+            Assert.False(names is IList<string> list && !list.IsReadOnly);
+
+            string first = names[0];
+            if (names is IList<string> asList)
+            {
+                Assert.Throws<NotSupportedException>(() => asList[0] = "changed");
+            }
+
+            Assert.Equal(first, GeoJsonSchemas.Names[0]);
         }
 
         [Fact]

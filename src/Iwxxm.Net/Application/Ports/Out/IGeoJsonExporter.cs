@@ -10,5 +10,11 @@ namespace Iwxxm.Net.Application.Ports.Out
     {
         /// <summary>Serializes <paramref name="document"/> using the given formatting <paramref name="options"/>.</summary>
         string Export(IwxxmDocument document, GeoJsonExportOptions options);
+
+        /// <summary>
+        /// Builds the typed <c>FeatureCollection</c> that <see cref="Export"/> serializes: serializing the result with the
+        /// GeoJSON serializer options gives the text of <see cref="Export"/> for the same options.
+        /// </summary>
+        GeoJsonFeatureCollectionDto Build(IwxxmDocument document, GeoJsonExportOptions? options);
     }
 }

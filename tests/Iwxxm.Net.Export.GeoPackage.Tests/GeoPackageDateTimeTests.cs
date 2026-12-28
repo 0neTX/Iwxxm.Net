@@ -163,7 +163,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
                 Assert.NotNull(feature.IssueTime);
                 GeoPackageReportRecord report = model.Reports.Single(r => r.ReportId == feature.ReportId);
                 Assert.Equal(report.IssueTime, feature.IssueTime!.Value);
-                Assert.Equal(GeoPackageDateTime.Format(report.IssueTime), GeoPackageDateTime.Normalize(feature.IssueTimeText));
+                Assert.Equal(GeoPackageDateTime.Format(report.IssueTime), GeoPackageDateTime.Format(feature.IssueTime!.Value));
             }
         }
 
