@@ -1,8 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Iwxxm.Net.Infrastructure.Mapping.CodeLists;
 using Iwxxm.Net.Reports;
-using static Iwxxm.Net.Infrastructure.GeoJson.GeoJsonProperties;
 
 namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
@@ -14,32 +14,71 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
-            var props = CreateBase(report, report.ReportType == IwxxmReportType.Speci ? GeoJsonFeatureTypeNames.SpeciObservation : GeoJsonFeatureTypeNames.MetarObservation, bulletinId);
-            props.Add(("aerodromeDesignator", report.AerodromeDesignator));
-            props.Add(("aerodromeName", report.AerodromeName));
-            props.Add(("observationTimeUtc", FormatInstant(report.ObservationTimeUtc)));
-            props.Add(("isAutomatedStation", report.IsAutomatedStation));
-            props.Add(("isNilObservation", report.IsNilObservation));
-            props.Add(("cloudAndVisibilityOk", report.CloudAndVisibilityOk));
-            props.Add(("airTemperatureCelsius", report.AirTemperatureCelsius));
-            props.Add(("dewpointTemperatureCelsius", report.DewpointTemperatureCelsius));
-            props.Add(("qnhHpa", report.QnhHpa));
-            props.Add(("prevailingVisibilityMeters", report.PrevailingVisibilityMeters));
-            if (report.SurfaceWind != null)
-            {
-                props.Add(("windDirectionDegrees", report.SurfaceWind.MeanDirectionDegrees));
-                AddSpeed(props, "windSpeed", report.SurfaceWind.MeanSpeed);
-                AddSpeed(props, "windGust", report.SurfaceWind.GustSpeed);
-            }
-            if (report.PresentWeather.Count > 0)
-            {
-                // Linked-Data output: the original code-list references are rebuilt from the Domain codes.
-                props.Add(("presentWeatherUris", report.PresentWeather.Select(AerodromeWeatherCodeList.ToReference).ToList()));
-            }
+            ReportHeader header = ReportHeader.Of(report, bulletinId);
+            bool speci = report.ReportType == IwxxmReportType.Speci;
+            DateTimeOffset observationTime = report.ObservationTimeUtc
+                ?? throw new InvalidOperationException(
+                    "'observationTimeUtc' is required by " + (speci ? nameof(SpeciObservationProperties) : nameof(MetarObservationProperties)) + ", but the GeoJSON feature does not carry it.");
+            MeasureParts speed = MeasureParts.Of(report.SurfaceWind?.MeanSpeed);
+            MeasureParts gust = MeasureParts.Of(report.SurfaceWind?.GustSpeed);
+            // Linked-Data output: the original code-list references are rebuilt from the Domain codes.
+            IReadOnlyList<string>? weather = report.PresentWeather.Count > 0
+                ? report.PresentWeather.Select(AerodromeWeatherCodeList.ToReference).ToList()
+                : null;
+
+            Func<GeometryParts, IGeoJsonProperties> properties = geometry => speci
+                ? new SpeciObservationProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    AerodromeDesignator = report.AerodromeDesignator,
+                    AerodromeName = report.AerodromeName,
+                    ObservationTimeUtc = observationTime,
+                    IsAutomatedStation = report.IsAutomatedStation,
+                    IsNilObservation = report.IsNilObservation,
+                    CloudAndVisibilityOk = report.CloudAndVisibilityOk,
+                    AirTemperatureCelsius = report.AirTemperatureCelsius,
+                    DewpointTemperatureCelsius = report.DewpointTemperatureCelsius,
+                    QnhHpa = report.QnhHpa,
+                    PrevailingVisibilityMeters = report.PrevailingVisibilityMeters,
+                    WindDirectionDegrees = report.SurfaceWind?.MeanDirectionDegrees,
+                    WindSpeed = speed.Value,
+                    WindSpeedUom = speed.Uom,
+                    WindGust = gust.Value,
+                    WindGustUom = gust.Uom,
+                    PresentWeatherUris = weather
+                }
+                : new MetarObservationProperties
+                {
+                    DroppedInteriorRings = geometry.DroppedInteriorRings,
+                    ReportId = header.ReportId,
+                    ReportType = header.ReportType,
+                    IssueTimeUtc = header.IssueTimeUtc,
+                    BulletinIdentifier = header.BulletinIdentifier,
+                    AerodromeDesignator = report.AerodromeDesignator,
+                    AerodromeName = report.AerodromeName,
+                    ObservationTimeUtc = observationTime,
+                    IsAutomatedStation = report.IsAutomatedStation,
+                    IsNilObservation = report.IsNilObservation,
+                    CloudAndVisibilityOk = report.CloudAndVisibilityOk,
+                    AirTemperatureCelsius = report.AirTemperatureCelsius,
+                    DewpointTemperatureCelsius = report.DewpointTemperatureCelsius,
+                    QnhHpa = report.QnhHpa,
+                    PrevailingVisibilityMeters = report.PrevailingVisibilityMeters,
+                    WindDirectionDegrees = report.SurfaceWind?.MeanDirectionDegrees,
+                    WindSpeed = speed.Value,
+                    WindSpeedUom = speed.Uom,
+                    WindGust = gust.Value,
+                    WindGustUom = gust.Uom,
+                    PresentWeatherUris = weather
+                };
 
             features.Add(report.AerodromePosition.HasValue
-                ? GeoJsonFeature.ForPoint(report.Id, report.AerodromePosition.Value, props)
-                : GeoJsonFeature.WithoutGeometry(report.Id, props));
+                ? GeoJsonFeature.ForPoint(report.Id, report.AerodromePosition.Value, properties)
+                : GeoJsonFeature.WithoutGeometry(report.Id, properties(default)));
         }
 
         public static void AddTafFeature(
@@ -47,18 +86,26 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             string? bulletinId,
             List<GeoJsonFeature> features)
         {
-            var props = CreateBase(taf, GeoJsonFeatureTypeNames.TafForecast, bulletinId);
-            props.Add(("aerodromeDesignator", taf.AerodromeDesignator));
-            props.Add(("aerodromeName", taf.AerodromeName));
-            props.Add(("validFromUtc", FormatInstant(taf.ValidFromUtc)));
-            props.Add(("validUntilUtc", FormatInstant(taf.ValidUntilUtc)));
-            props.Add(("isCancelReport", taf.IsCancelReport));
-            props.Add(("isNilForecast", taf.IsNilForecast));
-            props.Add(("changeForecastCount", taf.ChangeForecasts.Count));
+            ReportHeader header = ReportHeader.Of(taf, bulletinId);
+            Func<GeometryParts, IGeoJsonProperties> properties = geometry => new TafForecastProperties
+            {
+                DroppedInteriorRings = geometry.DroppedInteriorRings,
+                ReportId = header.ReportId,
+                ReportType = header.ReportType,
+                IssueTimeUtc = header.IssueTimeUtc,
+                BulletinIdentifier = header.BulletinIdentifier,
+                AerodromeDesignator = taf.AerodromeDesignator,
+                AerodromeName = taf.AerodromeName,
+                ValidFromUtc = taf.ValidFromUtc,
+                ValidUntilUtc = taf.ValidUntilUtc,
+                IsCancelReport = taf.IsCancelReport,
+                IsNilForecast = taf.IsNilForecast,
+                ChangeForecastCount = taf.ChangeForecasts.Count
+            };
 
             features.Add(taf.AerodromePosition.HasValue
-                ? GeoJsonFeature.ForPoint(taf.Id, taf.AerodromePosition.Value, props)
-                : GeoJsonFeature.WithoutGeometry(taf.Id, props));
+                ? GeoJsonFeature.ForPoint(taf.Id, taf.AerodromePosition.Value, properties)
+                : GeoJsonFeature.WithoutGeometry(taf.Id, properties(default)));
         }
     }
 }
