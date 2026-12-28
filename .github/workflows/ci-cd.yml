@@ -17,7 +17,7 @@ permissions:
 
 env:
   # Version of untagged builds (pull requests, main): prerelease artifacts that are never published.
-  VERSION_PREFIX: '1.0.0'
+  VERSION_PREFIX: '2.0.0'
 
 jobs:
   build-and-test:
