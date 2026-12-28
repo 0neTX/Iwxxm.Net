@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Iwxxm.Net.Export.GeoPackage.Model;
-using Iwxxm.Net.Infrastructure.GeoJson;
-using Iwxxm.Net.Infrastructure.GeoJson.Writing;
 using Iwxxm.Net.Infrastructure.Mapping;
 using Iwxxm.Net.Reports;
 
@@ -10,8 +8,8 @@ namespace Iwxxm.Net.Export.GeoPackage
 {
     /// <summary>
     /// Reads the data a GeoPackage is written from out of an IWXXM document. The features are not rebuilt here: they come
-    /// from the <c>GeoJsonFeatureCollector</c> of the core, so a GeoPackage row carries the same properties and the same
-    /// (antimeridian-split) geometry as the GeoJSON feature of the same document.
+    /// from the typed feature collection of the core (<see cref="IwxxmGeoJsonExporter.ToFeatureCollection"/>), so a GeoPackage
+    /// row carries the same properties and the same (antimeridian-split) geometry as the GeoJSON feature of the same document.
     /// </summary>
     internal static class GeoPackageFeatureSource
     {
@@ -37,16 +35,19 @@ namespace Iwxxm.Net.Export.GeoPackage
                 reports.Add(RecordOf(document, null));
             }
 
-            IReadOnlyList<GeoJsonFeature> collected = document.Accept(new GeoJsonFeatureCollector());
-            var features = new List<GeoPackageFeature>(collected.Count);
-            foreach (GeoJsonFeature feature in collected)
+            Result<GeoJsonFeatureCollectionDto> collected = IwxxmGeoJsonExporter.ToFeatureCollection(document);
+            if (!collected.IsSuccess)
+                throw new InvalidOperationException("The features of the document could not be built: " + string.Join(" | ", collected.Errors));
+
+            var features = new List<GeoPackageFeature>(collected.Value.Features.Count);
+            foreach (GeoJsonFeatureDto feature in collected.Value.Features)
                 features.Add(new GeoPackageFeature(feature, ConvertGeometry(feature.Geometry)));
 
             return new GeoPackageDocumentModel(document.Id, document.ReportType, bulletinIdentifier, reports, features);
         }
 
         /// <summary>
-        /// Fills the neutral geometry from the geometry the core GeoJSON writer produced. The kinds are promoted to the
+        /// Fills the neutral geometry from the geometry DTO of the typed feature collection. The kinds are promoted to the
         /// ones a feature table stores: a <c>Point</c> stays a point, a <c>LineString</c> becomes a
         /// <c>MultiLineString</c> of one member, a <c>Polygon</c> becomes a <c>MultiPolygon</c> of one member and the
         /// <c>Multi*</c> kinds stay as they are. The core emits no other kind (no <c>GeometryCollection</c>). The
@@ -54,26 +55,30 @@ namespace Iwxxm.Net.Export.GeoPackage
         /// ring orientation, the antimeridian split and the polar caps, so nothing is re-oriented, re-split or re-closed.
         /// </summary>
         /// <returns>The neutral geometry, or <c>null</c> when <paramref name="geometry"/> is <c>null</c> (a feature without geometry).</returns>
-        internal static GeoPackageGeometry? ConvertGeometry(GeoJsonGeometry? geometry)
+        internal static GeoPackageGeometry? ConvertGeometry(GeoJsonGeometryDto? geometry)
         {
-            if (geometry == null)
-                return null;
-
-            switch (geometry.Type)
+            switch (geometry)
             {
-                case GeoJsonGeometryType.Point:
-                    return GeoPackageGeometry.ForPoint(ConvertPosition(geometry.Point));
+                case null:
+                    return null;
 
-                case GeoJsonGeometryType.LineString:
-                case GeoJsonGeometryType.MultiLineString:
-                    return ConvertLine(geometry.Lines!);
+                case GeoJsonPointGeometryDto point:
+                    return GeoPackageGeometry.ForPoint(ConvertPosition(point.Coordinates));
 
-                case GeoJsonGeometryType.Polygon:
-                case GeoJsonGeometryType.MultiPolygon:
-                    return ConvertPolygon(geometry.Polygons!);
+                case GeoJsonLineStringGeometryDto line:
+                    return GeoPackageGeometry.ForMultiLineString(new[] { ConvertPositions(line.Coordinates) });
+
+                case GeoJsonMultiLineStringGeometryDto lines:
+                    return ConvertLine(lines.Coordinates);
+
+                case GeoJsonPolygonGeometryDto polygon:
+                    return ConvertPolygon(new[] { polygon.Coordinates });
+
+                case GeoJsonMultiPolygonGeometryDto polygons:
+                    return ConvertPolygon(polygons.Coordinates);
 
                 default:
-                    throw new InvalidOperationException($"Unsupported geometry type: {geometry.Type}.");
+                    throw new InvalidOperationException($"Unsupported geometry type: {geometry.GetType().Name}.");
             }
         }
 
