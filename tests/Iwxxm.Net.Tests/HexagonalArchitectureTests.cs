@@ -115,7 +115,7 @@ namespace Iwxxm.Net.Tests
             // Positive control: the scanner must see a reference to another layer on a field, or the test above proves nothing.
             Assert.Contains(
                 DomainAttributesNamingOtherLayers(typeof(ProbeHolder)),
-                offender => offender.EndsWith(typeof(GeoJsonPropertyBinder).FullName!, StringComparison.Ordinal));
+                offender => offender.EndsWith(typeof(GeoJsonSerializer).FullName!, StringComparison.Ordinal));
         }
 
         /// <summary>Lists the types of the attributes on a type and on its members that belong to another layer.</summary>
@@ -215,7 +215,7 @@ namespace Iwxxm.Net.Tests
 
         private sealed class ProbeHolder
         {
-            [Probe(typeof(GeoJsonPropertyBinder))]
+            [Probe(typeof(GeoJsonSerializer))]
             public int Field = 0;
         }
 

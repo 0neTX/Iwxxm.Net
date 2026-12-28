@@ -9,8 +9,8 @@ using Iwxxm.Net.Reports;
 namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 {
     /// <summary>
-    /// Writes an RFC 7946 <c>FeatureCollection</c>. The builders produce the feature entries; this class binds them to the
-    /// public DTOs of the contract (properties per <c>featureType</c>, geometry, metadata) and builds the DTOs. The
+    /// Writes an RFC 7946 <c>FeatureCollection</c>. The builders produce the feature entries; this class maps them to the
+    /// public DTOs of the contract (properties per <c>featureType</c>, geometry, metadata). The
     /// DTOs decide the members, their order and their types; the text format is decided by <see cref="GeoJsonSerializer"/>.
     /// </summary>
     internal static class GeoJsonFeatureCollectionWriter
@@ -29,24 +29,11 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             };
         }
 
-        /// <summary>The properties DTO of a feature, bound from its entries; the entries name the featureType.</summary>
-        /// <exception cref="InvalidOperationException">The entries do not name a featureType, or a key is not in its contract.</exception>
-        internal static IGeoJsonProperties PropertiesOf(IReadOnlyList<(string Key, object? Value)> entries)
-        {
-            object? featureType = entries.FirstOrDefault(e => e.Key == "featureType").Value;
-            if (!(featureType is string name))
-            {
-                throw new InvalidOperationException("A GeoJSON feature has no featureType.");
-            }
-
-            return (IGeoJsonProperties)GeoJsonPropertyBinder.Bind(GeoJsonPropertyTypes.For(name), entries);
-        }
-
         internal static GeoJsonFeatureDto FeatureOf(GeoJsonFeature feature) => new GeoJsonFeatureDto
         {
             Id = string.IsNullOrWhiteSpace(feature.Id) ? null : feature.Id,
             Geometry = feature.Geometry == null ? null : GeometryOf(feature.Geometry),
-            Properties = feature.TypedProperties ?? PropertiesOf(feature.Properties),
+            Properties = feature.Properties,
         };
 
         private static GeoJsonGeometryDto GeometryOf(GeoJsonGeometry geometry)
