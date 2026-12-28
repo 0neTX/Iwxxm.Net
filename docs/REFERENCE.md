@@ -383,7 +383,13 @@ What the file shows (official XSD, built-in Schematron subset, `Iwxxm.Net.Valida
 
 ## GeoJSON export in detail
 
-`IwxxmParser.ParseFileToGeoJson` and `IwxxmGeoJsonExporter.ToGeoJson` convert any `IwxxmDocument` into an RFC 7946 `FeatureCollection`. Both return a `Result<string>`: an exporter failure is a `GEOJSON-EXPORT-ERROR` value (located at the document id), like every other failure; only a `null` document passed to `IwxxmGeoJsonExporter` throws (`ArgumentNullException`). The `*ToGeoJson` members of the parser reuse the exporter facade, so there is one definition of an export failure:
+`IwxxmParser.ParseFileToGeoJson` and `IwxxmGeoJsonExporter.ToGeoJson` convert any `IwxxmDocument` into an RFC 7946 `FeatureCollection`. Both return a `Result<string>`: an exporter failure is a `GEOJSON-EXPORT-ERROR` value (located at the document id), like every other failure; only a `null` document passed to `IwxxmGeoJsonExporter` throws (`ArgumentNullException`). The `*ToGeoJson` members of the parser reuse the exporter facade, so there is one definition of an export failure.
+
+The instance facade `IwxxmParser.Default` (or the one `IwxxmParserBuilder` returns) takes a `Stream`, a `string`, a `TextReader` (already-decoded text: the declared encoding is ignored, and the reader is not disposed) or a file path in `Process`, `ProcessAs<T>`, `ProcessBulletin`, `ProcessToGeoJson` and `ProcessToCsv` (`ProcessFile*` for the path). The static `Parse*` helpers have no `TextReader` overload.
+
+The same facade has asynchronous entry points for a `Stream` or a file: `ProcessAsync`, `ProcessBulletinAsync`, `ProcessAsAsync<T>`, `ProcessToGeoJsonAsync`, `ProcessToCsvAsync`, and `ProcessFileAsync`, `ProcessFileAsAsync<T>`, `ProcessBulletinFileAsync`, `ProcessFileToGeoJsonAsync`, `ProcessFileToCsvAsync`. Each takes a `CancellationToken` (last, optional) and returns `Task<Result<...>>`. Only the reading is asynchronous: the input is read in chunks with `ReadAsync` under the same size limits as the synchronous API, then the synchronous pipeline runs on the buffered bytes. The token is checked before every chunk and once before parsing; parsing and mapping cannot be cancelled once they start. A cancelled token raises `OperationCanceledException` (it is never a failed `Result`, and there is never a partial value). Argument errors (`null` stream, blank path) are thrown at the call, and I/O and parse failures come back in the `Result`, as in the synchronous API. The static `Parse*` helpers have no asynchronous form.
+
+The export has these rules:
 
 - GML `[latitude, longitude]` is swapped to RFC 7946 section 3.1.1 `[longitude, latitude]`.
 - Polygon interior holes (`GeoPolygon.InteriorRings`) are written as additional linear rings.
@@ -504,7 +510,7 @@ foreach (GeoJsonFeatureDto feature in document.Features)
 **`GeoJsonFeatureType`.** An enumeration of the `featureType` values of this library's own GeoJSON vocabulary (not defined by IWXXM), one member per name of `GeoJsonSchemas.Names` except `metadata`, which is not a featureType: `Unknown = 0`, then `SigmetEvolvingVolume`, `MetarObservation`, `Jetstream`, `JetstreamCorePoint`, ... (the wire name is the UPPER_SNAKE string, for example `JETSTREAM_CORE_POINT`). It sits next to the string: `FeatureType` on the properties DTOs, the JSON output, the schemas and the golden files are unchanged. A test fails when the members and `GeoJsonSchemas.Names` drift apart.
 
 - `GeoJsonFeatureDto.GetFeatureType()` returns the member for a feature read from JSON, a feature built with a properties DTO, and a feature without properties; it never throws and returns `Unknown` when the `featureType` is absent, not a string or not known to this version (`Properties` is then an `UnknownGeoJsonProperties`, and `GetProperties()` still throws a `JsonException` for it).
-- `GeoJsonFeatureTypes.ToName(member)` returns the wire name (`ArgumentOutOfRangeException` for `Unknown` or an undefined value). `Parse(text)` returns the member, or `Unknown` for `null`, an empty text, another case or a name this version does not know. `TryParse(text, out member)` returns `false` in those cases. The match is case-sensitive and ordinal, and the table is explicit (no reflection).
+- `GeoJsonFeatureTypes.ToName(member)` returns the wire name (`ArgumentOutOfRangeException` for `Unknown` or an undefined value). `Parse(text)` returns the member, or `Unknown` for `null`, an empty text, another case or a name this version does not know. `TryParse(text, out member)` returns `false` in those cases. The match is case-sensitive and ordinal, and both directions derive from one internal table (`GeoJsonFeatureTypeTable`, no reflection): a new featureType is one enum member, one name constant in `GeoJsonFeatureTypeNames`, one DTO and one table row.
 - **Compatibility.** New members may be added in any 2.x release and the numbers are never changed or reused, so a `switch` must have a `default` branch and a stored value should be the wire name. There is no `JsonStringEnumConverter` and no public converter for the enumeration: the JSON keeps the string.
 
 ```csharp
@@ -1399,7 +1405,9 @@ services.AddSingleton(builder.BuildGeoJsonExporter()); // IwxxmGeoJsonExporter
 
 using ServiceProvider provider = services.BuildServiceProvider();
 IwxxmParser parser = provider.GetRequiredService<IwxxmParser>();
-Result<IwxxmDocument> result = parser.Process(System.IO.File.OpenRead("samples/metar-A3-1.xml"));
+// Process(Stream) reads from the current position of the stream and does not dispose it: the caller owns it.
+using System.IO.FileStream input = System.IO.File.OpenRead("samples/metar-A3-1.xml");
+Result<IwxxmDocument> result = parser.Process(input);
 Console.WriteLine($"custom rule engine in the pipeline: success = {result.IsSuccess}, warnings = {result.Warnings.Count}");
 foreach (ValidationError warning in result.Warnings)
 {
@@ -1595,9 +1603,9 @@ The library emits exactly these strings and refers to them through the constants
 | Code | Meaning | Typical cause and remediation |
 | :--- | :--- | :--- |
 | `IWXXM-UNEXPECTED-REPORT-TYPE` | `ParseAs<T>` parsed a different document type than `T`. | Ask for the right type or use `Parse`. |
-| `MAPPER-ERROR` | A document mapper threw or returned nothing. For a bulletin, the code is reported as the item error of that one entry and the other entries are kept. | Bug in a custom `ISigwxDocumentMapper` or report mapper. |
-| `GEOJSON-EXPORT-ERROR` | The GeoJSON exporter threw or returned nothing (`*ToGeoJson` members of the parser, `IwxxmGeoJsonExporter.Export` and `ToGeoJson`). The error is located at the document id. | Bug in a custom exporter. |
-| `CSV-EXPORT-ERROR` | The CSV exporter threw or returned nothing (`*ToCsv` members of the parser, `IwxxmCsvExporter.Export` and `ToCsv`). The error is located at the document id. | Bug in a custom exporter. |
+| `MAPPER-ERROR` | A document mapper threw or returned nothing. For a bulletin, the code is reported as the item error of that one entry and the other entries are kept. | An unexpected failure inside a built-in mapper (the mappers are internal and cannot be replaced): report it as a bug in the library with the document that triggers it. |
+| `GEOJSON-EXPORT-ERROR` | The GeoJSON exporter threw or returned nothing (`*ToGeoJson` members of the parser, `IwxxmGeoJsonExporter.Export` and `ToGeoJson`). The error is located at the document id. | An unexpected failure inside the built-in exporter (the exporters are internal and cannot be replaced): report it as a bug in the library with the document that triggers it. |
+| `CSV-EXPORT-ERROR` | The CSV exporter threw or returned nothing (`*ToCsv` members of the parser, `IwxxmCsvExporter.Export` and `ToCsv`). The error is located at the document id. | An unexpected failure inside the built-in exporter (the exporters are internal and cannot be replaced): report it as a bug in the library with the document that triggers it. |
 | `GEOPACKAGE-EXPORT-ERROR` | The GeoPackage file could not be written (`Iwxxm.Net.Export.GeoPackage` package: `IwxxmGeoPackageExporter.Export`, `ExportToBytes`, `ToGeoPackage`, `ToGeoPackageBytes`, and the `ProcessToGeoPackage`, `ProcessFileToGeoPackage`, `ParseToGeoPackage` and `ParseFileToGeoPackage` members for the parser). The path is empty or invalid, its directory does not exist, it is a directory or is not writable, the target, existing or not, has a `-wal` or `-journal` file next to it, the installed `Iwxxm.Net` is not the version the add-on was built against, or the exporter failed. The error is located at the document id, and the target is left as it was before the call (one exception on Windows, see [Limits of the export](#limits-of-the-export)); the message can contain host paths and ends with the innermost exception type and message when that is a different exception from the one thrown. The value is the constant `GeoPackageErrorCodes.ExportError` of that package. | Fix the path or its permissions; the message names the cause. |
 | `ACL-EMPTY-ENVELOPE` | The deserialized SIGWX envelope holds no report instance. | Empty `iwxxm:report` wrapper. |
 
@@ -1779,10 +1787,11 @@ Folders express the hexagonal layers; IL-level tests (`HexagonalArchitectureTest
 
 ```text
 src/Iwxxm.Net/
-├── Domain/                     # Depends on nothing (no System.Xml, System.IO, Application or Infrastructure)
+├── Domain/                     # Depends on no other layer and on no System.Xml, System.IO, System.Net or System.Reflection; System.Text.Json only in Reports/GeoJson
 │   ├── Common/                 # Result<T>, ValidationError, ErrorCategory, IwxxmErrorCodes, ValidationSeverity (ns Iwxxm.Net)
 │   ├── ValueObjects/           # GeoCoordinate, GeoPolygon, VerticalLimit, SurfaceWind, ..., CodeLists/ (ns Iwxxm.Net.Reports)
 │   └── Aggregates/             # IwxxmDocument, IwxxmReport, IIwxxmDocumentVisitor<TResult>, aggregates (ns Iwxxm.Net.Reports)
+├── Reports/GeoJson/            # The typed GeoJSON DTOs (ns Iwxxm.Net.Reports): the only Domain types that use System.Text.Json attributes and converters
 ├── Application/                # Depends only on Domain (no System.Xml)
 │   ├── Options/                # IwxxmParserOptions, GeoJsonExportOptions                            (ns Iwxxm.Net)
 │   ├── Ports/Out/              # Outbound ports (driven adapters)                                    (ns Iwxxm.Net.Extensibility: ISchematronValidator, IwxxmDocumentContext; others internal, ns Iwxxm.Net.Application.Ports.Out)
@@ -1799,7 +1808,7 @@ src/Iwxxm.Net/
 │   │   └── Wafs/               # WAFS and compact SIGWX mappers, one extractor per phenomenon family
 │   └── GeoJson/                # Rfc7946GeoJsonExporter + GeoJsonFeatureCollector (an IIwxxmDocumentVisitor)
 │       ├── Features/           # One feature builder per report family
-│       └── Writing/            # RFC 8259 JSON writer and FeatureCollection writer
+│       └── Writing/            # FeatureCollection writer
 ├── Composition/                # IwxxmParserBuilder: the only place that references Infrastructure  (ns Iwxxm.Net)
 └── Presentation/               # Facades running the pipeline over outbound ports                   (ns Iwxxm.Net)
 
@@ -1807,4 +1816,4 @@ src/Iwxxm.Net.Validation.Saxon/ # Optional driven adapter package (net10.0): ISc
 src/Iwxxm.Net.Export.GeoPackage/ # Optional export package (netstandard2.0): GeoPackage writer over Microsoft.Data.Sqlite, reads the features of the core GeoJSON collector
 ```
 
-The rules checked by `HexagonalArchitectureTests`: Domain depends on nothing outside the Domain; Application depends only on Domain; Presentation never depends on Infrastructure or `System.Xml`; Infrastructure is reached only through the composition root and never calls facades; `Iwxxm20252.Generated` and Infrastructure types are not public; public types live only in the documented namespaces; every root-namespace type is assigned to a layer; and `Iwxxm.Net` has no third-party runtime dependency (only the Microsoft `System.*` packages and `Microsoft.Bcl.AsyncInterfaces`). See [CONTRIBUTING.md](../CONTRIBUTING.md#hexagonal-architecture-rules) for the contributor view.
+The rules checked by `HexagonalArchitectureTests`: Domain depends on nothing outside the Domain, with one exception: the types declared in `src/Iwxxm.Net/Reports/GeoJson` (the GeoJSON output DTOs, which share the namespace `Iwxxm.Net.Reports`) may use `System.Text.Json`, and the test identifies them by exact full name, so no other Domain type may depend on it; Application depends only on Domain; Presentation never depends on Infrastructure or `System.Xml`; Infrastructure is reached only through the composition root and never calls facades; `Iwxxm20252.Generated` and Infrastructure types are not public; public types live only in the documented namespaces; every root-namespace type is assigned to a layer; and `Iwxxm.Net` has no third-party runtime dependency (only the Microsoft `System.*` packages and `Microsoft.Bcl.AsyncInterfaces`). See [CONTRIBUTING.md](../CONTRIBUTING.md#hexagonal-architecture-rules) for the contributor view.

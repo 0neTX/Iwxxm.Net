@@ -5,6 +5,11 @@ namespace Iwxxm.Net
     /// <summary>
     /// Formatting and RFC 4180 options for exporting IWXXM 2025-2 Domain Aggregate Roots to CSV.
     /// </summary>
+    /// <remarks>
+    /// Evolution policy: the parameters of the existing constructor never change. A new option is added as a new constructor
+    /// overload (with the new parameter required, as <c>GeoPackageExportOptions</c> does), never as a new optional parameter,
+    /// so that code compiled against an earlier version keeps binding to the constructor it was compiled with.
+    /// </remarks>
     public sealed class CsvExportOptions
     {
         /// <summary>

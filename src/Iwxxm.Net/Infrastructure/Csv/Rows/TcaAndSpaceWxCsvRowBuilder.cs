@@ -17,7 +17,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
                 trackCoordinates.Add(tca.Observation.Position);
                 CsvRow row = CsvRow.CreateBase(
                     tca,
-                    "TC_OBSERVATION",
+                    GeoJsonFeatureTypeNames.TcObservation,
                     $"{tca.Id}#obs",
                     bulletinId,
                     tca.CycloneName,
@@ -36,7 +36,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
                 if (cb.Area == null)
                     continue;
 
-                CsvRow row = CsvRow.CreateBase(tca, "TC_CUMULONIMBUS_CLOUD", cb.Id, bulletinId, tca.CycloneName);
+                CsvRow row = CsvRow.CreateBase(tca, GeoJsonFeatureTypeNames.TcCumulonimbusCloud, cb.Id, bulletinId, tca.CycloneName);
                 row.SetSurface(cb.Area, includeWkt);
                 row.SetVerticalLimits(cb.LowerLimit, cb.UpperLimit);
                 row.SetText(CsvColumns.Phenomenon, "CB");
@@ -50,7 +50,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
                 trackCoordinates.Add(fcst.Position);
                 CsvRow row = CsvRow.CreateBase(
                     tca,
-                    "TC_FORECAST",
+                    GeoJsonFeatureTypeNames.TcForecast,
                     $"{tca.Id}#fcst-{i + 1}",
                     bulletinId,
                     tca.CycloneName,
@@ -65,7 +65,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
 
             if (trackCoordinates.Count >= 2)
             {
-                CsvRow trackRow = CsvRow.CreateBase(tca, "TC_TRACK", $"{tca.Id}#track", bulletinId, tca.CycloneName);
+                CsvRow trackRow = CsvRow.CreateBase(tca, GeoJsonFeatureTypeNames.TcTrack, $"{tca.Id}#track", bulletinId, tca.CycloneName);
                 trackRow.SetLineString(trackCoordinates, includeWkt);
                 trackRow.SetText(CsvColumns.Phenomenon, "TROPICAL_CYCLONE");
                 trackRow.SetText(CsvColumns.Details, tca.AdvisoryNumber);
@@ -88,7 +88,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
                 {
                     CsvRow nilRow = CsvRow.CreateBase(
                         swx,
-                        "SPACE_WEATHER_ANALYSIS_NIL",
+                        GeoJsonFeatureTypeNames.SpaceWeatherAnalysisNil,
                         $"{analysis.Id}#nil",
                         bulletinId,
                         swx.IssuingSwxcName,
@@ -148,7 +148,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
         {
             CsvRow row = CsvRow.CreateBase(
                 swx,
-                "SPACE_WEATHER_REGION",
+                GeoJsonFeatureTypeNames.SpaceWeatherRegion,
                 featureId,
                 bulletinId,
                 swx.IssuingSwxcName,

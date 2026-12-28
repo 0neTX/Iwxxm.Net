@@ -105,7 +105,7 @@ Dotted arrows are the failure exits; the four categories shown are values of `Er
 
 ### The layers
 
-The library is a typed read-model parser with a hexagonal-style layering ("ports and adapters"): the domain model knows nothing about XML, and every technology (XSD, Schematron, mapping, GeoJSON) sits behind an outbound port. There are no use-case classes between the facades and the ports: the facades run the pipeline directly. You normally only touch the facades on the left; the one port meant for replacement is `ISchematronValidator`.
+The library is a typed read-model parser with a hexagonal-style layering ("ports and adapters"): the domain model knows nothing about XML, and every technology (XSD, Schematron, mapping, GeoJSON) sits behind an outbound port. Between the facades and the ports there are a few internal use-case helpers (`ValidationPipeline`, `BoundedDocumentBuffer` and `PipelineGuard`) that the facades call to run the pipeline. You normally only touch the facades on the left; the one port meant for replacement is `ISchematronValidator`.
 
 ```mermaid
 flowchart LR
@@ -537,7 +537,7 @@ IWXXM arrives from networks, so the parser enforces limits *before* it allocates
 
 DTDs are always refused and no external resource is ever resolved; XML bombs and XXE attacks cannot even start.
 
-These limits bound size, nesting and memory; they do not bound CPU time. The library is synchronous and has no time limit or cancellation token, and a hostile but within-limit document can still be slow. When you parse untrusted input, bound it on your side:
+These limits bound size, nesting and memory; they do not bound CPU time. The parse itself is synchronous and has no time limit: the asynchronous entry points (`ProcessAsync` and the others, with a `CancellationToken`) make only the reading of the stream or file asynchronous and cancellable, and the token is not observed once parsing starts. A hostile but within-limit document can still be slow. When you parse untrusted input, bound it on your side:
 
 - run the parse on a worker (a `Task.Run` or a job queue) that you can abandon after a timeout, so a slow document cannot hold a request thread;
 - cap the size before the parser sees it (the 50 MiB default is a ceiling, not a target; lower `MaxDocumentBytes` and `MaxCharactersInDocument` together to what your feeds need);
@@ -1939,7 +1939,7 @@ The same pattern exists for `Airmet` (`IsCancelReport`, `CancelledReportSequence
 
 ## 14. Common pitfalls
 
-1. **Reading `Value` before checking.** `result.Value` on a failure throws. Check `IsSuccess`, or use `TryGetValue`, `Match` or `Map`.
+1. **Reading `Value` before checking.** `result.Value` on a failure throws. Check `IsSuccess`, or use `TryGetValue` (`Result<T>` has no `Match` or `Map`).
 2. **Ignoring warnings.** A successful result may have *left something out* (a SIGWX feature given only by reference, a bulletin entry that could not be mapped). Look at `Warnings`, `Sigwx.FeatureErrors` and `MeteorologicalBulletin.ItemErrors` if completeness matters.
 3. **Assuming knots (or metres, or feet).** Read `.Unit`, or convert explicitly with `ToKnots()`, `ToMeters()` and friends.
 4. **Treating anything measured in `FL` as a flight level.** `VerticalLimit.AsFlightLevel()` answers only for `STD` references (or exact hundreds of feet under `STD`). A value of `FL100` with an `MSL` or no reference gives `null`, on purpose.

@@ -1,6 +1,7 @@
 using System;
+using Iwxxm.Net.Reports;
 
-namespace Iwxxm.Net.Reports
+namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
     /// <summary>
     /// A feature of a WAFS significant weather (SIGWX) chart, typed. It carries the same information as the GeoJSON feature

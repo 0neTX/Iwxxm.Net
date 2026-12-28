@@ -37,7 +37,7 @@ namespace Iwxxm.Net.Reports
                 return UnknownGeoJsonProperties.FromDocument(name, root.Clone());
             }
 
-            return (IGeoJsonProperties)(JsonSerializer.Deserialize(root.GetRawText(), dto!, options)
+            return (IGeoJsonProperties)(JsonSerializer.Deserialize(root, dto!, options)
                 ?? throw new JsonException("The properties of the feature are null."));
         }
 

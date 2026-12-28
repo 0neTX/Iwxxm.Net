@@ -51,6 +51,34 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
+        public void TheSingleTable_HasExactlyOneRowPerEnumMember_PerSchemaName_AndPerNameConstant()
+        {
+            var rows = GeoJsonFeatureTypeTable.Rows;
+
+            GeoJsonFeatureType[] members = Enum.GetValues(typeof(GeoJsonFeatureType)).Cast<GeoJsonFeatureType>().Where(m => m != GeoJsonFeatureType.Unknown).ToArray();
+            Assert.Equal(members.OrderBy(m => m), rows.Select(r => r.Member).OrderBy(m => m));
+            Assert.Equal(rows.Length, rows.Select(r => r.Member).Distinct().Count());
+            Assert.Equal(rows.Length, rows.Select(r => r.Name).Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(rows.Length, rows.Select(r => r.Dto).Distinct().Count());
+
+            string[] schemaNames = GeoJsonSchemas.Names.Where(n => n != "metadata").OrderBy(n => n, StringComparer.Ordinal).ToArray();
+            Assert.Equal(schemaNames, rows.Select(r => r.Name).OrderBy(n => n, StringComparer.Ordinal));
+
+            string[] constants = typeof(GeoJsonFeatureTypeNames).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(f => f.IsLiteral)
+                .Select(f => (string)f.GetRawConstantValue()!)
+                .OrderBy(n => n, StringComparer.Ordinal)
+                .ToArray();
+            Assert.Equal(schemaNames, constants);
+
+            // The constant is named like the enum member, so a row cannot point a member at another member's name.
+            foreach (var row in rows)
+            {
+                Assert.Equal(row.Member.ToString(), typeof(GeoJsonFeatureTypeNames).GetFields(BindingFlags.Public | BindingFlags.Static).Single(f => (string?)f.GetRawConstantValue() == row.Name).Name);
+            }
+        }
+
+        [Fact]
         public void EveryPropertiesDto_DeclaresTheSameName_InItsSchemaAttribute_ItsConstAttribute_AndItsDefaultFeatureType()
         {
             foreach (KeyValuePair<string, Type> pair in GeoJsonPropertyTypes.All)

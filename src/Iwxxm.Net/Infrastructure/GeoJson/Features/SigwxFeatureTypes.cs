@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Iwxxm.Net.Reports;
 
-namespace Iwxxm.Net.Reports
+namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 {
     /// <summary>A WAFS jet stream: its axis, its core level and its maximum wind (GeoJSON <c>JETSTREAM</c>).</summary>
     internal sealed class JetStreamFeature : SigwxFeature
@@ -18,7 +19,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>JETSTREAM</c>.</summary>
-        public override string FeatureType => "JETSTREAM";
+        public override string FeatureType => GeoJsonFeatureTypeNames.Jetstream;
 
         /// <summary>The axis of the jet, as a line of positions.</summary>
         public IReadOnlyList<GeoCoordinate> AxisTrajectory { get; }
@@ -48,7 +49,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>JETSTREAM_CORE_POINT</c>.</summary>
-        public override string FeatureType => "JETSTREAM_CORE_POINT";
+        public override string FeatureType => GeoJsonFeatureTypeNames.JetstreamCorePoint;
 
         /// <summary>The identifier of the jet stream this point belongs to.</summary>
         public string ParentJetStreamId { get; }
@@ -87,7 +88,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>CLOUD</c>.</summary>
-        public override string FeatureType => "CLOUD";
+        public override string FeatureType => GeoJsonFeatureTypeNames.Cloud;
 
         /// <summary>The areas of the cloud.</summary>
         public IReadOnlyList<GeoSurface> Areas { get; }
@@ -121,7 +122,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>TURBULENCE</c>.</summary>
-        public override string FeatureType => "TURBULENCE";
+        public override string FeatureType => GeoJsonFeatureTypeNames.Turbulence;
 
         /// <summary>The areas of the turbulence.</summary>
         public IReadOnlyList<GeoSurface> Areas { get; }
@@ -152,7 +153,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>AIRFRAME_ICING</c>.</summary>
-        public override string FeatureType => "AIRFRAME_ICING";
+        public override string FeatureType => GeoJsonFeatureTypeNames.AirframeIcing;
 
         /// <summary>The areas of the icing.</summary>
         public IReadOnlyList<GeoSurface> Areas { get; }
@@ -182,7 +183,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>TROPOPAUSE_CONTOUR</c>.</summary>
-        public override string FeatureType => "TROPOPAUSE_CONTOUR";
+        public override string FeatureType => GeoJsonFeatureTypeNames.TropopauseContour;
 
         /// <summary>The contour of the tropopause level.</summary>
         public GeoPolygon Contour { get; }
@@ -209,7 +210,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>TROPOPAUSE_SPOT_HEIGHT</c>.</summary>
-        public override string FeatureType => "TROPOPAUSE_SPOT_HEIGHT";
+        public override string FeatureType => GeoJsonFeatureTypeNames.TropopauseSpotHeight;
 
         /// <summary>The position of the spot height.</summary>
         public GeoCoordinate Location { get; }
@@ -235,7 +236,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>VOLCANO</c>.</summary>
-        public override string FeatureType => "VOLCANO";
+        public override string FeatureType => GeoJsonFeatureTypeNames.Volcano;
 
         /// <summary>The position of the volcano.</summary>
         public GeoCoordinate Position { get; }
@@ -260,7 +261,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>TROPICAL_CYCLONE</c>.</summary>
-        public override string FeatureType => "TROPICAL_CYCLONE";
+        public override string FeatureType => GeoJsonFeatureTypeNames.TropicalCyclone;
 
         /// <summary>The position of the cyclone.</summary>
         public GeoCoordinate Position { get; }
@@ -281,7 +282,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>SANDSTORM</c>.</summary>
-        public override string FeatureType => "SANDSTORM";
+        public override string FeatureType => GeoJsonFeatureTypeNames.Sandstorm;
 
         /// <summary>The position of the sandstorm.</summary>
         public GeoCoordinate Position { get; }
@@ -300,7 +301,7 @@ namespace Iwxxm.Net.Reports
         }
 
         /// <summary>Always <c>RADIATION_INCIDENT</c>.</summary>
-        public override string FeatureType => "RADIATION_INCIDENT";
+        public override string FeatureType => GeoJsonFeatureTypeNames.RadiationIncident;
 
         /// <summary>The position of the incident.</summary>
         public GeoCoordinate Position { get; }

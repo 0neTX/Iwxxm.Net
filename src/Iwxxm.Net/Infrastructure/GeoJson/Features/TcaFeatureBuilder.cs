@@ -17,7 +17,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             if (tca.Observation != null)
             {
                 trackCoordinates.Add(tca.Observation.Position);
-                var props = CreateBase(tca, "TC_OBSERVATION", bulletinId);
+                var props = CreateBase(tca, GeoJsonFeatureTypeNames.TcObservation, bulletinId);
                 props.Add(("cycloneName", tca.CycloneName));
                 props.Add(("advisoryNumber", tca.AdvisoryNumber));
                 props.Add(("phenomenonTimeUtc", FormatInstant(tca.Observation.PhenomenonTimeUtc)));
@@ -29,7 +29,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             foreach (EnRoutePhenomenonVolume cbCloud in tca.CumulonimbusCloudLocations)
             {
                 if (cbCloud.Area == null) continue;
-                var props = CreateBase(tca, "TC_CUMULONIMBUS_CLOUD", bulletinId);
+                var props = CreateBase(tca, GeoJsonFeatureTypeNames.TcCumulonimbusCloud, bulletinId);
                 props.Add(("cycloneName", tca.CycloneName));
                 props.Add(("advisoryNumber", tca.AdvisoryNumber));
                 AddVerticalLimit(props, "lowerLimit", cbCloud.LowerLimit);
@@ -41,7 +41,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             {
                 var fcst = tca.Forecasts[i];
                 trackCoordinates.Add(fcst.Position);
-                var props = CreateBase(tca, "TC_FORECAST", bulletinId);
+                var props = CreateBase(tca, GeoJsonFeatureTypeNames.TcForecast, bulletinId);
                 props.Add(("cycloneName", tca.CycloneName));
                 props.Add(("advisoryNumber", tca.AdvisoryNumber));
                 props.Add(("phenomenonTimeUtc", FormatInstant(fcst.PhenomenonTimeUtc)));
@@ -51,7 +51,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 
             if (trackCoordinates.Count >= 2)
             {
-                var trackProps = CreateBase(tca, "TC_TRACK", bulletinId);
+                var trackProps = CreateBase(tca, GeoJsonFeatureTypeNames.TcTrack, bulletinId);
                 trackProps.Add(("cycloneName", tca.CycloneName));
                 trackProps.Add(("advisoryNumber", tca.AdvisoryNumber));
                 features.Add(GeoJsonFeature.ForLineString($"{tca.Id}#track", trackCoordinates, trackProps));

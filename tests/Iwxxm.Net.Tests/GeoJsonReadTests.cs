@@ -83,6 +83,22 @@ namespace Iwxxm.Net.Tests
         }
 
         [Fact]
+        public void Schemas_Names_CannotBeMutatedThroughACast()
+        {
+            IReadOnlyList<string> names = GeoJsonSchemas.Names;
+            Assert.False(names is string[]);
+            Assert.False(names is IList<string> list && !list.IsReadOnly);
+
+            string first = names[0];
+            if (names is IList<string> asList)
+            {
+                Assert.Throws<NotSupportedException>(() => asList[0] = "changed");
+            }
+
+            Assert.Equal(first, GeoJsonSchemas.Names[0]);
+        }
+
+        [Fact]
         public void Schemas_ListEveryFeatureTypeAndMetadata()
         {
             Assert.Contains("METAR_OBSERVATION", GeoJsonSchemas.Names);

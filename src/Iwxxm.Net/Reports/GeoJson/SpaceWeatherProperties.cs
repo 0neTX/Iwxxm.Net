@@ -7,12 +7,12 @@ using System.Text.Json.Serialization;
 namespace Iwxxm.Net.Reports
 {
     /// <summary>GeoJSON properties of featureType SPACE_WEATHER_ANALYSIS_NIL.</summary>
-    [GeoJsonSchema("SPACE_WEATHER_ANALYSIS_NIL")]
+    [GeoJsonSchema(GeoJsonFeatureTypeNames.SpaceWeatherAnalysisNil)]
     public sealed class SpaceWeatherAnalysisNilProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SPACE_WEATHER_ANALYSIS_NIL")]
-        public string FeatureType { get => "SPACE_WEATHER_ANALYSIS_NIL"; private set => GeoJsonConstants.Check("featureType", "SPACE_WEATHER_ANALYSIS_NIL", value); }
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SpaceWeatherAnalysisNil)]
+        public string FeatureType { get => GeoJsonFeatureTypeNames.SpaceWeatherAnalysisNil; private set => GeoJsonConstants.Check("featureType", GeoJsonFeatureTypeNames.SpaceWeatherAnalysisNil, value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }
@@ -38,12 +38,12 @@ namespace Iwxxm.Net.Reports
     }
 
     /// <summary>GeoJSON properties of featureType SPACE_WEATHER_REGION.</summary>
-    [GeoJsonSchema("SPACE_WEATHER_REGION")]
+    [GeoJsonSchema(GeoJsonFeatureTypeNames.SpaceWeatherRegion)]
     public sealed class SpaceWeatherRegionProperties : GeoJsonPropertiesBase
     {
         /// <summary>The kind of feature; always the constant of this DTO.</summary>
-        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst("SPACE_WEATHER_REGION")]
-        public string FeatureType { get => "SPACE_WEATHER_REGION"; private set => GeoJsonConstants.Check("featureType", "SPACE_WEATHER_REGION", value); }
+        [JsonPropertyName("featureType"), JsonInclude, JsonRequired, GeoJsonConst(GeoJsonFeatureTypeNames.SpaceWeatherRegion)]
+        public string FeatureType { get => GeoJsonFeatureTypeNames.SpaceWeatherRegion; private set => GeoJsonConstants.Check("featureType", GeoJsonFeatureTypeNames.SpaceWeatherRegion, value); }
 
         /// <summary>Number of interior rings that could not be represented at the antimeridian and were left out of the geometry; absent when none was dropped.</summary>
         [JsonPropertyName("droppedInteriorRings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? DroppedInteriorRings { get; init; }

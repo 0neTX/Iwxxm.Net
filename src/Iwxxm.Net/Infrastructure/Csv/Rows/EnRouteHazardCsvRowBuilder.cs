@@ -16,7 +16,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             {
                 CsvRow vRow = CsvRow.CreateBase(
                     sigmet,
-                    "ERUPTING_VOLCANO",
+                    GeoJsonFeatureTypeNames.EruptingVolcano,
                     sigmet.EruptingVolcano.Id,
                     bulletinId,
                     sigmet.FirDesignator,
@@ -31,12 +31,12 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             string? phenomenon = sigmet.Phenomenon?.Notation;
             foreach (EnRoutePhenomenonVolume vol in sigmet.EvolvingConditions)
             {
-                AddVolume(sigmet, "SIGMET_EVOLVING_VOLUME", sigmet.FirDesignator, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, phenomenon, vol, bulletinId, includeWkt, rows);
+                AddVolume(sigmet, GeoJsonFeatureTypeNames.SigmetEvolvingVolume, sigmet.FirDesignator, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, phenomenon, vol, bulletinId, includeWkt, rows);
             }
 
             foreach (EnRoutePhenomenonVolume vol in sigmet.ForecastPositions)
             {
-                AddVolume(sigmet, "SIGMET_FORECAST_VOLUME", sigmet.FirDesignator, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, phenomenon, vol, bulletinId, includeWkt, rows);
+                AddVolume(sigmet, GeoJsonFeatureTypeNames.SigmetForecastVolume, sigmet.FirDesignator, sigmet.ValidFromUtc, sigmet.ValidUntilUtc, phenomenon, vol, bulletinId, includeWkt, rows);
             }
 
             if (sigmet.IsCancelReport || sigmet.IsTranslationFailed)
@@ -80,7 +80,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             {
                 CsvRow row = CreateVolumeRow(
                     airmet,
-                    "AIRMET_EVOLVING_VOLUME",
+                    GeoJsonFeatureTypeNames.AirmetEvolvingVolume,
                     airmet.FirDesignator,
                     airmet.ValidFromUtc,
                     airmet.ValidUntilUtc,
@@ -120,7 +120,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
             {
                 CsvRow tcRow = CsvRow.CreateBase(
                     report,
-                    "TROPICAL_CYCLONE_CENTRE",
+                    GeoJsonFeatureTypeNames.TropicalCycloneCentre,
                     $"{vol.Id}#tc",
                     bulletinId,
                     firDesignator,

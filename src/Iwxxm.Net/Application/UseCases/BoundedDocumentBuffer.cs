@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using Iwxxm.Net.Reports;
 
@@ -21,6 +23,85 @@ namespace Iwxxm.Net.Application.UseCases
         /// <param name="input">Caller-owned input stream (never closed).</param>
         /// <param name="options">Size limits.</param>
         public static Result<byte[]> Read(Stream input, IwxxmParserOptions options)
+        {
+            Result<byte[]>? rejected = PreCheck(input, options);
+            if (rejected != null)
+                return rejected;
+
+            byte[] payload;
+            try
+            {
+                using (var buffer = new MemoryStream())
+                {
+                    var chunk = new byte[ChunkSize];
+                    long totalBytesRead = 0;
+                    int bytesRead;
+                    while ((bytesRead = input.Read(chunk, 0, chunk.Length)) > 0)
+                    {
+                        totalBytesRead += bytesRead;
+                        if (totalBytesRead > options.MaxDocumentBytes)
+                            return StreamSizeLimitExceeded(options);
+
+                        buffer.Write(chunk, 0, bytesRead);
+                    }
+
+                    payload = buffer.ToArray();
+                }
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException))
+            {
+                return ReadFailure(ex);
+            }
+
+            return Finish(payload);
+        }
+
+        /// <summary>
+        /// Asynchronous form of <see cref="Read"/>: same limits and failures, reading in chunks with
+        /// <c>ReadAsync(buffer, ct)</c> and checking <paramref name="cancellationToken"/> before every chunk.
+        /// </summary>
+        /// <exception cref="OperationCanceledException">The token was cancelled; no result is returned.</exception>
+        public static async Task<Result<byte[]>> ReadAsync(Stream input, IwxxmParserOptions options, CancellationToken cancellationToken)
+        {
+            Result<byte[]>? rejected = PreCheck(input, options);
+            if (rejected != null)
+                return rejected;
+
+            byte[] payload;
+            try
+            {
+                using (var buffer = new MemoryStream())
+                {
+                    var chunk = new byte[ChunkSize];
+                    long totalBytesRead = 0;
+                    int bytesRead;
+                    while (true)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        bytesRead = await input.ReadAsync(chunk, 0, chunk.Length, cancellationToken).ConfigureAwait(false);
+                        if (bytesRead <= 0)
+                            break;
+
+                        totalBytesRead += bytesRead;
+                        if (totalBytesRead > options.MaxDocumentBytes)
+                            return StreamSizeLimitExceeded(options);
+
+                        buffer.Write(chunk, 0, bytesRead);
+                    }
+
+                    payload = buffer.ToArray();
+                }
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+            {
+                return ReadFailure(ex);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            return Finish(payload);
+        }
+
+        private static Result<byte[]>? PreCheck(Stream input, IwxxmParserOptions options)
         {
             if (input == null)
                 throw new ArgumentNullException(nameof(input));
@@ -43,49 +124,28 @@ namespace Iwxxm.Net.Application.UseCases
                     ErrorCategory.MalformedInput);
             }
 
-            byte[] payload;
-            try
-            {
-                using (var buffer = new MemoryStream())
-                {
-                    var chunk = new byte[ChunkSize];
-                    long totalBytesRead = 0;
-                    int bytesRead;
-                    while ((bytesRead = input.Read(chunk, 0, chunk.Length)) > 0)
-                    {
-                        totalBytesRead += bytesRead;
-                        if (totalBytesRead > options.MaxDocumentBytes)
-                        {
-                            return Result<byte[]>.Failure(
-                                IwxxmErrorCodes.XmlSizeLimit,
-                                $"The input XML stream exceeds the maximum allowed limit of {options.MaxDocumentBytes} bytes.",
-                                ErrorCategory.MalformedInput);
-                        }
+            return null;
+        }
 
-                        buffer.Write(chunk, 0, bytesRead);
-                    }
+        private static Result<byte[]> StreamSizeLimitExceeded(IwxxmParserOptions options) =>
+            Result<byte[]>.Failure(
+                IwxxmErrorCodes.XmlSizeLimit,
+                $"The input XML stream exceeds the maximum allowed limit of {options.MaxDocumentBytes} bytes.",
+                ErrorCategory.MalformedInput);
 
-                    payload = buffer.ToArray();
-                }
-            }
-            catch (Exception ex) when (!(ex is OutOfMemoryException))
-            {
-                return Result<byte[]>.Failure(
-                    IwxxmErrorCodes.StreamReadError,
-                    $"Failed to read the input XML stream: {ex.Message}",
-                    ErrorCategory.Io);
-            }
+        private static Result<byte[]> ReadFailure(Exception ex) =>
+            Result<byte[]>.Failure(
+                IwxxmErrorCodes.StreamReadError,
+                $"Failed to read the input XML stream: {ex.Message}",
+                ErrorCategory.Io);
 
-            if (payload.Length == 0)
-            {
-                return Result<byte[]>.Failure(
+        private static Result<byte[]> Finish(byte[] payload) =>
+            payload.Length == 0
+                ? Result<byte[]>.Failure(
                     IwxxmErrorCodes.StreamEmpty,
                     "The input XML stream is empty (0 bytes).",
-                    ErrorCategory.MalformedInput);
-            }
-
-            return Result<byte[]>.Success(payload);
-        }
+                    ErrorCategory.MalformedInput)
+                : Result<byte[]>.Success(payload);
 
         /// <summary>
         /// Reads already-decoded XML text (AUD-M5) into the same size-bounded UTF-8 buffer as <see cref="Read"/>.

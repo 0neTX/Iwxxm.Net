@@ -15,7 +15,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
         {
             foreach (var vol in vona.Volcanoes)
             {
-                var props = CreateBase(vona, "VONA_VOLCANO", bulletinId);
+                var props = CreateBase(vona, GeoJsonFeatureTypeNames.VonaVolcano, bulletinId);
                 props.Add(("name", vol.Name));
                 props.Add(("iavceiNumber", vol.IavceiNumber));
                 AddVolcanoStatus(props, vol);
@@ -34,7 +34,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
         {
             foreach (var vol in qvaci.Volcanoes)
             {
-                var props = CreateBase(qvaci, "VOLCANO", bulletinId);
+                var props = CreateBase(qvaci, GeoJsonFeatureTypeNames.Volcano, bulletinId);
                 props.Add(("name", vol.Name));
                 props.Add(("iavceiNumber", vol.IavceiNumber));
                 AddVolcanoStatus(props, vol);
@@ -44,7 +44,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 
             foreach (var cloud in qvaci.AshConcentrationClouds)
             {
-                var props = CreateBase(qvaci, "ASH_CONCENTRATION_CLOUD", bulletinId);
+                var props = CreateBase(qvaci, GeoJsonFeatureTypeNames.AshConcentrationCloud, bulletinId);
                 props.Add(("ashDensityEqualsOrExceedsMgPerM3", cloud.AshDensityEqualsOrExceedsMgPerM3));
                 AddVerticalLimit(props, "lowerLimit", cloud.LowerLimit);
                 AddVerticalLimit(props, "upperLimit", cloud.UpperLimit);
@@ -67,7 +67,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
         {
             if (vaa.Volcano != null)
             {
-                var props = CreateBase(vaa, "VOLCANO", bulletinId);
+                var props = CreateBase(vaa, GeoJsonFeatureTypeNames.Volcano, bulletinId);
                 props.Add(("name", vaa.Volcano.Name));
                 props.Add(("issuingVaacName", vaa.IssuingVaacName));
                 props.Add(("advisoryNumber", vaa.AdvisoryNumber));
@@ -77,12 +77,12 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
 
             if (vaa.Observation != null)
             {
-                AddConditionsFeatures(vaa, vaa.Observation, "OBSERVED_ASH_CLOUD", "OBSERVED_ASH_CONDITIONS", bulletinId, features);
+                AddConditionsFeatures(vaa, vaa.Observation, GeoJsonFeatureTypeNames.ObservedAshCloud, GeoJsonFeatureTypeNames.ObservedAshConditions, bulletinId, features);
             }
 
             foreach (VolcanicAshConditions forecast in vaa.Forecasts)
             {
-                AddConditionsFeatures(vaa, forecast, "FORECAST_ASH_CLOUD", "FORECAST_ASH_CONDITIONS", bulletinId, features);
+                AddConditionsFeatures(vaa, forecast, GeoJsonFeatureTypeNames.ForecastAshCloud, GeoJsonFeatureTypeNames.ForecastAshConditions, bulletinId, features);
             }
         }
 

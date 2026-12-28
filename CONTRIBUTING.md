@@ -127,7 +127,7 @@ All contributions are verified automatically by IL-level tests in [`HexagonalArc
 
 | Layer | Folder | Namespace(s) | May depend on |
 | :--- | :--- | :--- | :--- |
-| Domain | `Domain/` | `Iwxxm.Net.Reports`; `Result<T>`, `ValidationError`, `ErrorCategory`, `ValidationSeverity` in `Iwxxm.Net` | nothing (no `System.Xml`, `System.IO`, `System.Net`, `System.Reflection`); the one exception is `System.Text.Json` on the GeoJSON output DTOs declared in `src/Iwxxm.Net/Reports/GeoJson` (`HexagonalArchitectureTests.Domain_SystemTextJson_OnlyInTheGeoJsonContract`) |
+| Domain | `Domain/` | `Iwxxm.Net.Reports`; `Result<T>`, `ValidationError`, `ErrorCategory`, `ValidationSeverity` in `Iwxxm.Net` | nothing (no `System.Xml`, `System.IO`, `System.Net`, `System.Reflection`); the one exception is `System.Text.Json` on the GeoJSON output DTOs declared in `src/Iwxxm.Net/Reports/GeoJson`, identified by exact full name because the folder shares the namespace `Iwxxm.Net.Reports` (`HexagonalArchitectureTests.Domain_SystemTextJson_OnlyInTheGeoJsonContract` and `Domain_DependsOnNothingOutsideTheDomain`) |
 | Application | `Application/` (`Options`, `Ports/Out`, `UseCases` = internal pipeline helpers) | `Iwxxm.Net` (options), `Iwxxm.Net.Extensibility` (public: `ISchematronValidator`, `IwxxmDocumentContext`), `Iwxxm.Net.Application.*` (internal pipeline helpers and the single-implementation outbound ports in `Application.Ports.Out`) | Domain (no `System.Xml`) |
 | Infrastructure | `Infrastructure/` | `Iwxxm.Net.Infrastructure.*`, `Iwxxm20252.Generated` (all `internal`) | Domain, Application; never facades or the composition root |
 | Composition root | `Composition/` | `IwxxmParserBuilder` in `Iwxxm.Net` | everything |

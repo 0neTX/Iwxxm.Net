@@ -9,7 +9,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
     /// <summary>
     /// Reads the source of the GeoJSON feature builders to find the properties keys that they write for one feature type, whether or
     /// not a sample document reaches the branch that writes them. It is a reading of the source text, not a parser of C#: it relies on
-    /// the shape the builders have (a <c>CreateBase(..., "TYPE", ...)</c> statement followed by the keys added to that
+    /// the shape the builders have (a <c>CreateBase(..., GeoJsonFeatureTypeNames.Type, ...)</c> statement followed by the keys added to that
     /// <c>props</c> list up to <c>features.Add(...)</c>, or a feature type handed to a helper method of the same file).
     /// </summary>
     /// <remarks>
@@ -91,14 +91,23 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         {
             var keys = new HashSet<string>(StringComparer.Ordinal);
             int blocks = 0;
-            string literal = "\"" + featureType + "\"";
+            // The builders name a feature type through the GeoJsonFeatureTypeNames constant whose value is the name.
+            string constant = "GeoJsonFeatureTypeNames." + typeof(Iwxxm.Net.Reports.GeoJsonFeatureType).Assembly
+                .GetType("Iwxxm.Net.Reports.GeoJsonFeatureTypeNames", throwOnError: true)!
+                .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                .Where(f => (string?)f.GetRawConstantValue() == featureType).Select(f => f.Name).DefaultIfEmpty("?").First();
+            string[] needles = { "\"" + featureType + "\"", constant };
 
             foreach (KeyValuePair<string, Source> file in Sources.Value.Where(f => f.Key.EndsWith("FeatureBuilder.cs", StringComparison.Ordinal)))
             {
                 Source source = file.Value;
                 string text = source.Text;
-                for (int at = text.IndexOf(literal, StringComparison.Ordinal); at >= 0; at = text.IndexOf(literal, at + 1, StringComparison.Ordinal))
+                foreach (string needle in needles)
+                for (int at = text.IndexOf(needle, StringComparison.Ordinal); at >= 0; at = text.IndexOf(needle, at + needle.Length, StringComparison.Ordinal))
                 {
+                    if (needle == constant && at + needle.Length < text.Length && char.IsLetterOrDigit(text[at + needle.Length]))
+                        continue; // a longer constant that starts with this one (TropicalCyclone, TropicalCycloneCentre)
+
                     int start = Math.Max(text.LastIndexOf(';', at), Math.Max(text.LastIndexOf('{', at), text.LastIndexOf('}', at))) + 1;
                     int statementEnd = text.IndexOf(';', at) + 1;
                     string statement = text.Substring(start, statementEnd - start);
