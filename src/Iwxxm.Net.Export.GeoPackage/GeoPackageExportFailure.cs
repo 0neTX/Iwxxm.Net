@@ -42,8 +42,8 @@ namespace Iwxxm.Net.Export.GeoPackage
 
         /// <summary>
         /// True when <paramref name="exception"/> or one of its inner exceptions says that a member or type of the core is
-        /// not accessible or not there: the add-on reads internals of <c>Iwxxm.Net</c> (through
-        /// <c>InternalsVisibleTo</c>), which only the version it was built against grants.
+        /// not accessible or not there: the add-on is built against the public API of the version of <c>Iwxxm.Net</c>
+        /// it is released with.
         /// </summary>
         internal static bool IsCoreIncompatibility(Exception? exception)
         {

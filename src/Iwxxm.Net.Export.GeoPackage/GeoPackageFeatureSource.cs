@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Iwxxm.Net.Export.GeoPackage.Model;
-using Iwxxm.Net.Infrastructure.Mapping;
 using Iwxxm.Net.Reports;
 
 namespace Iwxxm.Net.Export.GeoPackage
@@ -24,20 +23,30 @@ namespace Iwxxm.Net.Export.GeoPackage
             // The GeoJSON exporter omits a blank bulletin identifier; the tables do the same.
             string? bulletinIdentifier = string.IsNullOrWhiteSpace(bulletin?.BulletinIdentifier) ? null : bulletin!.BulletinIdentifier;
 
-            var reports = new List<GeoPackageReportRecord>();
-            if (bulletin != null)
-            {
-                foreach (IwxxmReport report in bulletin.Reports)
-                    reports.Add(RecordOf(report, bulletinIdentifier));
-            }
-            else
-            {
-                reports.Add(RecordOf(document, null));
-            }
-
             Result<GeoJsonFeatureCollectionDto> collected = IwxxmGeoJsonExporter.ToFeatureCollection(document);
             if (!collected.IsSuccess)
                 throw new InvalidOperationException("The features of the document could not be built: " + string.Join(" | ", collected.Errors));
+
+            // The vertical bounds of a SIGWX chart come from the metadata member of the collection (the value IwxxmGeoJsonExporter.ToMetadata
+            // returns): the root for a standalone chart, one entry per chart of a bulletin, in report order.
+            MetadataProperties metadata = collected.Value.Metadata;
+            var reports = new List<GeoPackageReportRecord>();
+            if (bulletin != null)
+            {
+                int sigwxIndex = 0;
+                foreach (IwxxmReport report in bulletin.Reports)
+                {
+                    SigwxReportMetadata? chart = report is Sigwx && metadata.SigwxReports != null && sigwxIndex < metadata.SigwxReports.Count
+                        ? metadata.SigwxReports[sigwxIndex++]
+                        : null;
+                    reports.Add(RecordOf(report, bulletinIdentifier, chart == null ? null : GeoPackageElevation.Lower(chart), chart == null ? null : GeoPackageElevation.Upper(chart)));
+                }
+            }
+            else
+            {
+                bool chartRoot = document is Sigwx;
+                reports.Add(RecordOf(document, null, chartRoot ? GeoPackageElevation.Lower(metadata) : null, chartRoot ? GeoPackageElevation.Upper(metadata) : null));
+            }
 
             var features = new List<GeoPackageFeature>(collected.Value.Features.Count);
             foreach (GeoJsonFeatureDto feature in collected.Value.Features)
@@ -114,23 +123,47 @@ namespace Iwxxm.Net.Export.GeoPackage
             return result;
         }
 
-        private static GeoPackageReportRecord RecordOf(IwxxmDocument report, string? bulletinIdentifier)
+        private static GeoPackageReportRecord RecordOf(IwxxmDocument report, string? bulletinIdentifier, GeoPackageElevation? lower, GeoPackageElevation? upper)
         {
             (DateTimeOffset? validFrom, DateTimeOffset? validUntil) = ValidityOf(report);
             return new GeoPackageReportRecord(
                 report.Id,
                 report.ReportType,
-                ReportMetadataCodes.ToCode(report.ReportStatus),
-                ReportMetadataCodes.ToCode(report.PermissibleUsage),
-                report.PermissibleUsageReason.HasValue ? ReportMetadataCodes.ToCode(report.PermissibleUsageReason.Value) : null,
+                CodeOf(report.ReportStatus),
+                CodeOf(report.PermissibleUsage),
+                report.PermissibleUsageReason.HasValue ? CodeOf(report.PermissibleUsageReason.Value) : null,
                 (report as IwxxmReport)?.PermissibleUsageSupplementary,
                 report.IssueTimeUtc,
                 validFrom,
                 validUntil,
                 bulletinIdentifier,
-                (report as Sigwx)?.LowerLimit,
-                (report as Sigwx)?.UpperLimit);
+                lower,
+                upper);
         }
+
+        // The codes the GeoJSON exporter writes for the status and usage of a report (the metadata of a bulletin member is not exposed).
+        // GeoPackageReportCodesTests proves them equal to the metadata of a standalone report for every enum member.
+        internal static string CodeOf(ReportStatus status) => status switch
+        {
+            ReportStatus.Normal => "NORMAL",
+            ReportStatus.Amendment => "AMENDMENT",
+            ReportStatus.Correction => "CORRECTION",
+            _ => status.ToString()
+        };
+
+        internal static string CodeOf(PermissibleUsage usage) => usage switch
+        {
+            PermissibleUsage.Operational => "OPERATIONAL",
+            PermissibleUsage.NonOperational => "NON-OPERATIONAL",
+            _ => usage.ToString()
+        };
+
+        internal static string CodeOf(PermissibleUsageReason reason) => reason switch
+        {
+            PermissibleUsageReason.Test => "TEST",
+            PermissibleUsageReason.Exercise => "EXERCISE",
+            _ => reason.ToString()
+        };
 
         /// <summary>
         /// The validity period the domain states for a report, the same values the core GeoJSON writes as <c>validFromUtc</c> and

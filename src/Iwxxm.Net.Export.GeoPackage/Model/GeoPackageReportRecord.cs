@@ -19,8 +19,8 @@ namespace Iwxxm.Net.Export.GeoPackage.Model
             DateTimeOffset? validFrom,
             DateTimeOffset? validUntil,
             string? bulletinIdentifier,
-            VerticalLimit? lowerElevation = null,
-            VerticalLimit? upperElevation = null)
+            GeoPackageElevation? lowerElevation = null,
+            GeoPackageElevation? upperElevation = null)
         {
             ReportId = reportId;
             ReportType = reportType;
@@ -71,9 +71,9 @@ namespace Iwxxm.Net.Export.GeoPackage.Model
         public string? BulletinIdentifier { get; }
 
         /// <summary>The lower vertical bound of a SIGWX chart as reported, or <c>null</c> for every other report type.</summary>
-        public VerticalLimit? LowerElevation { get; }
+        public GeoPackageElevation? LowerElevation { get; }
 
         /// <summary>The upper vertical bound of a SIGWX chart as reported, or <c>null</c> for every other report type.</summary>
-        public VerticalLimit? UpperElevation { get; }
+        public GeoPackageElevation? UpperElevation { get; }
     }
 }
