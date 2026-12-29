@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- **Package validation: the `Sigwx.Create` signature of `1.1.1` is a recorded break.** The optional `phenomenonBaseTimeUtc` parameter added in `2.0.0-beta.3` changes the binary signature of `Sigwx.Create`; it is source compatible. This is allowed in the 2.0 major line and is recorded in `src/Iwxxm.Net/CompatibilitySuppressions.xml` against the `1.1.1` baseline.
-
 ## [2.0.0-beta.3] - 2026-12-29
 
 ### Added
@@ -18,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **GeoJSON: `GeoJsonBoundingBoxes.Of(IEnumerable<GeoJsonFeatureDto>)`** computes the RFC 7946 `bbox` of feature DTOs with the rules of the exporter (antimeridian wrap, global extent), `null` when there is no position. The exporter uses the same code. A DTO has no "crosses the antimeridian" flag, so the function derives it from the coordinates: a collection wraps when one geometry has positions at both -180 and +180 and no single line or ring holds both (a polar cap or global ring does). This equals the exporter for the samples; one corner case differs: a single `MultiPolygon` of unrelated adjacent surfaces, one ending at +180 and one starting at -180, is taken as a split geometry. Separate features (for example three Points at -180, 0, 180) are never taken as crossing, as in the exporter.
 - **GeoJSON: `GeoJsonFeatureCollectionDto.WithFeatures(IEnumerable<GeoJsonFeatureDto>)`** returns a new collection with the given features and a recomputed `BoundingBox`; it needs no `init` accessor, so it works from any C# language version. `Metadata` is kept from the source document: `ReportCount` and `SigwxReports` are not recomputed.
 - **GeoJSON: `originatingCentre` and `phenomenonBaseTimeUtc` in the metadata of a SIGWX chart.** Both are optional members of `MetadataProperties` (the root `metadata` of a single chart) and of `SigwxReportMetadata` (each entry of `metadata.sigwxReports` of a bulletin), and are named after the IWXXM elements. `originatingCentre` is the centre as the domain reports it (`Sigwx.IssuingCentre`): the `WorldAreaForecastCentre` value (`London`, `Washington`) of a WAFS chart, or the free `iwxxm:issuingCentre` text (for example `EGRR`) of a compact SIGWX report. `phenomenonBaseTimeUtc` is `iwxxm:phenomenonBaseTime` as an instant with offset, written like `issueTimeUtc`, and is absent when the chart does not state it (the compact format has no such element). Other report types never carry the keys. The new domain property `Sigwx.PhenomenonBaseTimeUtc` (`DateTimeOffset?`, and a trailing optional `phenomenonBaseTimeUtc` parameter of `Sigwx.Create`) is filled by the WAFS mapper. `metadata.schema.json` declares both keys and keeps the `$id` version `1` (an added optional key is not a version change); because the schemas have `additionalProperties: false`, an older copy of the schema rejects a document that carries them, so validate with the schema of the library version that wrote the document. The SIGWX goldens gain the keys (and the new property in the domain dump); the GeoPackage output is unchanged.
+
+### Changed
+
+- **Package validation: the `Sigwx.Create` signature of `1.1.1` is a recorded break.** The optional `phenomenonBaseTimeUtc` parameter added in `2.0.0-beta.3` changes the binary signature of `Sigwx.Create`; it is source compatible. This is allowed in the 2.0 major line and is recorded in `src/Iwxxm.Net/CompatibilitySuppressions.xml` against the `1.1.1` baseline.
 
 ### Documentation
 
