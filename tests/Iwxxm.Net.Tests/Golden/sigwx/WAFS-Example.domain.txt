@@ -630,6 +630,7 @@ Sigwx {
   PermissibleUsage = PermissibleUsage.Operational
   PermissibleUsageReason = null
   PermissibleUsageSupplementary = null
+  PhenomenonBaseTimeUtc = 2001-01-30T18:00:00.0000000+00:00
   RadiationIncidents = [
     RadiationIncident {
       Id = "uuid.821e1c84-9688-4585-861f-153770ed4a90"
