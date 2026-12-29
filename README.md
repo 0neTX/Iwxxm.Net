@@ -62,7 +62,7 @@ dotnet add package Iwxxm.Net.Validation.Saxon   # optional: the complete officia
 dotnet add package Iwxxm.Net.Export.GeoPackage  # optional: export to OGC GeoPackage (.gpkg); brings SQLite
 ```
 
-Until `2.0.0` is stable, `dotnet add package Iwxxm.Net` installs the latest stable version (`1.1.1`). To try the 2.0 prerelease, use `dotnet add package Iwxxm.Net --version 2.0.0-beta.2` (or `--prerelease`, which takes the newest prerelease); the add-on packages need the same version as the core.
+Until `2.0.0` is stable, `dotnet add package Iwxxm.Net` installs the latest stable version (`1.1.1`). To try the 2.0 prerelease, use `dotnet add package Iwxxm.Net --version 2.0.0-beta.3` (or `--prerelease`, which takes the newest prerelease); the add-on packages need the same version as the core.
 
 If your environment does not have `nuget.org` configured as a source, add it once:
 
@@ -204,6 +204,7 @@ Ready-made GeoJSON and GeoPackage outputs for five sample documents, to open wit
 
 - **Trimming and Native AOT are not supported.** The library as a whole (the XML parsing, which uses reflection, the exporters, the GeoJSON binder and typed DTO read path, and the GeoPackage add-on) is not trim-safe or AOT-safe, and does not declare itself as such. Do not publish an application that uses it with `PublishTrimmed` or `PublishAot`.
 - **Adding a document type is source-breaking for `IIwxxmDocumentVisitor<TResult>` implementers.** The hierarchy of documents is closed, and each document type has a `Visit` overload in the visitor, so a new type (a new report family) adds a member that your implementation must handle; that happens in a major release. `GeoJsonFeatureType` has its own rule: a `switch` over it needs a default branch, because new values can arrive in a minor release.
+- **Building GeoJSON DTOs needs C# 9.** The members of the DTOs are `init`-only, so an object initializer (`new GeoJsonFeatureDto { ... }`) needs `LangVersion` 9 or later, also when the project targets .NET Framework 4.8 or `netstandard2.0` (`LangVersion` 8 reports `CS8400`). Reading, serializing and `GeoJsonFeatureCollectionDto.WithFeatures` work from any language version.
 - **Options evolve through constructor overloads.** New options of the options types arrive as new constructor overloads (as in `GeoPackageExportOptions`), never as new optional parameters, so that a compiled caller keeps working.
 - **The typed GeoJSON read path parses a node several times.** Reading a document with the typed DTOs (`GeoJsonFeatureCollection` and the properties binder) is meant for convenience, not for large volumes: each node is read more than once. For bulk work use the exporter output directly or a `JsonDocument`.
 
@@ -242,7 +243,7 @@ The reference build is the container pipeline, which runs `restore`, `build` (wa
 
 ```bash
 podman build --target test -t iwxxm-net-test .        # or: docker build --target test .
-podman build --target pack --build-arg PACKAGE_VERSION=2.0.0-beta.2 .
+podman build --target pack --build-arg PACKAGE_VERSION=2.0.0-beta.3 .
 
 bash tools/run-local-ci.sh                            # full pipeline, artifacts in ./artifacts
 BUILD_NUMBER=5 bash tools/run-local-ci.sh             # custom incremental build number

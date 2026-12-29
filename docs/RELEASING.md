@@ -39,7 +39,7 @@ git tag -a v1.0.0 -m "v1.0.0"
 git push origin v1.0.0          # the tag push starts the workflow, which tests, packs and publishes
 ```
 
-Before tagging, `CHANGELOG.md` must already have the release under a dated version heading (for example `## [1.0.0] - YYYY-MM-DD`, the real publication date) above an empty `## [Unreleased]` section, in the commit that precedes the tag and that is on `main`. The package contains `CHANGELOG.md` as of the tagged commit. The `Dockerfile` pack stage uses `PACKAGE_VERSION` (default `2.0.0-beta.2`) only for its local check; the real version is computed by the workflow from the tag.
+Before tagging, `CHANGELOG.md` must already have the release under a dated version heading (for example `## [1.0.0] - YYYY-MM-DD`, the real publication date) above an empty `## [Unreleased]` section, in the commit that precedes the tag and that is on `main`. The package contains `CHANGELOG.md` as of the tagged commit. The `Dockerfile` pack stage uses `PACKAGE_VERSION` (default `2.0.0-beta.3`) only for its local check; the real version is computed by the workflow from the tag.
 
 Optional dry run: before the stable tag, push a prerelease tag (for example `v1.0.0-rc.3`, the next number after the last existing candidate) from the same commit. It exercises the whole chain, including the environment approval and the Trusted Publishing login, and publishes only a prerelease that does not affect `1.0.0`. It is still a real publication and is immutable like any other version, so use a number that has not been used.
 
@@ -178,5 +178,5 @@ What it said when it was enabled, from the pack stage of the container, with the
 
 ### Other follow-ups
 
-- Review the default `VersionPrefix` and `VersionSuffix` (`2.0.0` and `beta.2`) in `Directory.Build.props`, the `PACKAGE_VERSION` default of the `Dockerfile` and `tools/run-local-ci.sh` (`2.0.0-beta.2`) and `VERSION_PREFIX` in the workflow (`2.0.0`): the first three apply only to local builds that do not pass a version, and the workflow passes the version computed from the tag (or `VERSION_PREFIX-ci.<run>.<attempt>`) with `-p:Version`. Move them when the prerelease line changes (to be decided by the maintainer).
+- Review the default `VersionPrefix` and `VersionSuffix` (`2.0.0` and `beta.3`) in `Directory.Build.props`, the `PACKAGE_VERSION` default of the `Dockerfile` and `tools/run-local-ci.sh` (`2.0.0-beta.3`) and `VERSION_PREFIX` in the workflow (`2.0.0`): the first three apply only to local builds that do not pass a version, and the workflow passes the version computed from the tag (or `VERSION_PREFIX-ci.<run>.<attempt>`) with `-p:Version`. Move them when the prerelease line changes (to be decided by the maintainer).
 - Update the README and the `docs/` examples if they still show a release candidate version.

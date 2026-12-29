@@ -12,6 +12,8 @@
     "issueTimeUtc": "2001-01-30T21:00:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL",
+    "originatingCentre": "London",
+    "phenomenonBaseTimeUtc": "2001-01-30T18:00:00+00:00",
     "lowerElevation": 100,
     "lowerElevationUom": "FL",
     "lowerElevationReference": "STD",

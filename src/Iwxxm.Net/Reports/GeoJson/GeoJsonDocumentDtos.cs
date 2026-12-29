@@ -30,6 +30,37 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("features"), JsonRequired]
         public IReadOnlyList<GeoJsonFeatureDto> Features { get => _features; init => _features = GeoJsonLists.Freeze(value, "features"); }
         private IReadOnlyList<GeoJsonFeatureDto> _features = GeoJsonLists.Empty<GeoJsonFeatureDto>();
+
+        /// <summary>
+        /// Returns a new collection that holds <paramref name="features"/> and a <see cref="BoundingBox"/> computed from them
+        /// (<see cref="GeoJsonBoundingBoxes.Of"/>; <c>null</c> when they have no position), so a filtered subset gets a tight
+        /// box. It works from any C# language version (no <c>init</c> accessors needed). The list is copied, so later changes
+        /// to the argument do not affect the collection.
+        /// <para>
+        /// <see cref="Metadata"/> is kept as it is: it describes the source document (identification, status, usage, vertical
+        /// bounds), not the features. In particular <see cref="MetadataProperties.ReportCount"/> and
+        /// <see cref="MetadataProperties.SigwxReports"/> are NOT recomputed and still describe the whole source bulletin.
+        /// </para>
+        /// </summary>
+        /// <param name="features">The features of the new collection, in the order to keep.</param>
+        /// <returns>The new collection; this instance is not changed.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="features"/> is <c>null</c>.</exception>
+        /// <exception cref="JsonException"><paramref name="features"/> contains <c>null</c>.</exception>
+        public GeoJsonFeatureCollectionDto WithFeatures(IEnumerable<GeoJsonFeatureDto> features)
+        {
+            if (features == null)
+            {
+                throw new ArgumentNullException(nameof(features));
+            }
+
+            IReadOnlyList<GeoJsonFeatureDto> frozen = GeoJsonLists.Freeze(new List<GeoJsonFeatureDto>(features), "features");
+            return new GeoJsonFeatureCollectionDto
+            {
+                BoundingBox = GeoJsonBoundingBoxes.Of(frozen),
+                Metadata = Metadata,
+                Features = frozen,
+            };
+        }
     }
 
     /// <summary>

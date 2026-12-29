@@ -731,6 +731,79 @@ foreach (GeoJsonFeatureDto feature in document.Features)
 
 **Always write a `default` branch.** New members may be added in any 2.x release (the numbers never change and are never reused). `Unknown` (0) means that the properties have no `featureType`, or that it is not known to this version of the library; `GetFeatureType()` never throws, and `Properties` is then an `UnknownGeoJsonProperties` with the raw string and JSON (`GetProperties()` and `GetProperties<T>()` still throw a `JsonException` for it, as before). `GeoJsonFeatureTypes.ToName(member)` gives the wire name (`Jetstream` is `JETSTREAM`; it throws for `Unknown`), and `GeoJsonFeatureTypes.Parse(text)` and `TryParse(text, out member)` convert back (case-sensitive; `Parse` returns `Unknown` instead of throwing). Persist the wire name, not the number. `metadata` is not a featureType and has no member.
 
+The enumeration is also a grouping key: `document.Features.GroupBy(f => f.GetFeatureType())` counts or splits the features by type without a `switch` (name a group with `ToName` only when its key is not `Unknown`; see the [reference](REFERENCE.md#properties-dtos)).
+
+#### Filter and re-export a subset of the features
+
+To keep only some features and write a new document, take the typed collection from the exporter, filter `Features` and call `WithFeatures`. It recomputes the `bbox` and keeps the `metadata` of the source; no object initializer is involved, so it compiles with any C# language version.
+
+```csharp
+using System;
+using System.Linq;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+Result<MeteorologicalBulletin> bulletin = IwxxmParser.ParseBulletinFile("samples/example-iwxxm-2025-2-sigwx-non-operational.xml");
+Result<GeoJsonFeatureCollectionDto> exported = IwxxmGeoJsonExporter.ToFeatureCollection(bulletin.Value);
+GeoJsonFeatureCollectionDto source = exported.Value;
+
+GeoJsonFeatureCollectionDto subset = source.WithFeatures(
+    source.Features.Where(f => f.GetFeatureType() == GeoJsonFeatureType.Jetstream));
+
+Console.WriteLine($"features: {source.Features.Count} -> {subset.Features.Count}");
+Console.WriteLine($"bbox recomputed: {subset.BoundingBox != null}; same as GeoJsonBoundingBoxes.Of: {subset.BoundingBox!.SequenceEqual(GeoJsonBoundingBoxes.Of(subset.Features)!)}");
+Console.WriteLine($"metadata is the source's: {ReferenceEquals(subset.Metadata, source.Metadata)}; reportCount {subset.Metadata.ReportCount}");
+
+string text = JsonSerializer.Serialize(subset, GeoJsonSerializerOptions.Create(indented: false));
+```
+```output
+features: 6102 -> 574
+bbox recomputed: True; same as GeoJsonBoundingBoxes.Of: True
+metadata is the source's: True; reportCount 15
+```
+
+What `WithFeatures` does and does not recompute:
+
+- `BoundingBox` is recomputed with `GeoJsonBoundingBoxes.Of(features)` (public; `null` when no feature has a position), with the rules of the exporter. A DTO does not say whether a geometry was split at the antimeridian, so the function derives it from the coordinates; the one case that can differ from the exporter is a single unsplit `MultiPolygon` of unrelated surfaces that end at `+180` and start at `-180`. See the [reference](REFERENCE.md#properties-dtos).
+- `Metadata` is the object of the **source** document. `ReportCount`, `SigwxReports`, the identifiers and the times describe the whole source report or bulletin, so after a filter they can name reports that no longer have a feature. Read them as "where the features came from".
+- **Language version.** Building or modifying a DTO with an object initializer (`new MetarObservationProperties { ... }`) needs C# 9 or later, because the members are `init`-only; `LangVersion` 9 is enough, also for .NET Framework 4.8 and `netstandard2.0`, and with `LangVersion` 8 the compiler reports `CS8400`. Reading, serializing and `WithFeatures` work from any language version.
+
+#### Overall vertical range of a bulletin
+
+The root `metadata` of a bulletin has no elevation keys; each SIGWX chart has its own bounds in `metadata.sigwxReports`. A bound is a number with its unit and reference, nothing is converted, and it is `null` for a special value (`GND`, `UNL`) or a nil bound, so take the overall range only over bounds that share a unit and a reference:
+
+```csharp
+using System;
+using System.Linq;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+string text = IwxxmParser.ParseFileToGeoJson("samples/example-iwxxm-2025-2-sigwx-non-operational.xml", GeoJsonExportOptions.Default).Value;
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)!;
+
+var charts = document.Metadata.SigwxReports ?? Array.Empty<SigwxReportMetadata>();
+foreach (var group in charts
+    .Where(c => c.LowerElevation.HasValue && c.UpperElevation.HasValue)
+    .GroupBy(c => (Uom: c.LowerElevationUom, Reference: c.LowerElevationReference)))
+{
+    // Only the charts whose two bounds use the unit and reference of the group are comparable.
+    var same = group.Where(c => c.UpperElevationUom == group.Key.Uom && c.UpperElevationReference == group.Key.Reference).ToList();
+    if (same.Count == 0)
+    {
+        continue;
+    }
+
+    Console.WriteLine($"{group.Key.Uom} {group.Key.Reference}: {same.Min(c => c.LowerElevation)} to {same.Max(c => c.UpperElevation)} ({same.Count} charts)");
+}
+```
+```output
+FL STD: 110 to 600 (15 charts)
+```
+
+On the domain object the same bounds are `Sigwx.LowerLimit` and `Sigwx.UpperLimit` (`VerticalLimit`: `Amount`, `UnitOfMeasure`, `ReferenceCode`, `SpecialValueCode`). A single chart, not in a bulletin, has the keys in its root `metadata`.
+
 #### Validate a `.geojson` file against the schemas
 
 There are two different validations, and they check different things:
