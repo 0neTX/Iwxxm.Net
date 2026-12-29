@@ -34,6 +34,8 @@ namespace Iwxxm.Net.Reports
         public DateTimeOffset ValidFromUtc { get; }
         /// <summary>Gets the end of the chart validity (<c>iwxxm:boundingPeriod</c>). It is never before <see cref="ValidFromUtc"/>; an equal value is accepted because operational WAFS products are valid at a single instant.</summary>
         public DateTimeOffset ValidUntilUtc { get; }
+        /// <summary>Gets the base time of the forecast phenomena (<c>iwxxm:phenomenonBaseTime</c>, for example the model run time) in UTC; <c>null</c> when the document does not state it (always for a compact SIGWX report, which has no such element).</summary>
+        public DateTimeOffset? PhenomenonBaseTimeUtc { get; }
 
         /// <summary>Lower limit of the bounding volume as reported (value, unit, vertical reference or nil reason).</summary>
         public VerticalLimit LowerLimit { get; }
@@ -84,6 +86,7 @@ namespace Iwxxm.Net.Reports
             DateTimeOffset issueTimeUtc,
             DateTimeOffset validFromUtc,
             DateTimeOffset validUntilUtc,
+            DateTimeOffset? phenomenonBaseTimeUtc,
             VerticalLimit lowerLimit,
             VerticalLimit upperLimit,
             IReadOnlyList<JetStream> jetStreams,
@@ -106,6 +109,7 @@ namespace Iwxxm.Net.Reports
             IssueTimeUtc = issueTimeUtc;
             ValidFromUtc = validFromUtc;
             ValidUntilUtc = validUntilUtc;
+            PhenomenonBaseTimeUtc = phenomenonBaseTimeUtc;
             LowerLimit = lowerLimit;
             UpperLimit = upperLimit;
             JetStreams = jetStreams;
@@ -142,6 +146,7 @@ namespace Iwxxm.Net.Reports
         /// <param name="sandstorms">The sandstorm features; <c>null</c> is treated as empty.</param>
         /// <param name="radiationIncidents">The radiation incident features; <c>null</c> is treated as empty.</param>
         /// <param name="featureErrors">The features that could not be mapped; <c>null</c> is treated as empty.</param>
+        /// <param name="phenomenonBaseTimeUtc">The optional <c>iwxxm:phenomenonBaseTime</c> in UTC (offset zero); <c>null</c> when not reported.</param>
         public static Result<Sigwx> Create(
             string id,
             string issuingCentre,
@@ -163,7 +168,8 @@ namespace Iwxxm.Net.Reports
             IEnumerable<RadiationIncident>? radiationIncidents = null,
             PermissibleUsageReason? permissibleUsageReason = null,
             string? permissibleUsageSupplementary = null,
-            IEnumerable<ItemMappingError>? featureErrors = null)
+            IEnumerable<ItemMappingError>? featureErrors = null,
+            DateTimeOffset? phenomenonBaseTimeUtc = null)
         {
             var featureErrorList = featureErrors?.ToList() ?? new List<ItemMappingError>(0);
             var invariants = new DomainInvariants(id);
@@ -171,6 +177,7 @@ namespace Iwxxm.Net.Reports
             invariants.RequireIssueTime(issueTimeUtc);
             invariants.RequireUtc(validFromUtc, "validity start");
             invariants.RequireUtc(validUntilUtc, "validity end");
+            invariants.RequireUtc(phenomenonBaseTimeUtc, "phenomenon base time");
             var errors = new List<ValidationError>(invariants.Errors);
 
             if (string.IsNullOrWhiteSpace(id))
@@ -228,6 +235,7 @@ namespace Iwxxm.Net.Reports
                 issueTimeUtc,
                 validFromUtc,
                 validUntilUtc,
+                phenomenonBaseTimeUtc,
                 lowerLimit,
                 upperLimit,
                 new ReadOnlyCollection<JetStream>(jetStreams?.ToList() ?? new List<JetStream>(0)),

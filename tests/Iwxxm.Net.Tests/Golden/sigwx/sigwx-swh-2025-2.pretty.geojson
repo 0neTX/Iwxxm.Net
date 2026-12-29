@@ -12,6 +12,7 @@
     "issueTimeUtc": "2026-10-28T18:00:00+00:00",
     "reportStatus": "NORMAL",
     "permissibleUsage": "OPERATIONAL",
+    "originatingCentre": "EGRR",
     "lowerElevation": 250,
     "lowerElevationUom": "FL",
     "upperElevation": 630,

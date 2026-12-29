@@ -30,6 +30,13 @@
     "reportCount": {
       "type": "integer"
     },
+    "originatingCentre": {
+      "type": "string"
+    },
+    "phenomenonBaseTimeUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
     "lowerElevation": {
       "type": [
         "number",
@@ -85,6 +92,13 @@
             "format": "date-time"
           },
           "validUntilUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "originatingCentre": {
+            "type": "string"
+          },
+          "phenomenonBaseTimeUtc": {
             "type": "string",
             "format": "date-time"
           },
