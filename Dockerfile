@@ -33,7 +33,7 @@ RUN dotnet restore Iwxxm.Net.slnx
 # (IsPackable is false, and the test and pack stages work by project path).
 # ==============================================================================
 FROM restore AS build
-ARG PACKAGE_VERSION=2.0.0-beta.2
+ARG PACKAGE_VERSION=2.0.0-beta.3
 ARG FILE_VERSION=2.0.0.1
 
 COPY . .
@@ -73,7 +73,7 @@ RUN dotnet test tests/Iwxxm.Net.Tests/Iwxxm.Net.Tests.csproj \
 # Stage 4: pack — Compile NuGet Package (.nupkg) & Symbol Package (.snupkg)
 # ==============================================================================
 FROM test AS pack
-ARG PACKAGE_VERSION=2.0.0-beta.2
+ARG PACKAGE_VERSION=2.0.0-beta.3
 ARG FILE_VERSION=2.0.0.1
 
 RUN for project in src/Iwxxm.Net/Iwxxm.Net.csproj src/Iwxxm.Net.Validation.Saxon/Iwxxm.Net.Validation.Saxon.csproj src/Iwxxm.Net.Export.GeoPackage/Iwxxm.Net.Export.GeoPackage.csproj; do \

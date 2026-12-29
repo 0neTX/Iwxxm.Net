@@ -17,7 +17,7 @@
 
     <!-- Semantic Versioning 2.0 (Overridable by CI/CD incremental build number) -->
     <VersionPrefix Condition="'$(VersionPrefix)' == ''">2.0.0</VersionPrefix>
-    <VersionSuffix Condition="'$(VersionSuffix)' == ''">beta.2</VersionSuffix>
+    <VersionSuffix Condition="'$(VersionSuffix)' == ''">beta.3</VersionSuffix>
     <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">2.0.0.0</AssemblyVersion>
     <FileVersion Condition="'$(FileVersion)' == ''">2.0.0.1</FileVersion>
 
