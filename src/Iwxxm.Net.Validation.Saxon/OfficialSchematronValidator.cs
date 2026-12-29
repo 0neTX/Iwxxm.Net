@@ -83,7 +83,7 @@ namespace Iwxxm.Net.Validation.Saxon
             {
                 engine = OfficialSchematronEngine.Shared;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!(ex is OutOfMemoryException))
             {
                 return new[]
                 {
@@ -120,7 +120,7 @@ namespace Iwxxm.Net.Validation.Saxon
                             ErrorCategory.BusinessRuleViolation)
                     };
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (!(ex is OutOfMemoryException))
                 {
                     return new[]
                     {
@@ -172,7 +172,7 @@ namespace Iwxxm.Net.Validation.Saxon
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!(ex is OutOfMemoryException))
             {
                 // Saxon wraps the exception of its reader and keeps only the text: the depth-limit exception is recovered from the reader.
                 if (depthReader?.Exceeded != null)
