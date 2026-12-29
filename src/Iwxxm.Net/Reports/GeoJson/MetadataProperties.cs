@@ -28,6 +28,10 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("bulletinIdentifier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BulletinIdentifier { get; init; }
         /// <summary>Number of reports the bulletin contains; absent for a standalone report.</summary>
         [JsonPropertyName("reportCount"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? ReportCount { get; init; }
+        /// <summary>Centre that issued the SIGWX chart, as the domain reports it: the <c>WorldAreaForecastCentre</c> value of <c>iwxxm:originatingCentre</c> (<c>London</c> or <c>Washington</c>) for a WAFS chart, the free <c>iwxxm:issuingCentre</c> text (for example <c>EGRR</c>) for a compact SIGWX report; written only for a SIGWX chart.</summary>
+        [JsonPropertyName("originatingCentre"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? OriginatingCentre { get; init; }
+        /// <summary>Base time of the forecast phenomena (<c>iwxxm:phenomenonBaseTime</c>) of a SIGWX chart, as an instant with its offset; absent when the chart does not state it.</summary>
+        [JsonPropertyName("phenomenonBaseTimeUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? PhenomenonBaseTimeUtc { get; init; }
         /// <summary>The lower vertical bound as reported, in the unit given by <c>lowerElevationUom</c>; absent when not reported.</summary>
         [JsonPropertyName("lowerElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? LowerElevation { get; init; }
         /// <summary>Unit of measure of <c>lowerElevation</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerElevation</c> is.</summary>
@@ -66,6 +70,10 @@ namespace Iwxxm.Net.Reports
         [JsonPropertyName("validFromUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? ValidFromUtc { get; init; }
         /// <summary>End of the validity period stated by the report; absent when the report does not state it.</summary>
         [JsonPropertyName("validUntilUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? ValidUntilUtc { get; init; }
+        /// <summary>Centre that issued the SIGWX chart, as the domain reports it: the <c>WorldAreaForecastCentre</c> value of <c>iwxxm:originatingCentre</c> (<c>London</c> or <c>Washington</c>) for a WAFS chart, the free <c>iwxxm:issuingCentre</c> text (for example <c>EGRR</c>) for a compact SIGWX report; written only for a SIGWX chart.</summary>
+        [JsonPropertyName("originatingCentre"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? OriginatingCentre { get; init; }
+        /// <summary>Base time of the forecast phenomena (<c>iwxxm:phenomenonBaseTime</c>) of a SIGWX chart, as an instant with its offset; absent when the chart does not state it.</summary>
+        [JsonPropertyName("phenomenonBaseTimeUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(GeoJsonInstantConverter))] public DateTimeOffset? PhenomenonBaseTimeUtc { get; init; }
         /// <summary>The lower vertical bound as reported, in the unit given by <c>lowerElevationUom</c>; absent when not reported.</summary>
         [JsonPropertyName("lowerElevation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] [JsonConverter(typeof(NonFiniteAsNullDoubleConverter))] public double? LowerElevation { get; init; }
         /// <summary>Unit of measure of <c>lowerElevation</c> as reported (<c>FL</c>, <c>FT</c>, <c>M</c>, ...); absent when <c>lowerElevation</c> is.</summary>

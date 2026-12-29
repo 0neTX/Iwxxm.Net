@@ -40,6 +40,11 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             DateTimeOffset? issueTime = SigwxTimeReader.ReadRequiredInstant(dto.IssueTime, "issueTime", errors);
             (DateTimeOffset? validFrom, DateTimeOffset? validUntil) = SigwxTimeReader.ReadRequiredPeriod(dto.BoundingPeriod, "boundingPeriod", errors);
 
+            // Optional: a document without iwxxm:phenomenonBaseTime (or with an empty one) maps as before, with no base time.
+            DateTimeOffset? phenomenonBaseTime = dto.PhenomenonBaseTime?.TimeInstant == null
+                ? (DateTimeOffset?)null
+                : SigwxTimeReader.NormalizeToUtc(dto.PhenomenonBaseTime.TimeInstant.TimePosition);
+
             string issuingCentre = dto.OriginatingCentre?.WorldAreaForecastCentre ?? string.Empty;
 
             ElevatedEnvelopeType? envelope = dto.BoundingVolume?.ElevatedEnvelope;
@@ -114,6 +119,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
                 issueTimeUtc: issueTime!.Value,
                 validFromUtc: validFrom!.Value,
                 validUntilUtc: validUntil!.Value,
+                phenomenonBaseTimeUtc: phenomenonBaseTime,
                 lowerLimit: lowerLimit!.Value,
                 upperLimit: upperLimit!.Value,
                 jetStreams: features.JetStreams,

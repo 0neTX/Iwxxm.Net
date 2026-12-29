@@ -207,6 +207,7 @@ Sigwx {
   PermissibleUsage = PermissibleUsage.Operational
   PermissibleUsageReason = null
   PermissibleUsageSupplementary = null
+  PhenomenonBaseTimeUtc = null
   RadiationIncidents = []
   ReportStatus = ReportStatus.Normal
   ReportType = IwxxmReportType.SignificantWeather
