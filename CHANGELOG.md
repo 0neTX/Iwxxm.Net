@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.3] - 2026-12-29
+
 ### Added
 
 - **GeoJSON: `GeoJsonBoundingBoxes.Of(IEnumerable<GeoJsonFeatureDto>)`** computes the RFC 7946 `bbox` of feature DTOs with the rules of the exporter (antimeridian wrap, global extent), `null` when there is no position. The exporter uses the same code. A DTO has no "crosses the antimeridian" flag, so the function derives it from the coordinates: a collection wraps when one geometry has positions at both -180 and +180 and no single line or ring holds both (a polar cap or global ring does). This equals the exporter for the samples; one corner case differs: a single `MultiPolygon` of unrelated adjacent surfaces, one ending at +180 and one starting at -180, is taken as a split geometry. Separate features (for example three Points at -180, 0, 180) are never taken as crossing, as in the exporter.
