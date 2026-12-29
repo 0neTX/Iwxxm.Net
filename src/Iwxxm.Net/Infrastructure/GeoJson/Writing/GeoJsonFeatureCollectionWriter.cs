@@ -18,12 +18,10 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         /// <summary>Builds the typed collection of a document; the exporter serializes it.</summary>
         public static GeoJsonFeatureCollectionDto Build(IwxxmDocument document, IReadOnlyList<GeoJsonFeature> features, GeoJsonExportOptions options)
         {
-            GeoJsonBoundingBox bbox = GeoJsonBoundingBox.Of(features);
+            double[]? bbox = GeoJsonBoundingBox.Of(features);
             return new GeoJsonFeatureCollectionDto
             {
-                BoundingBox = options.IncludeBoundingBox && bbox.HasCoordinates
-                    ? new[] { bbox.MinLon, bbox.MinLat, bbox.MaxLon, bbox.MaxLat }
-                    : null,
+                BoundingBox = options.IncludeBoundingBox ? bbox : null,
                 Metadata = MetadataOf(document),
                 Features = features.Select(FeatureOf).ToArray(),
             };

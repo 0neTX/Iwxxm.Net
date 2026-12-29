@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **GeoJSON: `GeoJsonBoundingBoxes.Of(IEnumerable<GeoJsonFeatureDto>)`** computes the RFC 7946 `bbox` of feature DTOs with the rules of the exporter (antimeridian wrap, global extent), `null` when there is no position. The exporter uses the same code. A DTO has no "crosses the antimeridian" flag, so the function derives it from the coordinates: a collection wraps when one geometry has positions at both -180 and +180 and no single line or ring holds both (a polar cap or global ring does). This equals the exporter for the samples; one corner case differs: a single `MultiPolygon` of unrelated adjacent surfaces, one ending at +180 and one starting at -180, is taken as a split geometry. Separate features (for example three Points at -180, 0, 180) are never taken as crossing, as in the exporter.
+- **GeoJSON: `GeoJsonFeatureCollectionDto.WithFeatures(IEnumerable<GeoJsonFeatureDto>)`** returns a new collection with the given features and a recomputed `BoundingBox`; it needs no `init` accessor, so it works from any C# language version. `Metadata` is kept from the source document: `ReportCount` and `SigwxReports` are not recomputed.
+
 ## [2.0.0-beta.2] - 2026-12-28
 
 **This is a major release.** It changes the output of the GeoJSON exporter and the GeoPackage API in ways that code can notice: the date-time text in GeoJSON (`2026-12-17T07:30:00+00:00` instead of seven fraction digits), the order of the members of `properties`, the string escaping, the escaping of non-ASCII characters, and a new runtime dependency (`System.Text.Json` and its transitive packages, which the 1.x core did not have). No public type or member of 1.x is removed or changed (checked against the `v1.1.1` sources); what the GeoPackage add-on dropped was internal (see Changed). Compare values as instants and keys as names, not as text. The minimum platform is .NET Framework 4.6.2.
