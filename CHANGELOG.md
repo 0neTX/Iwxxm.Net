@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- **Guide: centre and base time of a SIGWX chart or bulletin.** A new section of `docs/GUIDE.md` shows how to read `originatingCentre` and `phenomenonBaseTimeUtc` the same way for a single chart (root `metadata`) and for a bulletin (`metadata.sigwxReports[i]`), keeping the value only when every chart that states it agrees. The library still does not merge the values of a bulletin. The snippet is compiled against the library and its output is real.
+
 ## [2.0.0-beta.3] - 2026-12-29
 
 ### Added
