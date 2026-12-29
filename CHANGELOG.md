@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Package validation: the `Sigwx.Create` signature of `1.1.1` is a recorded break.** The optional `phenomenonBaseTimeUtc` parameter added in `2.0.0-beta.3` changes the binary signature of `Sigwx.Create`; it is source compatible. This is allowed in the 2.0 major line and is recorded in `src/Iwxxm.Net/CompatibilitySuppressions.xml` against the `1.1.1` baseline.
+
 ## [2.0.0-beta.3] - 2026-12-29
 
 ### Added
