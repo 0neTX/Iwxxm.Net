@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Iwxxm.Net.Reports.Sigwx.Create(System.String,System.String,Iwxxm.Net.Reports.ReportStatus,Iwxxm.Net.Reports.PermissibleUsage,System.DateTimeOffset,System.DateTimeOffset,System.DateTimeOffset,Iwxxm.Net.Reports.VerticalLimit,Iwxxm.Net.Reports.VerticalLimit,System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.JetStream},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Cloud},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Tropopause},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Volcano},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Turbulence},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.AirframeIcing},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.TropicalCyclone},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Sandstorm},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.RadiationIncident},System.Nullable{Iwxxm.Net.Reports.PermissibleUsageReason},System.String,System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.ItemMappingError})</Target>
+    <Left>lib/netstandard2.0/Iwxxm.Net.dll</Left>
+    <Right>lib/netstandard2.0/Iwxxm.Net.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Iwxxm.Net.Reports.Sigwx.Create(System.String,System.String,Iwxxm.Net.Reports.ReportStatus,Iwxxm.Net.Reports.PermissibleUsage,System.DateTimeOffset,System.DateTimeOffset,System.DateTimeOffset,Iwxxm.Net.Reports.VerticalLimit,Iwxxm.Net.Reports.VerticalLimit,System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.JetStream},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Cloud},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Tropopause},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Volcano},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Turbulence},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.AirframeIcing},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.TropicalCyclone},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.Sandstorm},System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.RadiationIncident},System.Nullable{Iwxxm.Net.Reports.PermissibleUsageReason},System.String,System.Collections.Generic.IEnumerable{Iwxxm.Net.Reports.ItemMappingError})</Target>
+    <Left>lib/netstandard2.1/Iwxxm.Net.dll</Left>
+    <Right>lib/netstandard2.1/Iwxxm.Net.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>
