@@ -132,7 +132,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                     ringArcs.Add(current);
                     successors.Remove(current);
                     foreach (Node node in current.Nodes)
-                        Append(ring, ToPosition(node, current.Source, shift));
+                        GeometryMath.AppendDistinct(ring, ToPosition(node, current.Source, shift));
 
                     // The successor is the unused arc nearest counterclockwise to the exit point, unless the start arc is at least
                     // as near (a tie closes the ring); see SuccessorIndex for how it is found without scanning every arc.
@@ -156,7 +156,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                     passed.Sort((a, b) => a.Distance.CompareTo(b.Distance));
                     cornersPassed += passed.Count;
                     foreach (var corner in passed)
-                        Append(ring, new GeoJsonPosition(corner.X + shift, corner.Y));
+                        GeometryMath.AppendDistinct(ring, new GeoJsonPosition(corner.X + shift, corner.Y));
 
                     if (ReferenceEquals(next, start))
                         break;
@@ -399,13 +399,13 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                         double side = q.X < west ? west : east;
                         current = new Arc();
                         if (p.X != side)
-                            current.Nodes.Add(new Node(side, Interpolate(q, p, side), -1));
+                            current.Nodes.Add(new Node(side, GeometryMath.Interpolate(q.X, q.Y, p.X, p.Y, side), -1));
                     }
                     else if (previousInside && !inside && current != null)
                     {
                         double side = p.X < west ? west : east;
                         if (q.X != side)
-                            current.Nodes.Add(new Node(side, Interpolate(q, p, side), -1));
+                            current.Nodes.Add(new Node(side, GeometryMath.Interpolate(q.X, q.Y, p.X, p.Y, side), -1));
 
                         Complete(arcs, current, west, east);
                         current = null;
@@ -435,9 +435,6 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 arcs.Add(arc);
         }
 
-        private static double Interpolate(Node a, Node b, double x) =>
-            b.X == a.X ? a.Y : a.Y + ((b.Y - a.Y) * (x - a.X) / (b.X - a.X));
-
         // Position along the rectangle perimeter (counterclockwise from the south-west corner) of a point on its west or east side.
         private static double Perimeter(Node node, double west, double width, double height)
         {
@@ -462,12 +459,6 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 return source[node.Index];
 
             return GeoJsonPosition.Computed(x, node.Y);
-        }
-
-        private static void Append(List<GeoJsonPosition> ring, GeoJsonPosition position)
-        {
-            if (ring.Count == 0 || !ring[ring.Count - 1].Equals(position))
-                ring.Add(position);
         }
     }
 }

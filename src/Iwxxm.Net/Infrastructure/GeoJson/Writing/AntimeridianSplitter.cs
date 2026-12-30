@@ -76,12 +76,12 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                         lat = a.Lat + (t * (b.Lat - a.Lat));
                     }
 
-                    AppendDistinct(current, GeoJsonPosition.Computed(boundary, lat));
+                    GeometryMath.AppendDistinct(current, GeoJsonPosition.Computed(boundary, lat));
                     if (HasTwoDistinctPositions(current))
                         parts.Add(current);
 
                     current = new List<GeoJsonPosition> { GeoJsonPosition.Computed(-boundary, lat) };
-                    AppendDistinct(current, b);
+                    GeometryMath.AppendDistinct(current, b);
                     continue;
                 }
 
@@ -92,12 +92,6 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 parts.Add(current);
 
             return parts;
-        }
-
-        private static void AppendDistinct(List<GeoJsonPosition> positions, GeoJsonPosition position)
-        {
-            if (positions.Count == 0 || !positions[positions.Count - 1].Equals(position))
-                positions.Add(position);
         }
 
         private static bool HasTwoDistinctPositions(List<GeoJsonPosition> positions)
@@ -272,11 +266,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 double turns = 360.0 * Math.Round((exteriorCentre - lons.Average()) / 360.0);
                 Lons = lons.Select(l => l + turns).ToList();
                 List<StripClipper.Node> nodes = RingNodes(positions, Lons);
-                double area = 0.0;
-                for (int i = 0, j = nodes.Count - 1; i < nodes.Count; j = i++)
-                    area += (nodes[j].X * nodes[i].Y) - (nodes[i].X * nodes[j].Y);
-
-                if (area > 0.0)
+                if (GeometryMath.SignedArea(nodes) > 0.0)
                     nodes.Reverse();
 
                 Nodes = nodes;
@@ -597,12 +587,8 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             IReadOnlyList<(IReadOnlyList<StripClipper.Node> Chain, IReadOnlyList<GeoJsonPosition> Source)> cuts,
             List<IReadOnlyList<GeoJsonPosition>> orphans)
         {
-            double area = 0.0;
-            for (int i = 0, j = nodes.Count - 1; i < nodes.Count; j = i++)
-                area += (nodes[j].X * nodes[i].Y) - (nodes[i].X * nodes[j].Y);
-
             var ordered = new List<StripClipper.Node>(nodes);
-            if (area < 0.0)
+            if (GeometryMath.SignedArea(nodes) < 0.0)
                 ordered.Reverse();
 
             // Start at a vertex outside the strip so that every piece is a complete arc.
@@ -699,14 +685,14 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 double a = extendedLon[k - 1];
                 double b = extendedLon[k];
                 if (a <= -180.0 && b > -180.0)
-                    ring.Add(GeoJsonPosition.Computed(-180.0, Interpolate(a, extendedLat[k - 1], b, extendedLat[k], -180.0)));
+                    ring.Add(GeoJsonPosition.Computed(-180.0, GeometryMath.Interpolate(a, extendedLat[k - 1], b, extendedLat[k], -180.0)));
 
                 if (b > -180.0 && b < 180.0)
                     ring.Add(GeoJsonPosition.Computed(b, extendedLat[k]));
 
                 if (a < 180.0 && b >= 180.0)
                 {
-                    ring.Add(GeoJsonPosition.Computed(180.0, Interpolate(a, extendedLat[k - 1], b, extendedLat[k], 180.0)));
+                    ring.Add(GeoJsonPosition.Computed(180.0, GeometryMath.Interpolate(a, extendedLat[k - 1], b, extendedLat[k], 180.0)));
                     break;
                 }
             }
@@ -788,7 +774,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
                 bool currentInside = Inside(current);
                 bool previousInside = Inside(previous);
                 if (currentInside != previousInside)
-                    output.Add((x, Interpolate(previous.Lon, previous.Lat, current.Lon, current.Lat, x)));
+                    output.Add((x, GeometryMath.Interpolate(previous.Lon, previous.Lat, current.Lon, current.Lat, x)));
                 if (currentInside)
                     output.Add(current);
                 previous = current;
@@ -799,7 +785,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 
         /// <summary>
         /// Gets a value indicating whether a closed ring has no area at the precision it is written at: on the grid of
-        /// <see cref="GeoCoordinate.Precision"/> degrees all its positions lie on one line (a spur along a pole, a ring along a strip
+        /// <see cref="Wgs84Coordinate.Precision"/> degrees all its positions lie on one line (a spur along a pole, a ring along a strip
         /// border, a lobe cut down to a line). The test is made on the grid positions themselves, in exact arithmetic, so it has no
         /// tolerance to choose and no rounding error to be mistaken for an area: a ring that has any area on the grid, however small,
         /// is a polygon; a ring that has none is not (a polygon of zero area is not valid, RFC 7946 section 3.1.6). The test looks at the
@@ -823,7 +809,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             return twiceArea == 0m;
         }
 
-        private static long Cell(double degrees) => (long)Math.Round(degrees / GeoCoordinate.Precision);
+        private static long Cell(double degrees) => (long)Math.Round(degrees / Wgs84Coordinate.Precision);
 
         /// <summary>
         /// Leaves out the pieces that have no area on the output grid (and the interior rings that have none), which every way of
@@ -848,8 +834,5 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 
             return kept;
         }
-
-        private static double Interpolate(double lonA, double latA, double lonB, double latB, double lon) =>
-            lonB == lonA ? latA : latA + ((latB - latA) * (lon - lonA) / (lonB - lonA));
     }
 }

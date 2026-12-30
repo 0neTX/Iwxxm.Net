@@ -7,23 +7,23 @@ Vaa {
         EnRoutePhenomenonVolume {
           Area = GeoPolygon {
             ExteriorRing = [
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 51.5
                 Lon = 160.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 51.5
                 Lon = 162.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 53.5
                 Lon = 162.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 53.5
                 Lon = 160.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 51.5
                 Lon = 160.5
               }
@@ -67,23 +67,23 @@ Vaa {
         EnRoutePhenomenonVolume {
           Area = GeoPolygon {
             ExteriorRing = [
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 48.5
                 Lon = 163.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 48.5
                 Lon = 166.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 51.5
                 Lon = 166.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 51.5
                 Lon = 163.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 48.5
                 Lon = 163.5
               }
@@ -134,23 +134,23 @@ Vaa {
         EnRoutePhenomenonVolume {
           Area = GeoPolygon {
             ExteriorRing = [
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 48.5
                 Lon = 161.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 48.5
                 Lon = 166
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 53
                 Lon = 166
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 53
                 Lon = 161.5
               }
-              GeoCoordinate {
+              Wgs84Coordinate {
                 Lat = 48.5
                 Lon = 161.5
               }
@@ -214,19 +214,19 @@ Vaa {
       EnRoutePhenomenonVolume {
         Area = GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 54
               Lon = 159.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 53
               Lon = 159.75
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 54
               Lon = 161
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 54
               Lon = 159.5
             }
@@ -274,23 +274,23 @@ Vaa {
       EnRoutePhenomenonVolume {
         Area = GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 51.5
               Lon = 161.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 51.5
               Lon = 162.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 52.5
               Lon = 162.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 52.5
               Lon = 161.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 51.5
               Lon = 161.5
             }
@@ -344,19 +344,19 @@ Vaa {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54
             Lon = 159.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 53
             Lon = 159.75
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54
             Lon = 161
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54
             Lon = 159.5
           }
@@ -404,23 +404,23 @@ Vaa {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 51.5
             Lon = 161.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 51.5
             Lon = 162.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 52.5
             Lon = 162.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 52.5
             Lon = 161.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 51.5
             Lon = 161.5
           }
@@ -486,7 +486,7 @@ Vaa {
     IavceiNumber = null
     Id = "uuid.1b9ee023-c87d-4fa0-bf9b-bb1c7215286c"
     Name = "KARYMSKY 1000-13"
-    Position = GeoCoordinate {
+    Position = Wgs84Coordinate {
       Lat = 54.05
       Lon = 159.45
     }

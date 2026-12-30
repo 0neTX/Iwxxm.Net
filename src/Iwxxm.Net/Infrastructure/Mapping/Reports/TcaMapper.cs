@@ -32,7 +32,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
             if (obsElem != null)
             {
                 DateTimeOffset? obsTime = GmlTimeReader.ReadOptionalInstant(obsElem.Element(IwxxmNs + "phenomenonTime"), "phenomenonTime", id, errors);
-                GeoCoordinate? pos = ReadCyclonePosition(obsElem, errors);
+                Wgs84Coordinate? pos = ReadCyclonePosition(obsElem, errors);
                 Speed? maxWind = UomMeasureReader.ReadSpeed(obsElem.Element(IwxxmNs + "maximumSurfaceWindSpeed"), id, errors, UomMeasureReader.Subsets.WindSpeed, aliases);
                 double? pressure = UomMeasureReader.ReadFixedUnit(obsElem.Element(IwxxmNs + "centralPressure"), UcumUnits.Hectopascal, id, errors);
 
@@ -66,7 +66,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
                 if (fcstElem == null) continue;
 
                 DateTimeOffset? fcstTime = GmlTimeReader.ReadOptionalInstant(fcstElem.Element(IwxxmNs + "phenomenonTime"), "phenomenonTime", id, errors);
-                GeoCoordinate? pos = ReadCyclonePosition(fcstElem, errors);
+                Wgs84Coordinate? pos = ReadCyclonePosition(fcstElem, errors);
                 Speed? maxWind = UomMeasureReader.ReadSpeed(fcstElem.Element(IwxxmNs + "maximumSurfaceWindSpeed"), id, errors, UomMeasureReader.Subsets.WindSpeed, aliases);
 
                 if (pos.HasValue)
@@ -117,7 +117,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
             return null;
         }
 
-        private static GeoCoordinate? ReadCyclonePosition(XElement conditions, List<ValidationError> errors) =>
+        private static Wgs84Coordinate? ReadCyclonePosition(XElement conditions, List<ValidationError> errors) =>
             GmlGeometryReader.ReadPoint(
                 conditions.Element(IwxxmNs + "tropicalCyclonePosition")?.Element(GmlNs + "Point"),
                 GetGmlId(conditions),

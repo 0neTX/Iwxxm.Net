@@ -149,7 +149,7 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void TropicalCycloneAdvisory_NegativeMaximumWind_IsRejected()
         {
-            var point = new TropicalCycloneTrackPoint(T0, new GeoCoordinate(10, 10), new Speed(-1, SpeedUnit.Knots));
+            var point = new TropicalCycloneTrackPoint(T0, new Wgs84Coordinate(10, 10), new Speed(-1, SpeedUnit.Knots));
 
             AssertError(Tca.Create("c1", T0, ReportStatus.Normal, PermissibleUsage.Operational, "YUFO", observation: point), "DOMAIN-NEGATIVE-SPEED");
         }
@@ -200,7 +200,7 @@ namespace Iwxxm.Net.Tests
 
         private static Result<Sigwx> CreateSigwx(DateTimeOffset validFrom, DateTimeOffset validUntil)
         {
-            var spot = new TropopauseSpotHeight(new GeoCoordinate(10, 20), VerticalLimit.Create(350, VerticalUnit.FlightLevel, VerticalReference.Std).Value);
+            var spot = new TropopauseSpotHeight(new Wgs84Coordinate(10, 20), VerticalLimit.Create(350, VerticalUnit.FlightLevel, VerticalReference.Std).Value);
             return Sigwx.Create(
                 "w1", "London", ReportStatus.Normal, PermissibleUsage.Operational, T0, validFrom, validUntil,
                 VerticalLimit.Create(100, VerticalUnit.FlightLevel, VerticalReference.Std).Value,

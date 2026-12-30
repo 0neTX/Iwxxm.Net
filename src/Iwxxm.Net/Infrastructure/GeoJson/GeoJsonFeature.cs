@@ -29,10 +29,10 @@ namespace Iwxxm.Net.Infrastructure.GeoJson
 
         // The geometry is built first, then the DTO is built from its derived parts.
 
-        public static GeoJsonFeature ForPoint(string id, GeoCoordinate point, Func<GeometryParts, IGeoJsonProperties> properties) =>
+        public static GeoJsonFeature ForPoint(string id, Wgs84Coordinate point, Func<GeometryParts, IGeoJsonProperties> properties) =>
             Typed(id, GeoJsonGeometryFactory.Point(point), properties);
 
-        public static GeoJsonFeature ForLineString(string id, IReadOnlyList<GeoCoordinate> coordinates, Func<GeometryParts, IGeoJsonProperties> properties) =>
+        public static GeoJsonFeature ForLineString(string id, IReadOnlyList<Wgs84Coordinate> coordinates, Func<GeometryParts, IGeoJsonProperties> properties) =>
             Typed(id, GeoJsonGeometryFactory.LineString(coordinates), properties);
 
         public static GeoJsonFeature ForPolygon(string id, GeoPolygon polygon, Func<GeometryParts, IGeoJsonProperties> properties) =>

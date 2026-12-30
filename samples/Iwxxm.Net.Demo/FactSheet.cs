@@ -119,7 +119,7 @@ namespace Iwxxm.Net.Demo
                 : text + $" (~{s.ToKnots().ToString("0.#", CultureInfo.InvariantCulture)} kt)";
         }
 
-        /// <summary>Uses the value object's own ToString (Length, VerticalLimit, GeoCoordinate, CodeListValue, ...).</summary>
+        /// <summary>Uses the value object's own ToString (Length, VerticalLimit, Wgs84Coordinate, CodeListValue, ...).</summary>
         public static string Text(object? value) => value?.ToString() ?? Dash;
 
         public static string Operator(RelationalOperator? op) =>
@@ -156,7 +156,7 @@ namespace Iwxxm.Net.Demo
                 return Dash;
             }
 
-            IReadOnlyList<GeoCoordinate> ring = polygon.ExteriorRing;
+            IReadOnlyList<Wgs84Coordinate> ring = polygon.ExteriorRing;
             string holes = polygon.InteriorRings.Count > 0 ? $", {polygon.InteriorRings.Count} hole(s)" : string.Empty;
             if (ring.Count == 0)
             {

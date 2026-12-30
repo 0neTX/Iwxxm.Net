@@ -13,9 +13,9 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the name of the tropical cyclone, trimmed and never blank.</summary>
         public string Name { get; }
         /// <summary>Gets the position of the cyclone centre.</summary>
-        public GeoCoordinate Position { get; }
+        public Wgs84Coordinate Position { get; }
 
-        private TropicalCyclone(string id, string name, GeoCoordinate position)
+        private TropicalCyclone(string id, string name, Wgs84Coordinate position)
         {
             Id = id;
             Name = name;
@@ -27,7 +27,7 @@ namespace Iwxxm.Net.Reports
         /// <param name="name">The cyclone name; required (not blank), stored trimmed.</param>
         /// <param name="position">The position of the cyclone centre.</param>
         /// <returns>The cyclone, or a failure with code <c>DOMAIN-TC-ID</c> or <c>DOMAIN-TC-NAME</c>.</returns>
-        public static Result<TropicalCyclone> Create(string id, string name, GeoCoordinate position)
+        public static Result<TropicalCyclone> Create(string id, string name, Wgs84Coordinate position)
         {
             if (string.IsNullOrWhiteSpace(id))
             {

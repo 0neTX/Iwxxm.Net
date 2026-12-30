@@ -8,7 +8,7 @@ Sigmet {
   EvolvingConditions = [
     EnRoutePhenomenonVolume {
       Area = GeoCircle {
-        Centre = GeoCoordinate {
+        Centre = Wgs84Coordinate {
           Lat = 27.1
           Lon = -73.1
         }
@@ -25,7 +25,7 @@ Sigmet {
       PhenomenonTimeUtc = 2012-08-25T16:00:00.0000000+00:00
       SpeedOfMotion = null
       TimeIndicator = TimeIndicator.Observation
-      TropicalCycloneCentre = GeoCoordinate {
+      TropicalCycloneCentre = Wgs84Coordinate {
         Lat = 27.1
         Lon = -73.1
       }
@@ -56,7 +56,7 @@ Sigmet {
       PhenomenonTimeUtc = 2012-08-25T22:00:00.0000000+00:00
       SpeedOfMotion = null
       TimeIndicator = null
-      TropicalCycloneCentre = GeoCoordinate {
+      TropicalCycloneCentre = Wgs84Coordinate {
         Lat = 27.6667
         Lon = -73.75
       }

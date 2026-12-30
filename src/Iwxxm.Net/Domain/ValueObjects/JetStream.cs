@@ -14,7 +14,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the <c>gml:id</c> of the feature.</summary>
         public string Id { get; }
         /// <summary>Gets the vertices of the jet stream axis, read from a <c>gml:Curve</c> (cubic spline or line string segments), in order along the axis; at least two.</summary>
-        public IReadOnlyList<GeoCoordinate> AxisTrajectory { get; }
+        public IReadOnlyList<Wgs84Coordinate> AxisTrajectory { get; }
         /// <summary>Level of the maximum wind as reported (value, unit and vertical reference); use
         /// <see cref="VerticalLimit.AsFlightLevel"/> for the flight-level view of STD levels.</summary>
         public VerticalLimit CoreLevel { get; }
@@ -25,7 +25,7 @@ namespace Iwxxm.Net.Reports
 
         private JetStream(
             string id,
-            IReadOnlyList<GeoCoordinate> axisTrajectory,
+            IReadOnlyList<Wgs84Coordinate> axisTrajectory,
             VerticalLimit coreLevel,
             Speed maxWindSpeed,
             IReadOnlyList<JetStreamCorePoint> corePoints)
@@ -46,7 +46,7 @@ namespace Iwxxm.Net.Reports
         /// <returns>The jet stream, or a failure with code <c>DOMAIN-JETSTREAM-ID</c>, <c>DOMAIN-JETSTREAM-TRAJECTORY</c> or <c>DOMAIN-JETSTREAM-SPEED</c>.</returns>
         public static Result<JetStream> Create(
             string id,
-            IEnumerable<GeoCoordinate> axisCoordinates,
+            IEnumerable<Wgs84Coordinate> axisCoordinates,
             VerticalLimit coreLevel,
             Speed maxWindSpeed,
             IEnumerable<JetStreamCorePoint>? corePoints = null)
@@ -59,7 +59,7 @@ namespace Iwxxm.Net.Reports
                     ErrorCategory.DomainMapping);
             }
 
-            var trajectory = axisCoordinates?.ToList() ?? new List<GeoCoordinate>();
+            var trajectory = axisCoordinates?.ToList() ?? new List<Wgs84Coordinate>();
             if (trajectory.Count < 2)
             {
                 return Result<JetStream>.Failure(
@@ -82,7 +82,7 @@ namespace Iwxxm.Net.Reports
 
             return Result<JetStream>.Success(new JetStream(
                 id,
-                new ReadOnlyCollection<GeoCoordinate>(trajectory),
+                new ReadOnlyCollection<Wgs84Coordinate>(trajectory),
                 coreLevel,
                 maxWindSpeed,
                 new ReadOnlyCollection<JetStreamCorePoint>(points)));

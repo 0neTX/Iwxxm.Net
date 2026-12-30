@@ -154,6 +154,7 @@ Before tagging:
 2. Enable GitHub private vulnerability reporting (repository **Settings**, **Advanced Security**, **Private vulnerability reporting**), then check that <https://github.com/0neTX/Iwxxm.Net/security/advisories/new> works. [SECURITY.md](../SECURITY.md) tells reporters to use it.
 3. Confirm the prerequisites outside the repository listed under "What the workflow does on a tag" (Trusted Publishing policy, package ids, reviewers of `nuget-release`).
 4. Date the `## [1.0.0]` heading of `CHANGELOG.md` with the real publication date, and merge it to `main`.
+   Also move the public API forward in the same change: for each of the three projects append the content of `PublicAPI.Unshipped.txt` (everything below the `#nullable enable` line) to `PublicAPI.Shipped.txt`, drop the lines it marks `*REMOVED*` together with the old lines they cancel, and leave `PublicAPI.Unshipped.txt` with only `#nullable enable`. The analyzers (`Microsoft.CodeAnalysis.PublicApiAnalyzers`) keep the build red until the files agree with the code, so `dotnet build -c Release` is the check. Keep this separate from the package validation baseline (`CompatibilitySuppressions.xml`), which is unrelated.
 5. Check the README badges and URLs, and the links in the package metadata (`PackageProjectUrl`, `RepositoryUrl`, release notes link in `Directory.Build.props`).
 6. Optionally run the dry run with a release candidate tag (see "Procedure").
 

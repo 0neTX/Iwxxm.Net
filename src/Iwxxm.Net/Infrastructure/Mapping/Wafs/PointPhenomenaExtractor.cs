@@ -111,7 +111,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             return RadiationIncident.Create(feature.Id, siteName, ptRes.Value, incidentTime);
         }
 
-        private static Result<GeoCoordinate> ReadFeaturePoint(MeteorologicalFeatureType feature) =>
+        private static Result<Wgs84Coordinate> ReadFeaturePoint(MeteorologicalFeatureType feature) =>
             SigwxGeometryReader.ParsePoint(
                 feature.PhenomenonGeometry?.Point,
                 $"MeteorologicalFeature[@gml:id='{feature.Id}']/phenomenonGeometry");

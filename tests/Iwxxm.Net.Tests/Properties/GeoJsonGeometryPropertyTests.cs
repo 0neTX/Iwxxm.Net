@@ -54,8 +54,8 @@ namespace Iwxxm.Net.Tests.Properties
             public GeoPolygon ToPolygon()
             {
                 Result<GeoPolygon> result = GeoPolygon.Create(
-                    Exterior.Select(v => new GeoCoordinate(v.Lat, v.Lon)),
-                    Hole == null ? null : new[] { Hole.Select(v => new GeoCoordinate(v.Lat, v.Lon)) });
+                    Exterior.Select(v => new Wgs84Coordinate(v.Lat, v.Lon)),
+                    Hole == null ? null : new[] { Hole.Select(v => new Wgs84Coordinate(v.Lat, v.Lon)) });
                 Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
                 return result.Value;
             }
@@ -89,7 +89,7 @@ namespace Iwxxm.Net.Tests.Properties
             public GeoCircle ToCircle()
             {
                 var radius = new Length(RadiusMeters, LengthUnit.Meters);
-                Result<GeoCircle> result = GeoCircle.Create(new GeoCoordinate(Lat, Lon), new Length(radius.To(Unit), Unit));
+                Result<GeoCircle> result = GeoCircle.Create(new Wgs84Coordinate(Lat, Lon), new Length(radius.To(Unit), Unit));
                 Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
                 return result.Value;
             }
@@ -383,7 +383,7 @@ namespace Iwxxm.Net.Tests.Properties
         public void Polygon_Export_PoleSpur_LeavesOutExactlyTheSpurVertices(string description, (double Lat, double Lon)[] exterior, int[] expectedSpurs)
         {
             var polygon = new PolygonCase(description, exterior, null);
-            IReadOnlyList<GeoCoordinate> ring = polygon.ToPolygon().ExteriorRing;
+            IReadOnlyList<Wgs84Coordinate> ring = polygon.ToPolygon().ExteriorRing;
             Assert.Equal(expectedSpurs, SpurVertices(ring, ring.Count - 1).OrderBy(i => i).ToArray());
             AssertEverySourceVertexIsExported(polygon, spursLeftOut: true);
             Assert.All(AllRings(Export(polygon.ToPolygon())), r => Assert.False(RingHasNoArea(r), "a ring without area was written"));
@@ -481,12 +481,12 @@ namespace Iwxxm.Net.Tests.Properties
 
         private static void AssertSourceVerticesExported(PolygonCase c, HashSet<(double, double)> exported, bool spursLeftOut = false)
         {
-            IReadOnlyList<GeoCoordinate> ring = c.ToPolygon().ExteriorRing;
+            IReadOnlyList<Wgs84Coordinate> ring = c.ToPolygon().ExteriorRing;
             int count = ring.Count - 1; // the closing vertex repeats the first one
             HashSet<int> spurs = SpurVertices(ring, count);
             for (int i = 0; i < count; i++)
             {
-                GeoCoordinate vertex = ring[i];
+                Wgs84Coordinate vertex = ring[i];
                 bool found = IsExported(vertex, exported);
                 if (spurs.Contains(i))
                 {
@@ -502,7 +502,7 @@ namespace Iwxxm.Net.Tests.Properties
         }
 
         // A vertex on the antimeridian may be written at +180 or -180.
-        private static bool IsExported(GeoCoordinate vertex, HashSet<(double, double)> exported) =>
+        private static bool IsExported(Wgs84Coordinate vertex, HashSet<(double, double)> exported) =>
             exported.Contains((Math.Round(vertex.Lon, 6), Math.Round(vertex.Lat, 6)))
             || (Math.Abs(vertex.Lon) == 180.0 && exported.Contains((-Math.Round(vertex.Lon, 6), Math.Round(vertex.Lat, 6))));
 
@@ -519,7 +519,7 @@ namespace Iwxxm.Net.Tests.Properties
         /// a border have no spur.
         /// </para>
         /// </summary>
-        private static HashSet<int> SpurVertices(IReadOnlyList<GeoCoordinate> ring, int count)
+        private static HashSet<int> SpurVertices(IReadOnlyList<Wgs84Coordinate> ring, int count)
         {
             var spurs = new HashSet<int>();
             var unwrapped = new double[count + 1];

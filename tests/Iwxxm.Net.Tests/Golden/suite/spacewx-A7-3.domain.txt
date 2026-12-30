@@ -12,23 +12,23 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = 180
                     }
@@ -51,23 +51,23 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = 180
                     }
@@ -90,23 +90,23 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = 180
                     }
@@ -129,23 +129,23 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = 180
                     }
@@ -167,7 +167,7 @@ SpaceWx {
             SpaceWeatherRegion {
               Areas = [
                 GeoCircle {
-                  Centre = GeoCoordinate {
+                  Centre = Wgs84Coordinate {
                     Lat = -16.71
                     Lon = 70.94
                   }

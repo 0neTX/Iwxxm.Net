@@ -10,7 +10,7 @@ Sigmet {
     IavceiNumber = null
     Id = "uuid.99646618-9ec7-47c0-8b50-daba5b6b1da9"
     Name = "MT HEKLA"
-    Position = GeoCoordinate {
+    Position = Wgs84Coordinate {
       Lat = 63.98
       Lon = -19.67
     }
@@ -20,19 +20,19 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 60
             Lon = -11.83
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 60
             Lon = -16
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 59
             Lon = -13
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 60
             Lon = -11.83
           }
@@ -80,19 +80,19 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 60
             Lon = -12
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 58
             Lon = -14
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 60
             Lon = -15.58
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 60
             Lon = -12
           }

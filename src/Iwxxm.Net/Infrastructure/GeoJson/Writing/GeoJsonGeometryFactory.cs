@@ -9,11 +9,11 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
     /// </summary>
     internal static class GeoJsonGeometryFactory
     {
-        public static GeoJsonGeometry Point(GeoCoordinate coordinate) =>
+        public static GeoJsonGeometry Point(Wgs84Coordinate coordinate) =>
             GeoJsonGeometry.ForPoint(GeoJsonPosition.From(coordinate));
 
         /// <summary>A line string; a line crossing the antimeridian becomes a <c>MultiLineString</c> cut at ±180.</summary>
-        public static GeoJsonGeometry LineString(IReadOnlyList<GeoCoordinate> coordinates)
+        public static GeoJsonGeometry LineString(IReadOnlyList<Wgs84Coordinate> coordinates)
         {
             List<GeoJsonPosition> line = ToPositions(coordinates);
             if (line.Count > 1 && AntimeridianSplitter.Crosses(line))
@@ -36,7 +36,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
         {
             List<GeoJsonPosition> exterior = ToPositions(polygon.ExteriorRing);
             var holes = new List<List<GeoJsonPosition>>(polygon.InteriorRings.Count);
-            foreach (IReadOnlyList<GeoCoordinate> hole in polygon.InteriorRings)
+            foreach (IReadOnlyList<Wgs84Coordinate> hole in polygon.InteriorRings)
                 holes.Add(ToPositions(hole));
 
             return FromRings(exterior, holes);
@@ -103,10 +103,10 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             return area / 2.0;
         }
 
-        private static List<GeoJsonPosition> ToPositions(IReadOnlyList<GeoCoordinate> coordinates)
+        private static List<GeoJsonPosition> ToPositions(IReadOnlyList<Wgs84Coordinate> coordinates)
         {
             var positions = new List<GeoJsonPosition>(coordinates.Count);
-            foreach (GeoCoordinate coordinate in coordinates)
+            foreach (Wgs84Coordinate coordinate in coordinates)
                 positions.Add(GeoJsonPosition.From(coordinate));
 
             return positions;

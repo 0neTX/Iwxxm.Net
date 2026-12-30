@@ -16,7 +16,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the IAVCEI number of the volcano (<c>iwxxm:IAVCEINumber</c>, the International Association of Volcanology and Chemistry of the Earth's Interior identifier), or <c>null</c> when not reported or nil (unknown). The compact SIGWX report reads <c>iwxxm:wmoNumber</c> first and falls back to <c>iwxxm:IAVCEINumber</c>; <c>iwxxm:wmoNumber</c> is a legacy element of the compact SIGWX schema that is not in the official IWXXM 2025-2 schemas. The WAFS SIGWX path reads <c>iwxxm:IAVCEINumber</c> first and falls back to <c>iwxxm:wmoNumber</c>. Volcanoes read from SIGMET and VAA (<c>metce:Volcano</c>) never carry the number, so <c>null</c> does not always mean it was not reported.</summary>
         public string? IavceiNumber { get; }
         /// <summary>Gets the position of the volcano: the <c>iwxxm:phenomenonGeometry</c> point for WAFS SIGWX, VONA and QVACI, the <c>metce:position</c> point for SIGMET and VAA, and the <c>iwxxm:location</c> point for the compact SIGWX report.</summary>
-        public GeoCoordinate Position { get; }
+        public Wgs84Coordinate Position { get; }
         /// <summary>Gets the eruption time in UTC, or <c>null</c> when not reported.</summary>
         public DateTimeOffset? EruptionTimeUtc { get; }
 
@@ -30,7 +30,7 @@ namespace Iwxxm.Net.Reports
             string id,
             string? name,
             string? iavceiNumber,
-            GeoCoordinate position,
+            Wgs84Coordinate position,
             DateTimeOffset? eruptionTimeUtc,
             VolcanoActivityStatus? activityStatus,
             VerticalLimit? sourceElevation)
@@ -57,7 +57,7 @@ namespace Iwxxm.Net.Reports
             string id,
             string? name,
             string? iavceiNumber,
-            GeoCoordinate position,
+            Wgs84Coordinate position,
             DateTimeOffset? eruptionTimeUtc = null,
             VolcanoActivityStatus? activityStatus = null,
             VerticalLimit? sourceElevation = null)
