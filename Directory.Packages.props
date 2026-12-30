@@ -28,6 +28,9 @@
     <!-- Runtime dependency of the core on netstandard2.0 and netstandard2.1, and of the net48 test target (AUD-M17): System.Text.Json is not part of .NET Framework -->
     <PackageVersion Include="System.Text.Json" Version="9.0.10" />
 
+    <!-- Build-time only (PrivateAssets=all in the three shipping projects): tracks the public API surface in PublicAPI.Shipped.txt / PublicAPI.Unshipped.txt (see docs/RELEASING.md). -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4" />
+
     <!-- Demo application only (samples/Iwxxm.Net.Demo): counts the rows of the CSV it writes. Never referenced by a packable project. -->
     <PackageVersion Include="CsvHelper" Version="34.1.0" />
 

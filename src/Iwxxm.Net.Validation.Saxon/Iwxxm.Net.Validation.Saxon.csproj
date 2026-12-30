@@ -15,6 +15,13 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <!-- Public API tracking (build-time only, never a dependency of the package): PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt are analyzer inputs, not package content. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="SaxonCS-HE" />
     <ProjectReference Include="..\Iwxxm.Net\Iwxxm.Net.csproj" />

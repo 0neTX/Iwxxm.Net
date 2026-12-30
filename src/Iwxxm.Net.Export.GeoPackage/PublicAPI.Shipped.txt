@@ -1,0 +1,33 @@
+#nullable enable
+Iwxxm.Net.Export.GeoPackage.GeoPackageContent
+Iwxxm.Net.Export.GeoPackage.GeoPackageContent.None = 0 -> Iwxxm.Net.Export.GeoPackage.GeoPackageContent
+Iwxxm.Net.Export.GeoPackage.GeoPackageContent.SchemaExtension = 1 -> Iwxxm.Net.Export.GeoPackage.GeoPackageContent
+Iwxxm.Net.Export.GeoPackage.GeoPackageContent.TypedViews = 2 -> Iwxxm.Net.Export.GeoPackage.GeoPackageContent
+Iwxxm.Net.Export.GeoPackage.GeoPackageErrorCodes
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.Content.get -> Iwxxm.Net.Export.GeoPackage.GeoPackageContent
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.GeoPackageExportOptions() -> void
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.GeoPackageExportOptions(Iwxxm.Net.Export.GeoPackage.GeoPackageVersion version) -> void
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.GeoPackageExportOptions(Iwxxm.Net.Export.GeoPackage.GeoPackageVersion version, System.DateTimeOffset? lastChangeUtc) -> void
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.GeoPackageExportOptions(Iwxxm.Net.Export.GeoPackage.GeoPackageVersion version, System.DateTimeOffset? lastChangeUtc, Iwxxm.Net.Export.GeoPackage.GeoPackageContent content) -> void
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.LastChangeUtc.get -> System.DateTimeOffset?
+Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.Version.get -> Iwxxm.Net.Export.GeoPackage.GeoPackageVersion
+Iwxxm.Net.Export.GeoPackage.GeoPackageVersion
+Iwxxm.Net.Export.GeoPackage.GeoPackageVersion.Version13 = 1 -> Iwxxm.Net.Export.GeoPackage.GeoPackageVersion
+Iwxxm.Net.Export.GeoPackage.GeoPackageVersion.Version14 = 2 -> Iwxxm.Net.Export.GeoPackage.GeoPackageVersion
+Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter
+Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter.Export(Iwxxm.Net.Reports.IwxxmDocument! document, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter.ExportToBytes(Iwxxm.Net.Reports.IwxxmDocument! document, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<byte[]!>!
+Iwxxm.Net.IwxxmParserGeoPackageExtensions
+const Iwxxm.Net.Export.GeoPackage.GeoPackageErrorCodes.ExportError = "GEOPACKAGE-EXPORT-ERROR" -> string!
+static Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter.Default.get -> Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter!
+static Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter.ToGeoPackage(Iwxxm.Net.Reports.IwxxmDocument! document, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static Iwxxm.Net.Export.GeoPackage.IwxxmGeoPackageExporter.ToGeoPackageBytes(Iwxxm.Net.Reports.IwxxmDocument! document, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<byte[]!>!
+static Iwxxm.Net.IwxxmParserGeoPackageExtensions.ParseFileToGeoPackage(string! filePath, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static Iwxxm.Net.IwxxmParserGeoPackageExtensions.ParseToGeoPackage(System.IO.Stream! xmlStream, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static Iwxxm.Net.IwxxmParserGeoPackageExtensions.ParseToGeoPackage(string! xmlContent, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static Iwxxm.Net.IwxxmParserGeoPackageExtensions.ProcessFileToGeoPackage(this Iwxxm.Net.IwxxmParser! parser, string! filePath, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static Iwxxm.Net.IwxxmParserGeoPackageExtensions.ProcessToGeoPackage(this Iwxxm.Net.IwxxmParser! parser, System.IO.Stream! xmlStream, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static Iwxxm.Net.IwxxmParserGeoPackageExtensions.ProcessToGeoPackage(this Iwxxm.Net.IwxxmParser! parser, string! xmlContent, string! path, Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions? options = null) -> Iwxxm.Net.Result<string!>!
+static readonly Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.Default -> Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions!
+static readonly Iwxxm.Net.Export.GeoPackage.GeoPackageExportOptions.FallbackLastChangeUtc -> System.DateTimeOffset
