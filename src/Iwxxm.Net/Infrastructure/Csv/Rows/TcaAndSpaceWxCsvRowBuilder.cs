@@ -10,7 +10,7 @@ namespace Iwxxm.Net.Infrastructure.Csv.Rows
     {
         public static void AddTca(Tca tca, string? bulletinId, bool includeWkt, List<CsvRow> rows)
         {
-            var trackCoordinates = new List<GeoCoordinate>();
+            var trackCoordinates = new List<Wgs84Coordinate>();
 
             if (tca.Observation != null)
             {

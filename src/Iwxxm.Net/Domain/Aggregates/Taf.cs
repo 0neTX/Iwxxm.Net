@@ -30,7 +30,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the aerodrome name (<c>aixm:name</c>), or <c>null</c> when the document does not carry it.</summary>
         public string? AerodromeName { get; }
         /// <summary>Gets the aerodrome reference point (<c>aixm:ARP</c> of the <c>iwxxm:aerodrome</c> feature), or <c>null</c> when the document does not carry it.</summary>
-        public GeoCoordinate? AerodromePosition { get; }
+        public Wgs84Coordinate? AerodromePosition { get; }
         /// <summary>Gets the start of the forecast validity period (<c>iwxxm:validPeriod</c>), or <c>null</c> when absent (the element is optional, for example in a cancellation or a missing report).</summary>
         public DateTimeOffset? ValidFromUtc { get; }
         /// <summary>Gets the end of the forecast validity period (<c>iwxxm:validPeriod</c>), or <c>null</c> when absent. When both bounds are present the end is strictly after <see cref="ValidFromUtc"/>.</summary>
@@ -68,7 +68,7 @@ namespace Iwxxm.Net.Reports
             string? permissibleUsageSupplementary,
             string aerodromeDesignator,
             string? aerodromeName,
-            GeoCoordinate? aerodromePosition,
+            Wgs84Coordinate? aerodromePosition,
             DateTimeOffset? validFromUtc,
             DateTimeOffset? validUntilUtc,
             bool isCancelReport,
@@ -131,7 +131,7 @@ namespace Iwxxm.Net.Reports
             PermissibleUsage permissibleUsage,
             string aerodromeDesignator,
             string? aerodromeName,
-            GeoCoordinate? aerodromePosition,
+            Wgs84Coordinate? aerodromePosition,
             DateTimeOffset? validFromUtc = null,
             DateTimeOffset? validUntilUtc = null,
             bool isCancelReport = false,

@@ -43,7 +43,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
                     return Result<Tropopause>.Failure(ringCoordsRes.Errors);
 
                 // Interior rings (holes) of the contour are kept (AUD-L4).
-                var holes = new List<IEnumerable<GeoCoordinate>>();
+                var holes = new List<IEnumerable<Wgs84Coordinate>>();
                 for (int h = 0; h < polygon.Interiors.Count; h++)
                 {
                     var holeRes = SigwxGeometryReader.ReadRingCoordinates(polygon.Interiors[h], $"{context}/interior[{h + 1}]", srs);

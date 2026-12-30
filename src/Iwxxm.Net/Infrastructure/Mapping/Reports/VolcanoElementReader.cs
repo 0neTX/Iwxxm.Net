@@ -14,7 +14,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
         /// Maps an <c>iwxxm:Volcano</c> (VONA / QVACI). <c>iwxxm:name</c> is mandatory but nillable (<c>metFeature.xsd</c>):
         /// an absent name is a mapping error, a nil name maps to <c>null</c>.
         /// </summary>
-        public static void AddIwxxmVolcano(XElement volElem, string featId, GeoCoordinate position, List<Volcano> volcanoes, List<ValidationError> errors)
+        public static void AddIwxxmVolcano(XElement volElem, string featId, Wgs84Coordinate position, List<Volcano> volcanoes, List<ValidationError> errors)
         {
             XElement? nameElem = volElem.Element(IwxxmNs + "name");
             if (nameElem == null)
@@ -59,7 +59,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
             }
 
             XElement? ptElem = volElem.Element(MetceNs + "position")?.Element(GmlNs + "Point");
-            GeoCoordinate? pos = GmlGeometryReader.ReadPoint(ptElem, id, errors);
+            Wgs84Coordinate? pos = GmlGeometryReader.ReadPoint(ptElem, id, errors);
             if (!pos.HasValue)
                 return null;
 

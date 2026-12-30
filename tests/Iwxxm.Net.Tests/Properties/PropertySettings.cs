@@ -25,7 +25,7 @@ namespace Iwxxm.Net.Tests.Properties
         /// <summary>Number of generated cases per property.</summary>
         public const long Iterations = 200;
 
-        /// <summary>Seed of the first case of the <c>GeoCoordinate</c> properties.</summary>
+        /// <summary>Seed of the first case of the <c>Wgs84Coordinate</c> properties.</summary>
         public const string GeoCoordinateSeed = "0N0XIzNsQ0O2";
 
         /// <summary>Seed of the first case of the length and speed properties.</summary>

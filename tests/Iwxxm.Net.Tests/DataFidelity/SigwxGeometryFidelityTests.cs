@@ -40,10 +40,10 @@ namespace Iwxxm.Net.Tests.DataFidelity
 
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             var axis = result.Value.JetStreams.Single(j => j.Id == "uuid.8c3d3467-e398-4627-ab23-f9e57c2215b5").AxisTrajectory;
-            Assert.Equal(new GeoCoordinate(34.0, -110.0), axis[0]);
-            Assert.Equal(new GeoCoordinate(35.4, -104.7), axis[1]);
-            Assert.Equal(new GeoCoordinate(41.9, -78.9), axis[axis.Count - 2]);
-            Assert.Equal(new GeoCoordinate(41.0, -70.0), axis[axis.Count - 1]);
+            Assert.Equal(new Wgs84Coordinate(34.0, -110.0), axis[0]);
+            Assert.Equal(new Wgs84Coordinate(35.4, -104.7), axis[1]);
+            Assert.Equal(new Wgs84Coordinate(41.9, -78.9), axis[axis.Count - 2]);
+            Assert.Equal(new Wgs84Coordinate(41.0, -70.0), axis[axis.Count - 1]);
             Assert.Equal(13, axis.Count);
         }
 
@@ -60,7 +60,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
             Turbulence turbulence = result.Value.Turbulences.Single(t => t.Id == TurbulenceFeatureId);
             Assert.Equal(2, turbulence.Areas.Count);
             Assert.Same(turbulence.Areas[0], turbulence.Area);
-            Assert.Equal(new GeoCoordinate(10.0, 10.0), Assert.IsType<GeoPolygon>(turbulence.Areas[1]).ExteriorRing[0]);
+            Assert.Equal(new Wgs84Coordinate(10.0, 10.0), Assert.IsType<GeoPolygon>(turbulence.Areas[1]).ExteriorRing[0]);
 
             using JsonDocument json = JsonDocument.Parse(IwxxmGeoJsonExporter.ToGeoJson(result.Value).Value);
             JsonElement feature = json.RootElement.GetProperty("features").EnumerateArray()
@@ -81,8 +81,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
 
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             GeoPolygon area = Assert.IsType<GeoPolygon>(result.Value.Turbulences.Single(t => t.Id == TurbulenceFeatureId).Area);
-            IReadOnlyList<GeoCoordinate> hole = Assert.Single(area.InteriorRings);
-            Assert.Equal(new GeoCoordinate(48.0, -80.0), hole[0]);
+            IReadOnlyList<Wgs84Coordinate> hole = Assert.Single(area.InteriorRings);
+            Assert.Equal(new Wgs84Coordinate(48.0, -80.0), hole[0]);
 
             using JsonDocument json = JsonDocument.Parse(IwxxmGeoJsonExporter.ToGeoJson(result.Value).Value);
             JsonElement rings = json.RootElement.GetProperty("features").EnumerateArray()

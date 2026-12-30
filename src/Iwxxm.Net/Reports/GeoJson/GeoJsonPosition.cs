@@ -26,11 +26,11 @@ namespace Iwxxm.Net.Reports
         public double Lat { get; }
 
         /// <summary>The position of a domain coordinate.</summary>
-        internal static GeoJsonPosition From(GeoCoordinate coordinate) => new GeoJsonPosition(coordinate.Lon, coordinate.Lat);
+        internal static GeoJsonPosition From(Wgs84Coordinate coordinate) => new GeoJsonPosition(coordinate.Lon, coordinate.Lat);
 
-        /// <summary>Rounds a computed position to the <see cref="GeoCoordinate.Precision"/> grid used by the Domain.</summary>
+        /// <summary>Rounds a computed position to the <see cref="Wgs84Coordinate.Precision"/> grid used by the Domain.</summary>
         internal static GeoJsonPosition Computed(double lon, double lat) =>
-            new GeoJsonPosition(GeoCoordinate.Quantize(lon), GeoCoordinate.Quantize(lat));
+            new GeoJsonPosition(Wgs84Coordinate.Quantize(lon), Wgs84Coordinate.Quantize(lat));
 
         /// <inheritdoc />
         public bool Equals(GeoJsonPosition other) => Lon.Equals(other.Lon) && Lat.Equals(other.Lat);

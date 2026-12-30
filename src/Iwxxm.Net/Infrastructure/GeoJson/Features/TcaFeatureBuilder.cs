@@ -12,7 +12,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Features
             List<GeoJsonFeature> features)
         {
             ReportHeader header = ReportHeader.Of(tca, bulletinId);
-            var trackCoordinates = new List<GeoCoordinate>();
+            var trackCoordinates = new List<Wgs84Coordinate>();
 
             if (tca.Observation != null)
             {

@@ -28,8 +28,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
             return lon == -180.0 && x > 0 ? 180.0 : lon;
         }
 
-        private static IEnumerable<GeoCoordinate> Coordinates((double Lat, double X)[] ring) =>
-            ring.Select(v => new GeoCoordinate(v.Lat, Wrap(v.X)));
+        private static IEnumerable<Wgs84Coordinate> Coordinates((double Lat, double X)[] ring) =>
+            ring.Select(v => new Wgs84Coordinate(v.Lat, Wrap(v.X)));
 
         private static GeoPolygon Polygon((double Lat, double X)[] exterior, params (double Lat, double X)[][] holes)
         {
@@ -341,8 +341,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
             var crossing = new[] { (80.0, 170.0), (80.0, -170.0), (85.0, -170.0), (85.0, 170.0), (80.0, 170.0) };
             var inside = new[] { (80.0, 10.0), (80.0, 40.0), (85.0, 40.0), (85.0, 10.0), (80.0, 10.0) };
             var result = GeoPolygon.Create(
-                exterior.Select(v => new GeoCoordinate(v.Item1, v.Item2)),
-                new[] { crossing, inside }.Select(h => h.Select(v => new GeoCoordinate(v.Item1, v.Item2))));
+                exterior.Select(v => new Wgs84Coordinate(v.Item1, v.Item2)),
+                new[] { crossing, inside }.Select(h => h.Select(v => new Wgs84Coordinate(v.Item1, v.Item2))));
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
 
             using (JsonDocument json = ExportArea(result.Value))
@@ -697,8 +697,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
         {
             var tca = Tca.Create(
                 "t1", T0, ReportStatus.Normal, PermissibleUsage.Operational, "RJTD",
-                observation: new TropicalCycloneTrackPoint(T0, new GeoCoordinate(points[0].Lat, points[0].Lon), null),
-                forecasts: points.Skip(1).Select((p, i) => new TropicalCycloneTrackPoint(T0.AddHours(6 * (i + 1)), new GeoCoordinate(p.Lat, p.Lon), null)).ToArray()).Value;
+                observation: new TropicalCycloneTrackPoint(T0, new Wgs84Coordinate(points[0].Lat, points[0].Lon), null),
+                forecasts: points.Skip(1).Select((p, i) => new TropicalCycloneTrackPoint(T0.AddHours(6 * (i + 1)), new Wgs84Coordinate(p.Lat, p.Lon), null)).ToArray()).Value;
 
             using (JsonDocument json = Export(tca))
             {

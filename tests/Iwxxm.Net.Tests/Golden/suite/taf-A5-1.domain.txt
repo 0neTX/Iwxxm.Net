@@ -1,7 +1,7 @@
 Taf {
   AerodromeDesignator = "YUDO"
   AerodromeName = "DONLON/INTERNATIONAL"
-  AerodromePosition = GeoCoordinate {
+  AerodromePosition = Wgs84Coordinate {
     Lat = 12.34
     Lon = -12.34
   }

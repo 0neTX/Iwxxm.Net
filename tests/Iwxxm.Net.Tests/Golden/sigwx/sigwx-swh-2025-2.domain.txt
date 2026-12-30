@@ -4,23 +4,23 @@ Sigwx {
     Cloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43
             Lon = -9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 46.5
             Lon = -9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 46.5
             Lon = -1.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43
             Lon = -1.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43
             Lon = -9
           }
@@ -30,23 +30,23 @@ Sigwx {
       Areas = [
         GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 43
               Lon = -9
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 46.5
               Lon = -9
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 46.5
               Lon = -1.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 43
               Lon = -1.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 43
               Lon = -9
             }
@@ -101,19 +101,19 @@ Sigwx {
   JetStreams = [
     JetStream {
       AxisTrajectory = [
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 48.5
           Lon = -35
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 50.25
           Lon = -20.5
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 51.8
           Lon = -10
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 52.1
           Lon = 2.3
         }
@@ -146,7 +146,7 @@ Sigwx {
             UnitOfMeasure = "FL"
             Value = 360
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 50.25
             Lon = -20.5
           }
@@ -236,7 +236,7 @@ Sigwx {
             UnitOfMeasure = "FL"
             Value = 450
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 40.41
             Lon = -3.7
           }
@@ -267,7 +267,7 @@ Sigwx {
       IavceiNumber = "211060"
       Id = "volcano-etna-01"
       Name = "ETNA"
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = 37.73
         Lon = 15
       }

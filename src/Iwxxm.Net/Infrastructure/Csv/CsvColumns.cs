@@ -135,7 +135,7 @@ namespace Iwxxm.Net.Infrastructure.Csv
             return row;
         }
 
-        public void SetPoint(GeoCoordinate point, bool includeWkt)
+        public void SetPoint(Wgs84Coordinate point, bool includeWkt)
         {
             SetNumeric(CsvColumns.Lat, point.Lat);
             SetNumeric(CsvColumns.Lon, point.Lon);
@@ -143,7 +143,7 @@ namespace Iwxxm.Net.Infrastructure.Csv
                 SetText(CsvColumns.GeometryWkt, WktGeometryFormatter.Format(GeoJsonGeometryFactory.Point(point)));
         }
 
-        public void SetLineString(IReadOnlyList<GeoCoordinate> coordinates, bool includeWkt)
+        public void SetLineString(IReadOnlyList<Wgs84Coordinate> coordinates, bool includeWkt)
         {
             if (includeWkt && coordinates.Count > 0)
                 SetText(CsvColumns.GeometryWkt, WktGeometryFormatter.Format(GeoJsonGeometryFactory.LineString(coordinates)));

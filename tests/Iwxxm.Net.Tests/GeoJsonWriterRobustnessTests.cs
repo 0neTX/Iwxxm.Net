@@ -62,8 +62,8 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void DegenerateHole_IsRejected()
         {
-            var exterior = new[] { new GeoCoordinate(0, 0), new GeoCoordinate(0, 10), new GeoCoordinate(10, 10), new GeoCoordinate(0, 0) };
-            var hole = new[] { new GeoCoordinate(1, 1), new GeoCoordinate(1, 2), new GeoCoordinate(1, 1) };
+            var exterior = new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(0, 10), new Wgs84Coordinate(10, 10), new Wgs84Coordinate(0, 0) };
+            var hole = new[] { new Wgs84Coordinate(1, 1), new Wgs84Coordinate(1, 2), new Wgs84Coordinate(1, 1) };
 
             Result<GeoPolygon> result = GeoPolygon.Create(exterior, new[] { hole });
 

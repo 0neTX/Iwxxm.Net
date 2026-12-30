@@ -47,14 +47,14 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
         /// Parses a <c>gml:posList</c> (<see cref="DirectPositionListType"/>) with the CRS metadata of the list itself or,
         /// when absent there, inherited from the enclosing geometry (<paramref name="inherited"/>); see <see cref="GmlCrs"/>.
         /// </summary>
-        public static Result<List<GeoCoordinate>> ParsePosList(
+        public static Result<List<Wgs84Coordinate>> ParsePosList(
             DirectPositionListType? posListDto,
             string contextLocation,
             SrsAttributes inherited)
         {
             if (posListDto == null || string.IsNullOrWhiteSpace(posListDto.Value))
             {
-                return Result<List<GeoCoordinate>>.Failure(
+                return Result<List<Wgs84Coordinate>>.Failure(
                     "GML-POSLIST-EMPTY",
                     $"Element <gml:posList> at '{contextLocation}' is empty or missing.",
                     ErrorCategory.DomainMapping,
@@ -65,26 +65,26 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             SrsAttributes attributes = inherited.Override(SrsAttributes.From(posListDto.SrsName, posListDto.AxisLabels, posListDto.SrsDimensionSpecified, posListDto.SrsDimension));
             GmlCrs? crs = attributes.Resolve(contextLocation, errors);
             if (!crs.HasValue)
-                return Result<List<GeoCoordinate>>.Failure(errors);
+                return Result<List<Wgs84Coordinate>>.Failure(errors);
 
-            Result<IReadOnlyList<GeoCoordinate>> parsed = GmlCoordinateTokenizer.ParsePosList(posListDto.Value, crs.Value, contextLocation);
+            Result<IReadOnlyList<Wgs84Coordinate>> parsed = GmlCoordinateTokenizer.ParsePosList(posListDto.Value, crs.Value, contextLocation);
             if (parsed.IsFailure)
             {
-                return Result<List<GeoCoordinate>>.Failure(parsed.Errors);
+                return Result<List<Wgs84Coordinate>>.Failure(parsed.Errors);
             }
 
-            return Result<List<GeoCoordinate>>.Success(parsed.Value as List<GeoCoordinate> ?? new List<GeoCoordinate>(parsed.Value));
+            return Result<List<Wgs84Coordinate>>.Success(parsed.Value as List<Wgs84Coordinate> ?? new List<Wgs84Coordinate>(parsed.Value));
         }
 
         /// <summary>
         /// Extracts a single geographic coordinate from a <c>&lt;gml:Point&gt;/&lt;gml:pos&gt;</c>
         /// or <c>&lt;iwxxm:ElevatedPoint&gt;/&lt;gml:pos&gt;</c> node, with the axis order of its CRS metadata.
         /// </summary>
-        public static Result<GeoCoordinate> ParsePoint(PointType? pointDto, string contextLocation)
+        public static Result<Wgs84Coordinate> ParsePoint(PointType? pointDto, string contextLocation)
         {
             if (pointDto?.Pos == null || string.IsNullOrWhiteSpace(pointDto.Pos.Value))
             {
-                return Result<GeoCoordinate>.Failure(
+                return Result<Wgs84Coordinate>.Failure(
                     "GML-POINT-EMPTY",
                     $"Element <gml:Point>/<gml:pos> at '{contextLocation}' is empty or missing.",
                     ErrorCategory.DomainMapping,
@@ -96,23 +96,23 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             return ParsePosition(pointDto.Pos.Value, attributes, contextLocation);
         }
 
-        private static Result<GeoCoordinate> ParsePosition(string? posText, SrsAttributes attributes, string contextLocation)
+        private static Result<Wgs84Coordinate> ParsePosition(string? posText, SrsAttributes attributes, string contextLocation)
         {
             var errors = new List<ValidationError>();
             GmlCrs? crs = attributes.Resolve(contextLocation, errors);
             return crs.HasValue
                 ? GmlCoordinateTokenizer.ParseSinglePoint(posText, crs.Value, contextLocation)
-                : Result<GeoCoordinate>.Failure(errors);
+                : Result<Wgs84Coordinate>.Failure(errors);
         }
 
-        public static Result<List<GeoCoordinate>> ReadCurveCoordinates(CurveType? curve, string context) =>
+        public static Result<List<Wgs84Coordinate>> ReadCurveCoordinates(CurveType? curve, string context) =>
             ReadCurveCoordinates(curve, context, SrsAttributes.None);
 
-        public static Result<List<GeoCoordinate>> ReadCurveCoordinates(CurveType? curve, string context, SrsAttributes inherited)
+        public static Result<List<Wgs84Coordinate>> ReadCurveCoordinates(CurveType? curve, string context, SrsAttributes inherited)
         {
             if (curve?.Segments == null)
             {
-                return Result<List<GeoCoordinate>>.Failure(
+                return Result<List<Wgs84Coordinate>>.Failure(
                     "ACL-CURVE-NO-SEGMENTS",
                     $"Curve at '{context}' does not contain any <gml:segments>.",
                     ErrorCategory.DomainMapping,
@@ -120,12 +120,12 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             }
 
             SrsAttributes curveAttributes = inherited.Override(SrsAttributes.From(curve.SrsName, curve.AxisLabels, curve.SrsDimensionSpecified, curve.SrsDimension));
-            var points = new List<GeoCoordinate>();
+            var points = new List<Wgs84Coordinate>();
 
             // gml:segments is an ordered sequence: segments are concatenated in document order, whatever their type.
             foreach (AbstractCurveSegmentType segment in curve.Segments.Items)
             {
-                Result<List<GeoCoordinate>> res;
+                Result<List<Wgs84Coordinate>> res;
                 switch (segment)
                 {
                     case LineStringSegmentType line:
@@ -135,7 +135,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
                         res = ParsePosList(spline.PosList, $"{context}/CubicSpline", curveAttributes);
                         break;
                     default:
-                        return Result<List<GeoCoordinate>>.Failure(
+                        return Result<List<Wgs84Coordinate>>.Failure(
                             Xml.MappingErrors.UnsupportedSegmentCode,
                             $"Curve at '{context}' contains a '{segment.GetType().Name}' segment, which is not a sequence of positions; it is not approximated.",
                             ErrorCategory.DomainMapping,
@@ -148,14 +148,14 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
 
             if (points.Count == 0)
             {
-                return Result<List<GeoCoordinate>>.Failure(
+                return Result<List<Wgs84Coordinate>>.Failure(
                     "ACL-CURVE-EMPTY",
                     $"Curve at '{context}' contains no LineStringSegment or CubicSpline coordinates.",
                     ErrorCategory.DomainMapping,
                     context);
             }
 
-            return Result<List<GeoCoordinate>>.Success(points);
+            return Result<List<Wgs84Coordinate>>.Success(points);
         }
 
         /// <summary>
@@ -199,14 +199,14 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             if (interiors.Count == 0)
                 return ReadSurface(exteriorRing, context, inherited);
 
-            Result<List<GeoCoordinate>> exterior = ReadRingCoordinates(exteriorRing, context, inherited);
+            Result<List<Wgs84Coordinate>> exterior = ReadRingCoordinates(exteriorRing, context, inherited);
             if (exterior.IsFailure)
                 return Result<GeoSurface>.Failure(exterior.Errors);
 
-            var holes = new List<IEnumerable<GeoCoordinate>>(interiors.Count);
+            var holes = new List<IEnumerable<Wgs84Coordinate>>(interiors.Count);
             for (int h = 0; h < interiors.Count; h++)
             {
-                Result<List<GeoCoordinate>> hole = ReadRingCoordinates(interiors[h], $"{context}/interior[{h + 1}]", inherited);
+                Result<List<Wgs84Coordinate>> hole = ReadRingCoordinates(interiors[h], $"{context}/interior[{h + 1}]", inherited);
                 if (hole.IsFailure)
                     return Result<GeoSurface>.Failure(hole.Errors);
                 holes.Add(hole.Value);
@@ -235,7 +235,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
                     : Result<GeoSurface>.Failure(circleResult.Errors);
             }
 
-            Result<List<GeoCoordinate>> ring = ReadRingCoordinates(exterior, context, inherited);
+            Result<List<Wgs84Coordinate>> ring = ReadRingCoordinates(exterior, context, inherited);
             if (ring.IsFailure)
                 return Result<GeoSurface>.Failure(ring.Errors);
 
@@ -260,7 +260,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             SrsAttributes posAttributes = circle.Pos == null
                 ? inherited
                 : inherited.Override(SrsAttributes.From(circle.Pos.SrsName, circle.Pos.AxisLabels, circle.Pos.SrsDimensionSpecified, circle.Pos.SrsDimension));
-            Result<GeoCoordinate> centre = ParsePosition(circle.Pos?.Value, posAttributes, context);
+            Result<Wgs84Coordinate> centre = ParsePosition(circle.Pos?.Value, posAttributes, context);
             if (centre.IsFailure)
                 return Result<GeoCircle>.Failure(centre.Errors);
 
@@ -283,7 +283,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
             return GeoCircle.Create(centre.Value, radius.Value, context);
         }
 
-        public static Result<List<GeoCoordinate>> ReadRingCoordinates(
+        public static Result<List<Wgs84Coordinate>> ReadRingCoordinates(
             AbstractRingPropertyType? exterior,
             string context,
             SrsAttributes inherited)
@@ -295,26 +295,26 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Wafs
 
             if (exterior?.Ring?.CurveMembers != null && exterior.Ring.CurveMembers.Count > 0)
             {
-                var coords = new List<GeoCoordinate>();
+                var coords = new List<Wgs84Coordinate>();
                 foreach (GmlCurvePropertyType curveMember in exterior.Ring.CurveMembers)
                 {
                     var curveRes = ReadCurveCoordinates(curveMember.Curve, $"{context}/Ring/curveMember", inherited);
                     if (curveRes.IsFailure) return curveRes;
                     AppendDeduplicatedCoordinates(coords, curveRes.Value);
                 }
-                return Result<List<GeoCoordinate>>.Success(coords);
+                return Result<List<Wgs84Coordinate>>.Success(coords);
             }
 
-            return Result<List<GeoCoordinate>>.Failure(
+            return Result<List<Wgs84Coordinate>>.Failure(
                 "ACL-RING-EMPTY",
                 $"Polygon exterior ring at '{context}' is missing <gml:LinearRing> or <gml:Ring>.",
                 ErrorCategory.DomainMapping,
                 context);
         }
 
-        private static void AppendDeduplicatedCoordinates(List<GeoCoordinate> target, List<GeoCoordinate> source)
+        private static void AppendDeduplicatedCoordinates(List<Wgs84Coordinate> target, List<Wgs84Coordinate> source)
         {
-            foreach (GeoCoordinate pt in source)
+            foreach (Wgs84Coordinate pt in source)
             {
                 if (target.Count == 0 || target[target.Count - 1] != pt)
                 {

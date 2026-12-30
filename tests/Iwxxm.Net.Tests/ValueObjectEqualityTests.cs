@@ -120,11 +120,11 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void JetStream_ComparesItsCorePoints()
         {
-            var location = new GeoCoordinate(10, 20);
+            var location = new Wgs84Coordinate(10, 20);
             VerticalLimit level = VerticalLimit.Create(350, VerticalUnit.FlightLevel, VerticalReference.Std).Value;
             var point = new JetStreamCorePoint(location, level, new Speed(120, SpeedUnit.Knots));
             var otherPoint = new JetStreamCorePoint(location, level, new Speed(130, SpeedUnit.Knots));
-            var axis = new[] { new GeoCoordinate(10, 20), new GeoCoordinate(11, 21) };
+            var axis = new[] { new Wgs84Coordinate(10, 20), new Wgs84Coordinate(11, 21) };
 
             JetStream With(JetStreamCorePoint p) => JetStream.Create("jet", axis, level, new Speed(120, SpeedUnit.Knots), new[] { p }).Value;
 
@@ -182,20 +182,20 @@ namespace Iwxxm.Net.Tests
         private static Speed? MaybeSpeed(Random r) =>
             r.Next(3) == 0 ? (Speed?)null : new Speed(r.Next(0, 150), r.Next(2) == 0 ? SpeedUnit.Knots : SpeedUnit.MetersPerSecond);
 
-        private static GeoCoordinate Coordinate(Random r) =>
-            new GeoCoordinate(Math.Round((r.NextDouble() * 160) - 80, 4), Math.Round((r.NextDouble() * 340) - 170, 4));
+        private static Wgs84Coordinate Coordinate(Random r) =>
+            new Wgs84Coordinate(Math.Round((r.NextDouble() * 160) - 80, 4), Math.Round((r.NextDouble() * 340) - 170, 4));
 
         private static VerticalLimit Limit(Random r) =>
             VerticalLimit.Create(r.Next(0, 450), VerticalUnit.FlightLevel, VerticalReference.Std).Value;
 
         private static GeoPolygon Polygon(Random r)
         {
-            GeoCoordinate start = Coordinate(r);
-            var ring = new List<GeoCoordinate>
+            Wgs84Coordinate start = Coordinate(r);
+            var ring = new List<Wgs84Coordinate>
             {
                 start,
-                new GeoCoordinate(start.Lat, start.Lon + 1),
-                new GeoCoordinate(start.Lat + 1, start.Lon + 1),
+                new Wgs84Coordinate(start.Lat, start.Lon + 1),
+                new Wgs84Coordinate(start.Lat + 1, start.Lon + 1),
                 start
             };
             return GeoPolygon.Create(ring).Value;
@@ -282,7 +282,7 @@ namespace Iwxxm.Net.Tests
                 r.Next(3) == 0 ? (IntensityChange?)null : (r.Next(2) == 0 ? IntensityChange.Intensify : IntensityChange.NoChange),
                 MaybeDouble(r, 360),
                 MaybeSpeed(r),
-                r.Next(3) == 0 ? (GeoCoordinate?)null : Coordinate(r),
+                r.Next(3) == 0 ? (Wgs84Coordinate?)null : Coordinate(r),
                 r.Next(3) == 0 ? (TimeIndicator?)null : TimeIndicator.Observation,
                 r.Next(3) == 0 ? (DateTimeOffset?)null : Epoch.AddHours(r.Next(6)));
 

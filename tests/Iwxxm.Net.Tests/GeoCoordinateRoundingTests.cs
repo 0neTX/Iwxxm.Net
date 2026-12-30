@@ -5,7 +5,7 @@ using Xunit;
 namespace Iwxxm.Net.Tests
 {
     /// <summary>
-    /// Quantization of <see cref="GeoCoordinate"/> uses runtime-independent IEEE 754 arithmetic (not
+    /// Quantization of <see cref="Wgs84Coordinate"/> uses runtime-independent IEEE 754 arithmetic (not
     /// <c>Math.Round(double, int, MidpointRounding)</c>, whose midpoint behaviour differs between .NET Framework and .NET Core).
     /// </summary>
     public sealed class GeoCoordinateRoundingTests
@@ -25,7 +25,7 @@ namespace Iwxxm.Net.Tests
         [InlineData(-89.99999995, -90.0)]
         public void Latitude_IsRoundedHalfAwayFromZero(double input, double expected)
         {
-            Assert.Equal(expected, new GeoCoordinate(input, 0.0).Lat);
+            Assert.Equal(expected, new Wgs84Coordinate(input, 0.0).Lat);
         }
 
         [Theory]
@@ -35,20 +35,20 @@ namespace Iwxxm.Net.Tests
         [InlineData(-180.0, -180.0)]
         public void Longitude_BoundsAreStable(double input, double expected)
         {
-            Assert.Equal(expected, new GeoCoordinate(0.0, input).Lon);
+            Assert.Equal(expected, new Wgs84Coordinate(0.0, input).Lon);
         }
 
         [Fact]
         public void Bounds_AreAccepted_AndNeverExceeded()
         {
-            var max = new GeoCoordinate(90.0, 180.0);
-            var min = new GeoCoordinate(-90.0, -180.0);
+            var max = new Wgs84Coordinate(90.0, 180.0);
+            var min = new Wgs84Coordinate(-90.0, -180.0);
 
             Assert.Equal(90.0, max.Lat);
             Assert.Equal(180.0, max.Lon);
             Assert.Equal(-90.0, min.Lat);
             Assert.Equal(-180.0, min.Lon);
-            Assert.True(new GeoCoordinate(90.0 - double.Epsilon, 0).Lat <= 90.0);
+            Assert.True(new Wgs84Coordinate(90.0 - double.Epsilon, 0).Lat <= 90.0);
         }
 
         [Theory]
@@ -57,8 +57,8 @@ namespace Iwxxm.Net.Tests
         [InlineData(0.00000004)]
         public void NegativeZero_IsNormalized_AndEqualsPositiveZero(double input)
         {
-            var coordinate = new GeoCoordinate(input, input);
-            var zero = new GeoCoordinate(0.0, 0.0);
+            var coordinate = new Wgs84Coordinate(input, input);
+            var zero = new Wgs84Coordinate(0.0, 0.0);
 
             Assert.False(IsNegative(coordinate.Lat));
             Assert.False(IsNegative(coordinate.Lon));
@@ -86,9 +86,9 @@ namespace Iwxxm.Net.Tests
                     lon = Math.Min(lon, 180.0);
                 }
 
-                var a = new GeoCoordinate(lat, lon);
-                var again = new GeoCoordinate(a.Lat, a.Lon);
-                var mirrored = new GeoCoordinate(-lat, -lon);
+                var a = new Wgs84Coordinate(lat, lon);
+                var again = new Wgs84Coordinate(a.Lat, a.Lon);
+                var mirrored = new Wgs84Coordinate(-lat, -lon);
 
                 Assert.Equal(a, again);
                 Assert.Equal(a.GetHashCode(), again.GetHashCode());

@@ -16,7 +16,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
         private static readonly VerticalLimit Fl350 = VerticalLimit.Create(350, VerticalUnit.FlightLevel, VerticalReference.Std).Value;
 
         private static GeoPolygon Polygon() =>
-            GeoPolygon.Create(new[] { new GeoCoordinate(0, 0), new GeoCoordinate(0, 10), new GeoCoordinate(10, 10), new GeoCoordinate(0, 0) }).Value;
+            GeoPolygon.Create(new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(0, 10), new Wgs84Coordinate(10, 10), new Wgs84Coordinate(0, 0) }).Value;
 
         private static Sigwx SigwxWith(Tropopause tropopause) =>
             Sigwx.Create(
@@ -86,8 +86,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
         {
             var spots = new[]
             {
-                new TropopauseSpotHeight(new GeoCoordinate(1, 2), Fl350),
-                new TropopauseSpotHeight(new GeoCoordinate(3, 4), VerticalLimit.Create(380, VerticalUnit.FlightLevel, VerticalReference.Std).Value),
+                new TropopauseSpotHeight(new Wgs84Coordinate(1, 2), Fl350),
+                new TropopauseSpotHeight(new Wgs84Coordinate(3, 4), VerticalLimit.Create(380, VerticalUnit.FlightLevel, VerticalReference.Std).Value),
             };
             Sigwx sigwx = SigwxWith(Tropopause.Create("t2", "SPOT", spots).Value);
 

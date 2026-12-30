@@ -10,7 +10,7 @@ Sigmet {
     IavceiNumber = null
     Id = "uuid.8c2bf282-1268-4066-bfc9-a56f7ae999f5"
     Name = "MT ASHVAL"
-    Position = GeoCoordinate {
+    Position = Wgs84Coordinate {
       Lat = 43.25
       Lon = 21.25
     }
@@ -20,27 +20,27 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.25
             Lon = 21.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42.5
             Lon = 21.75
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42.75
             Lon = 22.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.5
             Lon = 22.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.75
             Lon = 21.75
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.25
             Lon = 21.25
           }
@@ -84,23 +84,23 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42
             Lon = 21.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 41.5
             Lon = 21.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 41.75
             Lon = 22
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42.28
             Lon = 21.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42
             Lon = 21.25
           }
@@ -148,23 +148,23 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.5
             Lon = 22.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42.5
             Lon = 22
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 41.75
             Lon = 23.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.25
             Lon = 23.75
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 43.5
             Lon = 22.25
           }
@@ -184,23 +184,23 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42
             Lon = 21.75
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 41.5
             Lon = 21.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 41
             Lon = 22.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 41.75
             Lon = 22.25
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 42
             Lon = 21.75
           }

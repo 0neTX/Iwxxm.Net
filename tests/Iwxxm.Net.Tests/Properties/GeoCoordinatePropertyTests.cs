@@ -6,7 +6,7 @@ using Xunit;
 namespace Iwxxm.Net.Tests.Properties
 {
     /// <summary>
-    /// Properties of the <see cref="GeoCoordinate"/> value object: latitude and longitude are quantized once, at construction,
+    /// Properties of the <see cref="Wgs84Coordinate"/> value object: latitude and longitude are quantized once, at construction,
     /// to 1e-7 degrees (half away from zero, negative zero normalized) and equality compares the stored values exactly.
     /// Precondition of every property except the rejection one: lat in [-90, 90] and lon in [-180, 180] (the domain of the
     /// constructor), drawn by <see cref="DomainGenerators"/> with edge values (0, -0, poles, antimeridian, rounding midpoints).
@@ -14,7 +14,7 @@ namespace Iwxxm.Net.Tests.Properties
     public sealed class GeoCoordinatePropertyTests
     {
         // Quantization moves a value by at most half a step (5e-8); the factor absorbs the representation error of value / 1e7.
-        private const double MaxQuantizationError = (GeoCoordinate.Precision / 2.0) * (1.0 + 1e-6);
+        private const double MaxQuantizationError = (Wgs84Coordinate.Precision / 2.0) * (1.0 + 1e-6);
 
         private static readonly Gen<(double Lat, double Lon)> Coordinates = Gen.Select(DomainGenerators.Latitude, DomainGenerators.Longitude);
 
@@ -26,17 +26,17 @@ namespace Iwxxm.Net.Tests.Properties
             // quantize(quantize(x)) == quantize(x), bit for bit, both on the raw quantizer and by rebuilding the value object.
             PropertySettings.Run(Coordinates, PropertySettings.GeoCoordinateSeed, c =>
             {
-                double lat = GeoCoordinate.Quantize(c.Lat);
-                double lon = GeoCoordinate.Quantize(c.Lon);
-                Assert.True(SameBits(lat, GeoCoordinate.Quantize(lat)), "latitude quantizer is not idempotent");
-                Assert.True(SameBits(lon, GeoCoordinate.Quantize(lon)), "longitude quantizer is not idempotent");
+                double lat = Wgs84Coordinate.Quantize(c.Lat);
+                double lon = Wgs84Coordinate.Quantize(c.Lon);
+                Assert.True(SameBits(lat, Wgs84Coordinate.Quantize(lat)), "latitude quantizer is not idempotent");
+                Assert.True(SameBits(lon, Wgs84Coordinate.Quantize(lon)), "longitude quantizer is not idempotent");
 
-                var once = new GeoCoordinate(c.Lat, c.Lon);
-                var twice = new GeoCoordinate(once.Lat, once.Lon);
+                var once = new Wgs84Coordinate(c.Lat, c.Lon);
+                var twice = new Wgs84Coordinate(once.Lat, once.Lon);
                 Assert.True(SameBits(once.Lat, twice.Lat) && SameBits(once.Lon, twice.Lon), "re-constructing a coordinate changed it");
                 Assert.Equal(once, twice);
 
-                Result<GeoCoordinate> created = GeoCoordinate.Create(c.Lat, c.Lon);
+                Result<Wgs84Coordinate> created = Wgs84Coordinate.Create(c.Lat, c.Lon);
                 Assert.True(created.IsSuccess);
                 Assert.Equal(once, created.Value);
             });
@@ -47,7 +47,7 @@ namespace Iwxxm.Net.Tests.Properties
         {
             PropertySettings.Run(Coordinates, PropertySettings.GeoCoordinateSeed, c =>
             {
-                var coordinate = new GeoCoordinate(c.Lat, c.Lon);
+                var coordinate = new Wgs84Coordinate(c.Lat, c.Lon);
 
                 Assert.True(!double.IsNaN(coordinate.Lat) && !double.IsInfinity(coordinate.Lat));
                 Assert.True(!double.IsNaN(coordinate.Lon) && !double.IsInfinity(coordinate.Lon));
@@ -68,12 +68,12 @@ namespace Iwxxm.Net.Tests.Properties
             // Half-away-from-zero rounding: quantize(-x) == -quantize(x); and a larger input never quantizes to a smaller value.
             PropertySettings.Run(Gen.Select(DomainGenerators.Longitude, DomainGenerators.Longitude), PropertySettings.GeoCoordinateSeed, p =>
             {
-                double qx = GeoCoordinate.Quantize(p.Item1);
-                Assert.Equal(-qx, GeoCoordinate.Quantize(-p.Item1));
+                double qx = Wgs84Coordinate.Quantize(p.Item1);
+                Assert.Equal(-qx, Wgs84Coordinate.Quantize(-p.Item1));
 
                 double lo = Math.Min(p.Item1, p.Item2);
                 double hi = Math.Max(p.Item1, p.Item2);
-                Assert.True(GeoCoordinate.Quantize(lo) <= GeoCoordinate.Quantize(hi), "quantization is not monotonic");
+                Assert.True(Wgs84Coordinate.Quantize(lo) <= Wgs84Coordinate.Quantize(hi), "quantization is not monotonic");
             });
         }
 
@@ -93,8 +93,8 @@ namespace Iwxxm.Net.Tests.Properties
 
             PropertySettings.Run(pairs, PropertySettings.GeoCoordinateSeed, t =>
             {
-                var a = new GeoCoordinate(t.Item1, t.Item2);
-                var b = new GeoCoordinate(t.Item3, t.Item4);
+                var a = new Wgs84Coordinate(t.Item1, t.Item2);
+                var b = new Wgs84Coordinate(t.Item3, t.Item4);
 
                 Assert.True(a.Equals(a), "equality is not reflexive");
                 Assert.Equal(a.Equals(b), b.Equals(a));
@@ -112,10 +112,10 @@ namespace Iwxxm.Net.Tests.Properties
             // -0 (and any value that rounds to zero) is the same coordinate component as +0.
             PropertySettings.Run(Gen.Select(DomainGenerators.Latitude, DomainGenerators.Longitude), PropertySettings.GeoCoordinateSeed, c =>
             {
-                var withNegativeZeroLat = new GeoCoordinate(-0.0, c.Item2);
-                var withPositiveZeroLat = new GeoCoordinate(0.0, c.Item2);
-                var withNegativeZeroLon = new GeoCoordinate(c.Item1, -0.0);
-                var withPositiveZeroLon = new GeoCoordinate(c.Item1, 0.0);
+                var withNegativeZeroLat = new Wgs84Coordinate(-0.0, c.Item2);
+                var withPositiveZeroLat = new Wgs84Coordinate(0.0, c.Item2);
+                var withNegativeZeroLon = new Wgs84Coordinate(c.Item1, -0.0);
+                var withPositiveZeroLon = new Wgs84Coordinate(c.Item1, 0.0);
 
                 Assert.Equal(withPositiveZeroLat, withNegativeZeroLat);
                 Assert.Equal(withPositiveZeroLat.GetHashCode(), withNegativeZeroLat.GetHashCode());
@@ -134,18 +134,18 @@ namespace Iwxxm.Net.Tests.Properties
 
             PropertySettings.Run(latitudeCases, PropertySettings.GeoCoordinateSeed, c =>
             {
-                var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => new GeoCoordinate(c.Invalid, c.Valid));
+                var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => new Wgs84Coordinate(c.Invalid, c.Valid));
                 Assert.Equal("lat", thrown.ParamName);
-                Result<GeoCoordinate> result = GeoCoordinate.Create(c.Invalid, c.Valid);
+                Result<Wgs84Coordinate> result = Wgs84Coordinate.Create(c.Invalid, c.Valid);
                 Assert.True(result.IsFailure);
                 Assert.Equal("GEO-INVALID-LAT", result.Errors[0].Code);
             });
 
             PropertySettings.Run(longitudeCases, PropertySettings.GeoCoordinateSeed, c =>
             {
-                var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => new GeoCoordinate(c.Valid, c.Invalid));
+                var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => new Wgs84Coordinate(c.Valid, c.Invalid));
                 Assert.Equal("lon", thrown.ParamName);
-                Result<GeoCoordinate> result = GeoCoordinate.Create(c.Valid, c.Invalid);
+                Result<Wgs84Coordinate> result = Wgs84Coordinate.Create(c.Valid, c.Invalid);
                 Assert.True(result.IsFailure);
                 Assert.Equal("GEO-INVALID-LON", result.Errors[0].Code);
             });

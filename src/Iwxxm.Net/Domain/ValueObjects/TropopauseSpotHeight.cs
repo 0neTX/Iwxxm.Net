@@ -8,14 +8,14 @@ namespace Iwxxm.Net.Reports
     public sealed class TropopauseSpotHeight : IEquatable<TropopauseSpotHeight>
     {
         /// <summary>Gets the position of the spot height.</summary>
-        public GeoCoordinate Location { get; }
+        public Wgs84Coordinate Location { get; }
         /// <summary>Tropopause level as reported (value, unit and vertical reference).</summary>
         public VerticalLimit Level { get; }
 
         /// <summary>Creates a tropopause spot height.</summary>
         /// <param name="location">The position of the spot height.</param>
         /// <param name="level">The tropopause level at that position as reported, with its unit and vertical reference.</param>
-        public TropopauseSpotHeight(GeoCoordinate location, VerticalLimit level)
+        public TropopauseSpotHeight(Wgs84Coordinate location, VerticalLimit level)
         {
             Location = location;
             Level = level;

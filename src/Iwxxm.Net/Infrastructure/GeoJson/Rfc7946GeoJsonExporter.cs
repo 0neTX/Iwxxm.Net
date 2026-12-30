@@ -10,7 +10,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson
 {
     /// <summary>
     /// Zero-dependency RFC 7946 GeoJSON exporter for every mapped document (IWXXM 2025-2 reports and COLLECT bulletins).
-    /// Translates Domain spatial primitives (<see cref="GeoCoordinate"/>, <see cref="GeoPolygon"/> with interior holes,
+    /// Translates Domain spatial primitives (<see cref="Wgs84Coordinate"/>, <see cref="GeoPolygon"/> with interior holes,
     /// <see cref="VerticalLimit"/>) into RFC 7946 <c>FeatureCollection</c> JSON with <c>[longitude, latitude]</c> axis order.
     /// </summary>
     /// <remarks>

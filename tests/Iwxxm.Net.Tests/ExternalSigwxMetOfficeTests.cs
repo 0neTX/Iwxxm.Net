@@ -278,7 +278,7 @@ namespace Iwxxm.Net.Tests
             Assert.Equal("uuid.00000000-0000-0000-0000-000000000574", jet.Id);
             Assert.Equal(new Speed(195, SpeedUnit.Knots), jet.MaxWindSpeed);
             Assert.Equal(VerticalLimit.Create(360, VerticalUnit.FlightLevel, VerticalReference.Msl).Value, jet.CoreLevel);
-            Assert.Equal(new GeoCoordinate(-17.75, 49.0), jet.AxisTrajectory[0]); // "Lat Long" order in the source
+            Assert.Equal(new Wgs84Coordinate(-17.75, 49.0), jet.AxisTrajectory[0]); // "Lat Long" order in the source
 
             // Every mapped coordinate is a valid WGS 84 position.
             foreach (Sigwx report in Repaired.Value.Value.Reports)
