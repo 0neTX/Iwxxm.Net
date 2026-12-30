@@ -33,10 +33,10 @@ namespace Iwxxm.Net.Infrastructure.Mapping
         private const int MaxFastPathDigits = 15;
 
         /// <summary>
-        /// Parses a whitespace-delimited GML coordinate list into a list of <see cref="GeoCoordinate"/> instances
+        /// Parses a whitespace-delimited GML coordinate list into a list of <see cref="Wgs84Coordinate"/> instances
         /// without allocating an intermediate <c>string[]</c> array.
         /// </summary>
-        public static Result<IReadOnlyList<GeoCoordinate>> ParsePosList(
+        public static Result<IReadOnlyList<Wgs84Coordinate>> ParsePosList(
             string? posListText,
             int srsDimension,
             string? contextLocation) =>
@@ -46,10 +46,10 @@ namespace Iwxxm.Net.Infrastructure.Mapping
         /// Parses a coordinate list using the axis order and dimension of <paramref name="crs"/>: a <c>"Long Lat"</c>
         /// sequence is swapped into Domain (latitude, longitude) coordinates; the third coordinate of a 3-D position is ignored.
         /// </summary>
-        public static Result<IReadOnlyList<GeoCoordinate>> ParsePosList(string? posListText, GmlCrs crs, string? contextLocation) =>
+        public static Result<IReadOnlyList<Wgs84Coordinate>> ParsePosList(string? posListText, GmlCrs crs, string? contextLocation) =>
             ParsePosList(posListText, crs.Dimension, crs.IsLongitudeFirst, contextLocation);
 
-        private static Result<IReadOnlyList<GeoCoordinate>> ParsePosList(
+        private static Result<IReadOnlyList<Wgs84Coordinate>> ParsePosList(
             string? posListText,
             int srsDimension,
             bool longitudeFirst,
@@ -57,7 +57,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
         {
             if (string.IsNullOrWhiteSpace(posListText))
             {
-                return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                     "GML-EMPTY-POSLIST",
                     "The GML posList or pos element contains no coordinate values.",
                     ErrorCategory.DomainMapping,
@@ -66,7 +66,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
 
             if (srsDimension != 2 && srsDimension != 3)
             {
-                return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                     "GML-UNSUPPORTED-SRSDIM",
                     $"Unsupported srsDimension '{srsDimension}'. Expected 2 (lat/lon) or 3 (lat/lon/alt).",
                     ErrorCategory.DomainMapping,
@@ -75,7 +75,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
 
             string text = posListText!;
             int estimatedPairs = Math.Max(4, text.Length / 14);
-            var coordinates = new List<GeoCoordinate>(estimatedPairs);
+            var coordinates = new List<Wgs84Coordinate>(estimatedPairs);
 
             int index = 0;
             int length = text.Length;
@@ -85,7 +85,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
             {
                 if (!TryReadNextDouble(text, ref index, length, out double lat))
                 {
-                    return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                    return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                         "GML-INVALID-COORD-NUMBER",
                         $"Invalid numeric latitude token at index {tokenIndex} in GML coordinate sequence.",
                         ErrorCategory.DomainMapping,
@@ -95,7 +95,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
 
                 if (!SkipWhitespace(text, ref index, length))
                 {
-                    return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                    return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                         "GML-UNBALANCED-POSLIST",
                         $"The GML coordinate sequence has {tokenIndex} numbers, which is not a multiple of srsDimension ({srsDimension}).",
                         ErrorCategory.DomainMapping,
@@ -104,7 +104,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
 
                 if (!TryReadNextDouble(text, ref index, length, out double lon))
                 {
-                    return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                    return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                         "GML-INVALID-COORD-NUMBER",
                         $"Invalid numeric longitude token at index {tokenIndex} in GML coordinate sequence.",
                         ErrorCategory.DomainMapping,
@@ -116,7 +116,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
                 {
                     if (!SkipWhitespace(text, ref index, length))
                     {
-                        return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                        return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                             "GML-UNBALANCED-POSLIST",
                             $"The GML coordinate sequence has {tokenIndex} numbers, which is not a multiple of srsDimension ({srsDimension}).",
                             ErrorCategory.DomainMapping,
@@ -125,7 +125,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
 
                     if (!TryReadNextDouble(text, ref index, length, out _))
                     {
-                        return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                        return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                             "GML-INVALID-COORD-NUMBER",
                             $"Invalid numeric elevation token at index {tokenIndex} in GML coordinate sequence.",
                             ErrorCategory.DomainMapping,
@@ -134,12 +134,12 @@ namespace Iwxxm.Net.Infrastructure.Mapping
                     tokenIndex++;
                 }
 
-                Result<GeoCoordinate> coordResult = longitudeFirst
-                    ? GeoCoordinate.Create(lon, lat, contextLocation)
-                    : GeoCoordinate.Create(lat, lon, contextLocation);
+                Result<Wgs84Coordinate> coordResult = longitudeFirst
+                    ? Wgs84Coordinate.Create(lon, lat, contextLocation)
+                    : Wgs84Coordinate.Create(lat, lon, contextLocation);
                 if (coordResult.IsFailure)
                 {
-                    return Result<IReadOnlyList<GeoCoordinate>>.Failure(coordResult.Errors);
+                    return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(coordResult.Errors);
                 }
 
                 coordinates.Add(coordResult.Value);
@@ -147,35 +147,35 @@ namespace Iwxxm.Net.Infrastructure.Mapping
 
             if (coordinates.Count == 0)
             {
-                return Result<IReadOnlyList<GeoCoordinate>>.Failure(
+                return Result<IReadOnlyList<Wgs84Coordinate>>.Failure(
                     "GML-EMPTY-POSLIST",
                     "The GML posList or pos element contains no coordinate values.",
                     ErrorCategory.DomainMapping,
                     contextLocation);
             }
 
-            return Result<IReadOnlyList<GeoCoordinate>>.Success(coordinates);
+            return Result<IReadOnlyList<Wgs84Coordinate>>.Success(coordinates);
         }
 
         /// <summary>
-        /// Parses a single <c>gml:pos</c> string (<c>lat lon</c>) into a <see cref="GeoCoordinate"/> without array allocation.
+        /// Parses a single <c>gml:pos</c> string (<c>lat lon</c>) into a <see cref="Wgs84Coordinate"/> without array allocation.
         /// Exactly two numbers are expected: an extra token is an error (AUD-L1).
         /// </summary>
-        public static Result<GeoCoordinate> ParseSinglePoint(string? posText, string? contextLocation) =>
+        public static Result<Wgs84Coordinate> ParseSinglePoint(string? posText, string? contextLocation) =>
             ParseSinglePoint(posText, false, 2, contextLocation);
 
         /// <summary>
         /// Parses a single <c>gml:pos</c> with the axis order and dimension of <paramref name="crs"/> (<c>"Long Lat"</c> is
         /// swapped); the third coordinate (height) of a 3-D position is read and ignored; any other extra token is an error.
         /// </summary>
-        public static Result<GeoCoordinate> ParseSinglePoint(string? posText, GmlCrs crs, string? contextLocation) =>
+        public static Result<Wgs84Coordinate> ParseSinglePoint(string? posText, GmlCrs crs, string? contextLocation) =>
             ParseSinglePoint(posText, crs.IsLongitudeFirst, crs.Dimension, contextLocation);
 
-        private static Result<GeoCoordinate> ParseSinglePoint(string? posText, bool longitudeFirst, int dimension, string? contextLocation)
+        private static Result<Wgs84Coordinate> ParseSinglePoint(string? posText, bool longitudeFirst, int dimension, string? contextLocation)
         {
             if (string.IsNullOrWhiteSpace(posText))
             {
-                return Result<GeoCoordinate>.Failure(
+                return Result<Wgs84Coordinate>.Failure(
                     "GML-EMPTY-POS",
                     "The GML pos element is empty.",
                     ErrorCategory.DomainMapping,
@@ -193,7 +193,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping
                 (dimension == 3 && (!SkipWhitespace(text, ref index, length) || !TryReadNextDouble(text, ref index, length, out _))) ||
                 SkipWhitespace(text, ref index, length))
             {
-                return Result<GeoCoordinate>.Failure(
+                return Result<Wgs84Coordinate>.Failure(
                     "GML-INVALID-POINT",
                     $"Invalid GML Point coordinate string '{posText}'. Expected exactly {dimension} numbers ('lat lon'{(dimension == 3 ? " plus height" : string.Empty)}).",
                     ErrorCategory.DomainMapping,
@@ -201,8 +201,8 @@ namespace Iwxxm.Net.Infrastructure.Mapping
             }
 
             return longitudeFirst
-                ? GeoCoordinate.Create(lon, lat, contextLocation)
-                : GeoCoordinate.Create(lat, lon, contextLocation);
+                ? Wgs84Coordinate.Create(lon, lat, contextLocation)
+                : Wgs84Coordinate.Create(lat, lon, contextLocation);
         }
 
         private static bool SkipWhitespace(string text, ref int index, int length)

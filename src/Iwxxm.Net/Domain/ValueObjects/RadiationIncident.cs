@@ -13,14 +13,14 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the name of the incident site (<c>iwxxm:siteName</c>, the incident location), trimmed, or <c>null</c> when blank or not reported.</summary>
         public string? SiteName { get; }
         /// <summary>Gets the position of the radiation incident symbol.</summary>
-        public GeoCoordinate Position { get; }
+        public Wgs84Coordinate Position { get; }
         /// <summary>Gets the time of the incident (<c>iwxxm:incidentTime</c>), or <c>null</c> when not reported.</summary>
         public DateTimeOffset? IncidentTimeUtc { get; }
 
         private RadiationIncident(
             string id,
             string? siteName,
-            GeoCoordinate position,
+            Wgs84Coordinate position,
             DateTimeOffset? incidentTimeUtc)
         {
             Id = id;
@@ -38,7 +38,7 @@ namespace Iwxxm.Net.Reports
         public static Result<RadiationIncident> Create(
             string id,
             string? siteName,
-            GeoCoordinate position,
+            Wgs84Coordinate position,
             DateTimeOffset? incidentTimeUtc = null)
         {
             if (string.IsNullOrWhiteSpace(id))

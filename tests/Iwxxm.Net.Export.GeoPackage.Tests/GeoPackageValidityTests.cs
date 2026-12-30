@@ -46,7 +46,7 @@ namespace Iwxxm.Net.Export.GeoPackage.Tests
         }
 
         private static GeoSurface Area() =>
-            GeoPolygon.Create(new[] { new GeoCoordinate(0, 0), new GeoCoordinate(0, 10), new GeoCoordinate(10, 10), new GeoCoordinate(10, 0), new GeoCoordinate(0, 0) }).Value;
+            GeoPolygon.Create(new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(0, 10), new Wgs84Coordinate(10, 10), new Wgs84Coordinate(10, 0), new Wgs84Coordinate(0, 0) }).Value;
 
         private static Sigmet SigmetOf(DateTimeOffset? validFrom, DateTimeOffset? validUntil)
         {

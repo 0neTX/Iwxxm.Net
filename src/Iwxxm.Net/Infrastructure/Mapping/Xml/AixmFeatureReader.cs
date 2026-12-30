@@ -17,7 +17,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
             List<ValidationError> errors,
             out string designator,
             out string? name,
-            out GeoCoordinate? position)
+            out Wgs84Coordinate? position)
         {
             designator = string.Empty;
             name = null;

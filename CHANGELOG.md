@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.4] - 2026-12-30
+
+### Fixed
+
+- **Official Schematron (Saxon): `OutOfMemoryException` is no longer converted into a result.** The three catch blocks of `OfficialSchematronValidator` (compile of the shared engine, execution of the Schematron, and reading of the input) turned any exception, including `OutOfMemoryException`, into a `ValidationError`. They now let `OutOfMemoryException` propagate, as the built-in `XsltSchematronValidator` and the documented contract (GUIDE and REFERENCE) already state.
+
+### Documentation
+
+- **Guide: centre and base time of a SIGWX chart or bulletin.** A new section of `docs/GUIDE.md` shows how to read `originatingCentre` and `phenomenonBaseTimeUtc` the same way for a single chart (root `metadata`) and for a bulletin (`metadata.sigwxReports[i]`), keeping the value only when every chart that states it agrees. The library still does not merge the values of a bulletin. The snippet is compiled against the library and its output is real.
+
+### Changed
+
+- **Build: the public API surface is tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`.** `Iwxxm.Net`, `Iwxxm.Net.Export.GeoPackage` and `Iwxxm.Net.Validation.Saxon` carry `PublicAPI.Shipped.txt` (the surface of `2.0.0-beta.3`) and `PublicAPI.Unshipped.txt`; a public change without an update of these files fails the Release build. Build-time only: no package content, dependency or public API changes. See `CONTRIBUTING.md` and `docs/RELEASING.md`.
+
+- **`GeoCoordinate` renamed to `Wgs84Coordinate` (breaking change within the 2.0 line).** The public `readonly struct Iwxxm.Net.Reports.GeoCoordinate` is now `Iwxxm.Net.Reports.Wgs84Coordinate`; the namespace, members (`Lat`, `Lon`, `Create`, `Precision`, `DecimalPlaces`), signature shapes and behaviour are unchanged. The old name collided with consumers' own types and with `System.Device.Location.GeoCoordinate` on .NET Framework, and `Wgs84Coordinate` states what the value is. The type was already part of the 1.x line (baseline `1.1.1`), so this is a deliberate break of the 2.0 line, recorded in `PublicAPI.Unshipped.txt` and in `CompatibilitySuppressions.xml`. Migration: rename the type in your code, or add the alias `using GeoCoordinate = Iwxxm.Net.Reports.Wgs84Coordinate;` to keep source compatibility while you migrate. The `.domain.txt` golden dumps changed only in this type name.
+
 ## [2.0.0-beta.3] - 2026-12-29
 
 ### Added

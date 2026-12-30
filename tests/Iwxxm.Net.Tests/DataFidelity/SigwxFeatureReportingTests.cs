@@ -80,8 +80,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             Assert.True(result.Value.FeatureErrors.All(e => e.ItemId == null), string.Join(" | ", result.Value.FeatureErrors.SelectMany(e => e.Errors)));
             GeoPolygon contour = Assert.Single(result.Value.Tropopauses).ContourPolygon!;
-            IReadOnlyList<GeoCoordinate> hole = Assert.Single(contour.InteriorRings);
-            Assert.Equal(new GeoCoordinate(25.0, -80.0), hole[0]);
+            IReadOnlyList<Wgs84Coordinate> hole = Assert.Single(contour.InteriorRings);
+            Assert.Equal(new Wgs84Coordinate(25.0, -80.0), hole[0]);
             Assert.Equal(4, hole.Count);
         }
 

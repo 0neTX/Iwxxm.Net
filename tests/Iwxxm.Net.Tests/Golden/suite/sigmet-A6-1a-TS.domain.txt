@@ -9,23 +9,23 @@ Sigmet {
     EnRoutePhenomenonVolume {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54
             Lon = -12
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 50
             Lon = -12
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 50
             Lon = -8
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54
             Lon = -8
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54
             Lon = -12
           }

@@ -111,7 +111,7 @@ namespace Iwxxm.Net.Tests
             Assert.Equal(IwxxmReportType.VolcanicAshSigmet, vaSigmet.Value.ReportType);
             Assert.NotNull(vaSigmet.Value.EruptingVolcano);
             Assert.Equal("MT HEKLA", vaSigmet.Value.EruptingVolcano!.Name);
-            Assert.Equal(new GeoCoordinate(63.98, -19.67), vaSigmet.Value.EruptingVolcano.Position);
+            Assert.Equal(new Wgs84Coordinate(63.98, -19.67), vaSigmet.Value.EruptingVolcano.Position);
 
             // 3. Tropical Cyclone SIGMET
             var tcSigmet = IwxxmParser.ParseFileAs<Sigmet>("Samples/wmo-examples/sigmet-A6-2-TC.xml");

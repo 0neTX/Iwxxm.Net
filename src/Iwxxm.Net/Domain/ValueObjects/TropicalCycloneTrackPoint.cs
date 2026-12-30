@@ -12,7 +12,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the observation or forecast time of the position (<c>iwxxm:phenomenonTime</c>), or <c>null</c> when not reported.</summary>
         public DateTimeOffset? PhenomenonTimeUtc { get; }
         /// <summary>Gets the position of the cyclone centre (<c>iwxxm:position</c>).</summary>
-        public GeoCoordinate Position { get; }
+        public Wgs84Coordinate Position { get; }
         /// <summary>Gets the maximum 10-minute mean surface wind speed near the cyclone centre (<c>iwxxm:maximumSurfaceWindSpeed</c>) in the unit reported (<c>m/s</c> or knots), or <c>null</c> when not reported.</summary>
         public Speed? MaxSurfaceWindSpeed { get; }
         /// <summary>Gets the central pressure of the cyclone in hectopascals (<c>iwxxm:centralPressure</c>), or <c>null</c> when not reported or for a forecast position.</summary>
@@ -37,7 +37,7 @@ namespace Iwxxm.Net.Reports
         /// <param name="intensityChange">The intensity change; <c>null</c> when not reported.</param>
         public TropicalCycloneTrackPoint(
             DateTimeOffset? phenomenonTimeUtc,
-            GeoCoordinate position,
+            Wgs84Coordinate position,
             Speed? maxSurfaceWindSpeed,
             double? centralPressureHpa = null,
             TropicalCycloneMovement? movement = null,

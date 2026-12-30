@@ -3,87 +3,87 @@ Sigwx {
     AirframeIcing {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -41.623153
             Lon = -158.734129
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -42.921036
             Lon = -158.310418
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -43.614695
             Lon = -156.56584
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -44.448049
             Lon = -154.972043
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -45.933174
             Lon = -154.748367
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -46.733087
             Lon = -153.171172
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -46.985416
             Lon = -151.1643
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -46.884731
             Lon = -149.037755
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -47.995659
             Lon = -147.690252
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -48.19933
             Lon = -145.711761
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -46.904387
             Lon = -145.018761
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -45.627836
             Lon = -145.977674
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -44.393574
             Lon = -146.977162
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -42.959553
             Lon = -147.449231
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -41.878655
             Lon = -148.831074
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -41.959083
             Lon = -150.789464
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -41.053172
             Lon = -152.365167
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -40.289571
             Lon = -154.037198
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -40.159991
             Lon = -155.942752
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -40.378993
             Lon = -157.783406
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -41.623153
             Lon = -158.734129
           }
@@ -93,87 +93,87 @@ Sigwx {
       Areas = [
         GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -41.623153
               Lon = -158.734129
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -42.921036
               Lon = -158.310418
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -43.614695
               Lon = -156.56584
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -44.448049
               Lon = -154.972043
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -45.933174
               Lon = -154.748367
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -46.733087
               Lon = -153.171172
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -46.985416
               Lon = -151.1643
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -46.884731
               Lon = -149.037755
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -47.995659
               Lon = -147.690252
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -48.19933
               Lon = -145.711761
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -46.904387
               Lon = -145.018761
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -45.627836
               Lon = -145.977674
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -44.393574
               Lon = -146.977162
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -42.959553
               Lon = -147.449231
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -41.878655
               Lon = -148.831074
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -41.959083
               Lon = -150.789464
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -41.053172
               Lon = -152.365167
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -40.289571
               Lon = -154.037198
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -40.159991
               Lon = -155.942752
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -40.378993
               Lon = -157.783406
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -41.623153
               Lon = -158.734129
             }
@@ -219,39 +219,39 @@ Sigwx {
     Cloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 26.7
             Lon = -84.7
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 24.2
             Lon = -84.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 19
             Lon = -79.6
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 19.6
             Lon = -74.9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 23
             Lon = -72.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 28.2
             Lon = -72.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 31.7
             Lon = -77.9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 28.6
             Lon = -85.1
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 26.7
             Lon = -84.7
           }
@@ -261,39 +261,39 @@ Sigwx {
       Areas = [
         GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 26.7
               Lon = -84.7
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 24.2
               Lon = -84.2
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 19
               Lon = -79.6
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 19.6
               Lon = -74.9
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 23
               Lon = -72.2
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 28.2
               Lon = -72.2
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 31.7
               Lon = -77.9
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 28.6
               Lon = -85.1
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 26.7
               Lon = -84.7
             }
@@ -368,47 +368,47 @@ Sigwx {
   JetStreams = [
     JetStream {
       AxisTrajectory = [
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 35.4
           Lon = -104.7
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 36.1
           Lon = -101.6
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 36.6
           Lon = -99.6
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 36.9
           Lon = -97.7
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 37.4
           Lon = -94.9
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 38.3
           Lon = -92.3
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 39.2
           Lon = -90.3
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 40.7
           Lon = -88.1
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 41.5
           Lon = -86.3
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 42
           Lon = -82.7
         }
-        GeoCoordinate {
+        Wgs84Coordinate {
           Lat = 41.9
           Lon = -78.9
         }
@@ -441,7 +441,7 @@ Sigwx {
             UnitOfMeasure = "M"
             Value = 10668
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 36.1
             Lon = -101.6
           }
@@ -467,7 +467,7 @@ Sigwx {
             UnitOfMeasure = "M"
             Value = 15240
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 36.9
             Lon = -97.7
           }
@@ -517,7 +517,7 @@ Sigwx {
             UnitOfMeasure = "M"
             Value = 15240
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 38.3
             Lon = -92.3
           }
@@ -543,7 +543,7 @@ Sigwx {
             UnitOfMeasure = "M"
             Value = 15240
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 40.7
             Lon = -88.1
           }
@@ -593,7 +593,7 @@ Sigwx {
             UnitOfMeasure = "M"
             Value = 9144
           }
-          Location = GeoCoordinate {
+          Location = Wgs84Coordinate {
             Lat = 42
             Lon = -82.7
           }
@@ -635,7 +635,7 @@ Sigwx {
     RadiationIncident {
       Id = "uuid.821e1c84-9688-4585-861f-153770ed4a90"
       IncidentTimeUtc = null
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = 53.2
         Lon = -24.1
       }
@@ -647,7 +647,7 @@ Sigwx {
   Sandstorms = [
     Sandstorm {
       Id = "uuid.53fd5553-39d1-4f79-8439-d695d22e8590"
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = 25
         Lon = -78
       }
@@ -659,7 +659,7 @@ Sigwx {
     TropicalCyclone {
       Id = "uuid.024d97bd-0dae-4a8e-8b94-3bac68c961e9"
       Name = "FRED"
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = 25
         Lon = -78
       }
@@ -682,39 +682,39 @@ Sigwx {
       }
       ContourPolygon = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 26.7
             Lon = -84.7
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 24.2
             Lon = -84.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 19
             Lon = -79.6
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 19.6
             Lon = -74.9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 23
             Lon = -72.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 28.2
             Lon = -72.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 31.7
             Lon = -77.9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 28.6
             Lon = -85.1
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 26.7
             Lon = -84.7
           }
@@ -730,71 +730,71 @@ Sigwx {
     Turbulence {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.5
             Lon = -96.8
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.6
             Lon = -94.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 46
             Lon = -89.1
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.8
             Lon = -75.8
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 45.2
             Lon = -63.5
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.6
             Lon = -57.2
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.4
             Lon = -50
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.8
             Lon = -34.3
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 46.8
             Lon = -32.8
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 51.5
             Lon = -38.9
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 52.2
             Lon = -47.1
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 52.6
             Lon = -59.4
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 54.6
             Lon = -69
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 55.3
             Lon = -84.3
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 52.2
             Lon = -91.6
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 47
             Lon = -97.7
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = 44.5
             Lon = -96.8
           }
@@ -804,71 +804,71 @@ Sigwx {
       Areas = [
         GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.5
               Lon = -96.8
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.6
               Lon = -94.2
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 46
               Lon = -89.1
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.8
               Lon = -75.8
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 45.2
               Lon = -63.5
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.6
               Lon = -57.2
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.4
               Lon = -50
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.8
               Lon = -34.3
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 46.8
               Lon = -32.8
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 51.5
               Lon = -38.9
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 52.2
               Lon = -47.1
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 52.6
               Lon = -59.4
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 54.6
               Lon = -69
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 55.3
               Lon = -84.3
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 52.2
               Lon = -91.6
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 47
               Lon = -97.7
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = 44.5
               Lon = -96.8
             }
@@ -932,7 +932,7 @@ Sigwx {
       IavceiNumber = null
       Id = "uuid.bb8c4828-5d6e-41fb-ac96-130a8c3a7cf2"
       Name = "ETNA"
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = 37.7
         Lon = 15
       }

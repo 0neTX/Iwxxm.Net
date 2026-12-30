@@ -29,7 +29,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the speed of movement (<c>iwxxm:speedOfMotion</c>) in the unit reported (<c>km/h</c> or knots), or <c>null</c> when not reported. Zero denotes a stationary phenomenon.</summary>
         public Speed? SpeedOfMotion { get; }
         /// <summary>Gets the position of the tropical cyclone centre of a tropical cyclone SIGMET condition, or <c>null</c> for other phenomena.</summary>
-        public GeoCoordinate? TropicalCycloneCentre { get; }
+        public Wgs84Coordinate? TropicalCycloneCentre { get; }
 
         /// <summary>
         /// <c>@timeIndicator</c> of the enclosing condition collection (SIGMET/AIRMET: observed or forecast);
@@ -59,7 +59,7 @@ namespace Iwxxm.Net.Reports
             IntensityChange? intensityChange = null,
             double? directionOfMotionDegrees = null,
             Speed? speedOfMotion = null,
-            GeoCoordinate? tropicalCycloneCentre = null,
+            Wgs84Coordinate? tropicalCycloneCentre = null,
             TimeIndicator? timeIndicator = null,
             DateTimeOffset? phenomenonTimeUtc = null)
         {

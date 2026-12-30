@@ -12,23 +12,23 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 80
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 70
                       Lon = 75
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = 15
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 70
                       Lon = -75
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 80
                       Lon = -180
                     }

@@ -138,17 +138,17 @@ namespace Iwxxm.Net.Tests.DataFidelity
         }
 
         private static GeoSurface Area() =>
-            GeoPolygon.Create(new[] { new GeoCoordinate(0, 0), new GeoCoordinate(0, 10), new GeoCoordinate(10, 10), new GeoCoordinate(10, 0), new GeoCoordinate(0, 0) }).Value;
+            GeoPolygon.Create(new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(0, 10), new Wgs84Coordinate(10, 10), new Wgs84Coordinate(10, 0), new Wgs84Coordinate(0, 0) }).Value;
 
         private static EnRoutePhenomenonVolume Volume(string id, bool withTropicalCycloneCentre = false) =>
-            new EnRoutePhenomenonVolume(id, Area(), null, null, tropicalCycloneCentre: withTropicalCycloneCentre ? new GeoCoordinate(5, 5) : (GeoCoordinate?)null);
+            new EnRoutePhenomenonVolume(id, Area(), null, null, tropicalCycloneCentre: withTropicalCycloneCentre ? new Wgs84Coordinate(5, 5) : (Wgs84Coordinate?)null);
 
         private static Sigmet SigmetOf(DateTimeOffset? validFrom, DateTimeOffset? validUntil, bool withVolcano = false)
         {
             Result<Sigmet> result = Sigmet.Create(
                 "s1", IwxxmReportType.Sigmet, T0, ReportStatus.Normal, PermissibleUsage.Operational,
                 "YUDD", null, null, null, null, "1", validFrom, validUntil,
-                eruptingVolcano: withVolcano ? Volcano.Create("v0", "Test", null, new GeoCoordinate(1, 1)).Value : null,
+                eruptingVolcano: withVolcano ? Volcano.Create("v0", "Test", null, new Wgs84Coordinate(1, 1)).Value : null,
                 evolvingConditions: new[] { Volume("e1", withTropicalCycloneCentre: true) },
                 forecastPositions: new[] { Volume("f1") });
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));

@@ -1788,7 +1788,7 @@ Reproduce them with `dotnet run --project tests/Iwxxm.Net.Benchmarks -c Release 
 
 | Value object | Description |
 | :--- | :--- |
-| **`GeoCoordinate`** | Immutable `readonly struct` enforcing WGS84 bounds (latitude in [-90, 90], longitude in [-180, 180]). Values are quantised once at construction to 7 decimal degrees (`GeoCoordinate.Precision` = 1e-7, about 1.1 cm) and compared exactly, so `Equals` and `GetHashCode` agree and equality is transitive. |
+| **`Wgs84Coordinate`** | Immutable `readonly struct` enforcing WGS84 bounds (latitude in [-90, 90], longitude in [-180, 180]). Values are quantised once at construction to 7 decimal degrees (`Wgs84Coordinate.Precision` = 1e-7, about 1.1 cm) and compared exactly, so `Equals` and `GetHashCode` agree and equality is transitive. |
 | **`GeoSurface`** | Closed union of horizontal surfaces: `GeoPolygon` or `GeoCircle`. Two consumption styles: `Match(polygon => ..., circle => ...)` with two functions (a value) or two actions (statements), which forces a handler per case; or pattern matching (`switch (area) { case GeoPolygon p: ...; case GeoCircle c: ...; }`) on the public sealed subtypes, which the compiler does not check for completeness. Used by `EnRoutePhenomenonVolume.Area`, `SpaceWeatherRegion.Areas` and the SIGWX `Cloud`, `Turbulence` and `AirframeIcing` areas. |
 | **`GeoCircle`** | Circle from `gml:CircleByCenterPoint`: `Centre` and `Radius` (a `Length`, amount and unit as reported, strictly positive). |
 | **`GeoPolygon`** | Immutable polygon with at least 3 distinct vertices, automatic ring closure and optional `InteriorRings` for hollow contours. Equality and hash code cover every exterior and interior vertex. |
@@ -1828,7 +1828,7 @@ Folders express the hexagonal layers; IL-level tests (`HexagonalArchitectureTest
 src/Iwxxm.Net/
 ├── Domain/                     # Depends on no other layer and on no System.Xml, System.IO, System.Net or System.Reflection; System.Text.Json only in Reports/GeoJson
 │   ├── Common/                 # Result<T>, ValidationError, ErrorCategory, IwxxmErrorCodes, ValidationSeverity (ns Iwxxm.Net)
-│   ├── ValueObjects/           # GeoCoordinate, GeoPolygon, VerticalLimit, SurfaceWind, ..., CodeLists/ (ns Iwxxm.Net.Reports)
+│   ├── ValueObjects/           # Wgs84Coordinate, GeoPolygon, VerticalLimit, SurfaceWind, ..., CodeLists/ (ns Iwxxm.Net.Reports)
 │   └── Aggregates/             # IwxxmDocument, IwxxmReport, IIwxxmDocumentVisitor<TResult>, aggregates (ns Iwxxm.Net.Reports)
 ├── Reports/GeoJson/            # The typed GeoJSON DTOs (ns Iwxxm.Net.Reports): the only Domain types that use System.Text.Json attributes and converters
 ├── Application/                # Depends only on Domain (no System.Xml)

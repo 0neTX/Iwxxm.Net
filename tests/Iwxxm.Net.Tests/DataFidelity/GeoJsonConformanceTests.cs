@@ -59,7 +59,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
             var report = IwxxmParser.ParseFileAs<Sigmet>(PathOf("sigmet-VA-EGGX.xml"));
             Assert.True(report.IsSuccess, string.Join(" | ", report.Errors));
             GeoPolygon forecast = Assert.IsType<GeoPolygon>(report.Value.ForecastPositions[0].Area);
-            Assert.Equal(new GeoCoordinate(58.0, -14.0), forecast.ExteriorRing[1]);
+            Assert.Equal(new Wgs84Coordinate(58.0, -14.0), forecast.ExteriorRing[1]);
 
             var result = IwxxmParser.ParseFileToGeoJson(PathOf("sigmet-VA-EGGX.xml"));
             using JsonDocument json = JsonDocument.Parse(result.Value);

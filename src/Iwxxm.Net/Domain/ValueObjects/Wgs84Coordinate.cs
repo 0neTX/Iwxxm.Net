@@ -10,10 +10,10 @@ namespace Iwxxm.Net.Reports
     /// <remarks>
     /// Latitude and longitude are quantized <b>once</b>, at construction, to <see cref="Precision"/> (7 decimal
     /// degrees, about 1.1 cm at the equator; rounding is half away from zero, computed with runtime-independent IEEE 754 arithmetic, and negative zero is normalized).
-    /// Equality then compares the stored values exactly, so <see cref="Equals(GeoCoordinate)"/> is reflexive,
+    /// Equality then compares the stored values exactly, so <see cref="Equals(Wgs84Coordinate)"/> is reflexive,
     /// symmetric and transitive and always agrees with <see cref="GetHashCode"/>.
     /// </remarks>
-    public readonly struct GeoCoordinate : IEquatable<GeoCoordinate>
+    public readonly struct Wgs84Coordinate : IEquatable<Wgs84Coordinate>
     {
         /// <summary>Number of decimal places kept for latitude and longitude.</summary>
         public const int DecimalPlaces = 7;
@@ -35,7 +35,7 @@ namespace Iwxxm.Net.Reports
         /// <param name="lat">The latitude in decimal degrees, from -90 to +90.</param>
         /// <param name="lon">The longitude in decimal degrees, from -180 to +180.</param>
         /// <exception cref="ArgumentOutOfRangeException">A value is not finite or is outside its range.</exception>
-        public GeoCoordinate(double lat, double lon)
+        public Wgs84Coordinate(double lat, double lon)
         {
             if (double.IsNaN(lat) || double.IsInfinity(lat) || lat < -90.0 || lat > 90.0)
                 throw new ArgumentOutOfRangeException(nameof(lat), lat, "Latitude must be between -90.0 and +90.0 degrees.");
@@ -52,11 +52,11 @@ namespace Iwxxm.Net.Reports
         /// <param name="lon">The longitude in decimal degrees, from -180 to +180.</param>
         /// <param name="location">The location (for example a <c>gml:id</c>) attached to the error when the creation fails; <c>null</c> when unknown.</param>
         /// <returns>The position, or a failure with code <c>GEO-INVALID-LAT</c> or <c>GEO-INVALID-LON</c>.</returns>
-        public static Result<GeoCoordinate> Create(double lat, double lon, string? location = null)
+        public static Result<Wgs84Coordinate> Create(double lat, double lon, string? location = null)
         {
             if (double.IsNaN(lat) || double.IsInfinity(lat) || lat < -90.0 || lat > 90.0)
             {
-                return Result<GeoCoordinate>.Failure(
+                return Result<Wgs84Coordinate>.Failure(
                     "GEO-INVALID-LAT",
                     $"Latitude '{lat.ToString(CultureInfo.InvariantCulture)}' is outside the valid geodetic range [-90, 90].",
                     ErrorCategory.DomainMapping,
@@ -65,21 +65,21 @@ namespace Iwxxm.Net.Reports
 
             if (double.IsNaN(lon) || double.IsInfinity(lon) || lon < -180.0 || lon > 180.0)
             {
-                return Result<GeoCoordinate>.Failure(
+                return Result<Wgs84Coordinate>.Failure(
                     "GEO-INVALID-LON",
                     $"Longitude '{lon.ToString(CultureInfo.InvariantCulture)}' is outside the valid geodetic range [-180, 180].",
                     ErrorCategory.DomainMapping,
                     location);
             }
 
-            return Result<GeoCoordinate>.Success(new GeoCoordinate(lat, lon));
+            return Result<Wgs84Coordinate>.Success(new Wgs84Coordinate(lat, lon));
         }
 
         /// <inheritdoc />
-        public bool Equals(GeoCoordinate other) => Lat.Equals(other.Lat) && Lon.Equals(other.Lon);
+        public bool Equals(Wgs84Coordinate other) => Lat.Equals(other.Lat) && Lon.Equals(other.Lon);
 
         /// <inheritdoc />
-        public override bool Equals(object? obj) => obj is GeoCoordinate other && Equals(other);
+        public override bool Equals(object? obj) => obj is Wgs84Coordinate other && Equals(other);
 
         /// <inheritdoc />
         public override int GetHashCode()
@@ -108,10 +108,10 @@ namespace Iwxxm.Net.Reports
             return degrees < 0.0 ? -magnitude : magnitude;
         }
 
-        /// <summary>Returns <c>true</c> when the two <see cref="GeoCoordinate"/> operands are equal by value.</summary>
-        public static bool operator ==(GeoCoordinate left, GeoCoordinate right) => left.Equals(right);
-        /// <summary>Returns <c>true</c> when the two <see cref="GeoCoordinate"/> operands differ by value.</summary>
-        public static bool operator !=(GeoCoordinate left, GeoCoordinate right) => !left.Equals(right);
+        /// <summary>Returns <c>true</c> when the two <see cref="Wgs84Coordinate"/> operands are equal by value.</summary>
+        public static bool operator ==(Wgs84Coordinate left, Wgs84Coordinate right) => left.Equals(right);
+        /// <summary>Returns <c>true</c> when the two <see cref="Wgs84Coordinate"/> operands differ by value.</summary>
+        public static bool operator !=(Wgs84Coordinate left, Wgs84Coordinate right) => !left.Equals(right);
 
         /// <inheritdoc />
         public override string ToString() =>

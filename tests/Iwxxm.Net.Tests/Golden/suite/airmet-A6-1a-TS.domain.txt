@@ -17,23 +17,23 @@ Airmet {
       Volume = EnRoutePhenomenonVolume {
         Area = GeoPolygon {
           ExteriorRing = [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -50
               Lon = 50
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -50
               Lon = 70
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -40
               Lon = 70
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -40
               Lon = 50
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -50
               Lon = 50
             }

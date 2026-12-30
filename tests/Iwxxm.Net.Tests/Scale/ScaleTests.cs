@@ -139,7 +139,7 @@ namespace Iwxxm.Net.Tests.Scale
         {
             double Wrap(double x) => x > 180.0 ? x - 360.0 : x;
             double step = 160.0 / teeth;
-            var holes = new List<IEnumerable<GeoCoordinate>>(teeth);
+            var holes = new List<IEnumerable<Wgs84Coordinate>>(teeth);
             for (int i = 0; i < teeth; i++)
             {
                 double y = -80.0 + (i * step);
@@ -147,12 +147,12 @@ namespace Iwxxm.Net.Tests.Scale
                 double high = y + (step * 0.4);
                 holes.Add(new[]
                 {
-                    new GeoCoordinate(low, Wrap(181.0)), new GeoCoordinate(low, Wrap(184.0)), new GeoCoordinate(high, Wrap(184.0)),
-                    new GeoCoordinate(high, Wrap(181.0)), new GeoCoordinate(low, Wrap(181.0)),
+                    new Wgs84Coordinate(low, Wrap(181.0)), new Wgs84Coordinate(low, Wrap(184.0)), new Wgs84Coordinate(high, Wrap(184.0)),
+                    new Wgs84Coordinate(high, Wrap(181.0)), new Wgs84Coordinate(low, Wrap(181.0)),
                 });
             }
 
-            Result<GeoPolygon> polygon = GeoPolygon.Create(ScaleDocuments.Comb(teeth).Select(v => new GeoCoordinate(v.Lat, Wrap(v.X))), holes);
+            Result<GeoPolygon> polygon = GeoPolygon.Create(ScaleDocuments.Comb(teeth).Select(v => new Wgs84Coordinate(v.Lat, Wrap(v.X))), holes);
             Assert.True(polygon.IsSuccess, string.Join(" | ", polygon.Errors.Take(3)));
             var t0 = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
             var volumes = new List<EnRoutePhenomenonVolume> { new EnRoutePhenomenonVolume("v1", polygon.Value, null, null) };

@@ -46,7 +46,7 @@ Vona {
       IavceiNumber = "300130"
       Id = "uuid.a2885938-cbd0-4953-bd07-c813ce918b1d"
       Name = "KARYMSKY"
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = 54.03
         Lon = 159.27
       }

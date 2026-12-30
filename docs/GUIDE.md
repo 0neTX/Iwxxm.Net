@@ -804,6 +804,51 @@ FL STD: 110 to 600 (15 charts)
 
 On the domain object the same bounds are `Sigwx.LowerLimit` and `Sigwx.UpperLimit` (`VerticalLimit`: `Amount`, `UnitOfMeasure`, `ReferenceCode`, `SpecialValueCode`). A single chart, not in a bulletin, has the keys in its root `metadata`.
 
+#### Centre and base time of a SIGWX chart or bulletin
+
+A single SIGWX chart states its `originatingCentre` and `phenomenonBaseTimeUtc` in the root `metadata`. A bulletin does not: its root `metadata` leaves them `null` and each chart states its own in `metadata.sigwxReports[i]`, because the charts of one bulletin can come from different centres and have different base times. The library does not merge them into a single value, since that would hide a disagreement between charts or invent a value the document does not state.
+
+To read them the same way for a chart and for a bulletin, collect the distinct values of every chart and take the value only when there is exactly one. A chart that does not state a value (a compact report never states a base time) adds nothing to the list, so an empty list means "not stated" and a list with several values means "the charts disagree":
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Iwxxm.Net;
+using Iwxxm.Net.Reports;
+
+string text = IwxxmParser.ParseFileToGeoJson("samples/example-iwxxm-2025-2-sigwx-non-operational.xml", GeoJsonExportOptions.Default).Value;
+GeoJsonFeatureCollectionDto document = JsonSerializer.Deserialize<GeoJsonFeatureCollectionDto>(text)!;
+
+static (IReadOnlyList<string> Centres, IReadOnlyList<DateTimeOffset> BaseTimes) ChartOrigins(MetadataProperties metadata)
+{
+    // A single chart: the root metadata. A bulletin: one SigwxReports entry per chart.
+    var charts = metadata.SigwxReports;
+    var centres = charts != null && charts.Count > 0
+        ? charts.Select(c => c.OriginatingCentre)
+        : new[] { metadata.OriginatingCentre };
+    var baseTimes = charts != null && charts.Count > 0
+        ? charts.Select(c => c.PhenomenonBaseTimeUtc)
+        : new[] { metadata.PhenomenonBaseTimeUtc };
+
+    return (
+        centres.Where(c => c != null).Select(c => c!).Distinct().ToList(),
+        baseTimes.Where(t => t.HasValue).Select(t => t!.Value).Distinct().ToList());
+}
+
+var (centres, baseTimes) = ChartOrigins(document.Metadata);
+string? centre = centres.Count == 1 ? centres[0] : null;               // one centre, or none / several
+DateTimeOffset? baseTime = baseTimes.Count == 1 ? baseTimes[0] : (DateTimeOffset?)null;
+
+Console.WriteLine($"centre: {centre ?? "none or several"}; base time: {baseTime?.ToString("o") ?? "none or several"}");
+```
+```output
+centre: London; base time: 2099-01-01T00:00:00.0000000+00:00
+```
+
+When `centres` or `baseTimes` has more than one element, show the whole list instead of picking one. `originatingCentre` is `London` or `Washington` for a WAFS chart and the free `issuingCentre` text (for example `EGRR`) for a compact report, so two charts can name the same centre differently; compare them as the document states them.
+
 #### Validate a `.geojson` file against the schemas
 
 There are two different validations, and they check different things:
@@ -1284,7 +1329,7 @@ using System;
 using System.Linq;
 using Iwxxm.Net.Reports;
 
-GeoCoordinate Point(double lat, double lon) => GeoCoordinate.Create(lat, lon).Value;
+Wgs84Coordinate Point(double lat, double lon) => Wgs84Coordinate.Create(lat, lon).Value;
 
 GeoSurface polygon = GeoPolygon.Create(new[] { Point(40, -10), Point(40, 0), Point(45, 0), Point(45, -10) }).Value;
 GeoSurface circle = GeoCircle.Create(Point(27.1, -73.1), new Length(250, LengthUnit.NauticalMiles)).Value;
@@ -1320,7 +1365,7 @@ action overload: polygon, 5 ring points
 switch: circle, radius 250 [nmi_i]
 ```
 
-A `GeoCoordinate` rejects latitudes outside [-90, 90] and longitudes outside [-180, 180]; polygon holes live in `GeoPolygon.InteriorRings`.
+A `Wgs84Coordinate` rejects latitudes outside [-90, 90] and longitudes outside [-180, 180]; polygon holes live in `GeoPolygon.InteriorRings`.
 
 ### Code lists: `CodeListValue<T>`
 
@@ -1426,12 +1471,12 @@ classDiagram
     }
     class JetStream {
         +Id
-        +AxisTrajectory : GeoCoordinate list
+        +AxisTrajectory : Wgs84Coordinate list
         +CoreLevel : VerticalLimit
         +MaxWindSpeed : Speed
     }
     class JetStreamCorePoint {
-        +Location : GeoCoordinate
+        +Location : Wgs84Coordinate
         +Level : VerticalLimit
         +WindSpeed : Speed
         +LowerIsotachLimit : VerticalLimit?
@@ -1570,8 +1615,8 @@ foreach (JetStreamCorePoint p in fast)
 JetStreamCorePoint strongest = jet.CorePoints.MaxBy(p => p.WindSpeed.ToKnots())!;
 Console.WriteLine($"Strongest wind symbol: {strongest.WindSpeed} at {strongest.Location}");
 
-GeoCoordinate start = jet.AxisTrajectory.First();
-GeoCoordinate end = jet.AxisTrajectory.Last();
+Wgs84Coordinate start = jet.AxisTrajectory.First();
+Wgs84Coordinate end = jet.AxisTrajectory.Last();
 Console.WriteLine($"Axis runs from {start} to {end} ({jet.AxisTrajectory.Count} points)");
 ```
 ```output

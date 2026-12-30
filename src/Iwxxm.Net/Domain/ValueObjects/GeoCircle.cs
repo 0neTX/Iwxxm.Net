@@ -11,20 +11,20 @@ namespace Iwxxm.Net.Reports
     /// </summary>
     public sealed class GeoCircle : GeoSurface, IEquatable<GeoCircle>
     {
-        private GeoCircle(GeoCoordinate centre, Length radius)
+        private GeoCircle(Wgs84Coordinate centre, Length radius)
         {
             Centre = centre;
             Radius = radius;
         }
 
         /// <summary>Centre of the circle (<c>gml:pos</c>).</summary>
-        public GeoCoordinate Centre { get; }
+        public Wgs84Coordinate Centre { get; }
 
         /// <summary>Radius as reported (<c>gml:radius</c> value and <c>@uom</c>).</summary>
         public Length Radius { get; }
 
         /// <summary>Creates a circle; the radius must be strictly positive.</summary>
-        public static Result<GeoCircle> Create(GeoCoordinate centre, Length radius, string? location = null)
+        public static Result<GeoCircle> Create(Wgs84Coordinate centre, Length radius, string? location = null)
         {
             if (!(radius.Amount > 0.0))
             {

@@ -31,7 +31,7 @@ namespace Iwxxm.Net.Reports
             bool isAutomatedStation,
             string aerodromeDesignator,
             string? aerodromeName,
-            GeoCoordinate? aerodromePosition,
+            Wgs84Coordinate? aerodromePosition,
             bool isNilObservation = false,
             CodeListValue<NilReason>? observationNilReason = null,
             bool isTranslationFailed = false,
