@@ -27,7 +27,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
             double? dir = UomMeasureReader.ReadFixedUnit(condElem.Element(IwxxmNs + "directionOfMotion"), UcumUnits.Degree, id, errors);
             Speed? spd = UomMeasureReader.ReadSpeed(condElem.Element(IwxxmNs + "speedOfMotion"), id, errors, UomMeasureReader.Subsets.SpeedOfMotion, aliases);
 
-            GeoCoordinate? tcPos = GmlGeometryReader.ReadPoint(
+            Wgs84Coordinate? tcPos = GmlGeometryReader.ReadPoint(
                 condElem.Element(IwxxmNs + "tropicalCyclonePosition")?.Element(GmlNs + "Point"),
                 id,
                 errors);

@@ -14,7 +14,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
     /// </summary>
     internal static class GmlGeometryReader
     {
-        public static GeoCoordinate? ReadPoint(XElement? pointElem, string contextLocation, List<ValidationError> errors)
+        public static Wgs84Coordinate? ReadPoint(XElement? pointElem, string contextLocation, List<ValidationError> errors)
         {
             XElement? posElem = pointElem?.Element(GmlNs + "pos");
             string? posText = posElem?.Value;
@@ -101,15 +101,15 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
                 return ReadCircle(circle, contextLocation, errors);
             }
 
-            List<GeoCoordinate>? extCoords = ReadRingCoordinates(extRing, contextLocation, errors);
+            List<Wgs84Coordinate>? extCoords = ReadRingCoordinates(extRing, contextLocation, errors);
             if (extCoords == null || extCoords.Count == 0)
                 return null;
 
-            var interiorRings = new List<IReadOnlyList<GeoCoordinate>>();
+            var interiorRings = new List<IReadOnlyList<Wgs84Coordinate>>();
             foreach (XElement intRing in patch.Elements(GmlNs + "interior"))
             {
                 int errorsBefore = errors.Count;
-                List<GeoCoordinate>? holeCoords = ReadRingCoordinates(intRing, contextLocation, errors);
+                List<Wgs84Coordinate>? holeCoords = ReadRingCoordinates(intRing, contextLocation, errors);
                 if (holeCoords == null || holeCoords.Count == 0)
                 {
                     // An interior ring that cannot be read is an error, never a silently dropped hole. The reading
@@ -149,7 +149,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
             if (IsUnspecifiedPosition(posText))
                 return null;
 
-            GeoCoordinate? centre = ReadPoint(circleElem, location, errors);
+            Wgs84Coordinate? centre = ReadPoint(circleElem, location, errors);
             XElement? radiusElem = circleElem.Element(GmlNs + "radius");
             if (radiusElem == null || string.IsNullOrWhiteSpace(radiusElem.Value))
             {
@@ -209,7 +209,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
             return true;
         }
 
-        private static List<GeoCoordinate>? ReadRingCoordinates(XElement? ringPropElem, string contextLocation, List<ValidationError> errors)
+        private static List<Wgs84Coordinate>? ReadRingCoordinates(XElement? ringPropElem, string contextLocation, List<ValidationError> errors)
         {
             if (ringPropElem == null)
                 return null;
@@ -228,13 +228,13 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
                     errors.AddRange(res.Errors);
                     return null;
                 }
-                return res.Value as List<GeoCoordinate> ?? new List<GeoCoordinate>(res.Value);
+                return res.Value as List<Wgs84Coordinate> ?? new List<Wgs84Coordinate>(res.Value);
             }
 
             XElement? ringElem = ringPropElem.Element(GmlNs + "Ring");
             if (ringElem != null)
             {
-                var allCoords = new List<GeoCoordinate>();
+                var allCoords = new List<Wgs84Coordinate>();
                 foreach (XElement curveMember in ringElem.Elements(GmlNs + "curveMember"))
                 {
                     XElement? segments = curveMember.Element(GmlNs + "Curve")?.Element(GmlNs + "segments");
@@ -280,7 +280,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Xml
         /// Appends the positions of a segment to a ring (AUD-L2): consecutive curve members and segments share their joint
         /// vertex (the end of one is the start of the next), so that shared vertex is kept once instead of being repeated.
         /// </summary>
-        private static void AppendJoined(List<GeoCoordinate> ring, IReadOnlyList<GeoCoordinate> segment)
+        private static void AppendJoined(List<Wgs84Coordinate> ring, IReadOnlyList<Wgs84Coordinate> segment)
         {
             int start = ring.Count > 0 && segment.Count > 0 && ring[ring.Count - 1] == segment[0] ? 1 : 0;
             for (int i = start; i < segment.Count; i++)

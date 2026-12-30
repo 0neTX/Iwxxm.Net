@@ -29,7 +29,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
 
         // Vertices are given as (latitude, unwrapped longitude): longitudes beyond ±180 are wrapped back, as a source would write them.
         private static GeoPolygon Polygon(params (double Lat, double X)[] vertices) =>
-            GeoPolygon.Create(vertices.Select(v => new GeoCoordinate(v.Lat, Wrap(v.X)))).Value;
+            GeoPolygon.Create(vertices.Select(v => new Wgs84Coordinate(v.Lat, Wrap(v.X)))).Value;
 
         private static double Wrap(double x)
         {

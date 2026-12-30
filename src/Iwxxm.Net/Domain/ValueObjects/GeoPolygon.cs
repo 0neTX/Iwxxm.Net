@@ -10,32 +10,33 @@ namespace Iwxxm.Net.Reports
     /// (mapped from gml:Polygon, gml:LinearRing, or gml:Ring / gml:PolygonPatch).
     /// Enforces a minimum of 4 vertices with a closed exterior ring.
     /// Equality is structural: the exterior ring and every interior ring are compared vertex by vertex, in order
-    /// (vertices use the exact, quantized equality of <see cref="GeoCoordinate"/>), and all of them take part in the hash code.
+    /// (vertices use the exact, quantized equality of <see cref="Wgs84Coordinate"/>), and all of them take part in the hash code.
     /// </summary>
     public sealed class GeoPolygon : GeoSurface, IEquatable<GeoPolygon>
     {
         /// <summary>Gets the closed exterior ring: the first and the last vertex are equal and there are at least four positions.</summary>
-        public IReadOnlyList<GeoCoordinate> ExteriorRing { get; }
+        public IReadOnlyList<Wgs84Coordinate> ExteriorRing { get; }
 
         /// <summary>
         /// Optional interior rings (holes) mapped from <c>&lt;gml:interior&gt;</c> elements (e.g., in QVACI ash cloud contours).
         /// </summary>
-        public IReadOnlyList<IReadOnlyList<GeoCoordinate>> InteriorRings { get; }
+        public IReadOnlyList<IReadOnlyList<Wgs84Coordinate>> InteriorRings { get; }
 
         private GeoPolygon(
-            IReadOnlyList<GeoCoordinate> exteriorRing,
-            IReadOnlyList<IReadOnlyList<GeoCoordinate>> interiorRings)
+            IReadOnlyList<Wgs84Coordinate> exteriorRing,
+            IReadOnlyList<IReadOnlyList<Wgs84Coordinate>> interiorRings)
         {
             ExteriorRing = exteriorRing;
             InteriorRings = interiorRings;
         }
 
+#pragma warning disable RS0026 // Both overloads shipped before; only the coordinate type was renamed (Wgs84Coordinate), so the analyzer reads them as new overloads with optional parameters.
         /// <summary>Creates a polygon without interior rings. The exterior ring is closed when its last vertex differs from the first.</summary>
         /// <param name="coordinates">The exterior ring vertices; at least three distinct vertices are required.</param>
         /// <param name="location">The location attached to the error when the creation fails; <c>null</c> when unknown.</param>
         /// <returns>The polygon, or a failure with code <c>GEO-POLYGON-MIN-VERTICES</c> or <c>GEO-POLYGON-DEGENERATE</c>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="coordinates"/> is <c>null</c>.</exception>
-        public static Result<GeoPolygon> Create(IEnumerable<GeoCoordinate> coordinates, string? location = null)
+        public static Result<GeoPolygon> Create(IEnumerable<Wgs84Coordinate> coordinates, string? location = null)
         {
             return Create(coordinates, null, location);
         }
@@ -47,8 +48,8 @@ namespace Iwxxm.Net.Reports
         /// <returns>The polygon, or a failure with code <c>GEO-POLYGON-MIN-VERTICES</c>, <c>GEO-POLYGON-DEGENERATE</c> or <c>GEO-POLYGON-HOLE-DEGENERATE</c>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="coordinates"/> is <c>null</c>.</exception>
         public static Result<GeoPolygon> Create(
-            IEnumerable<GeoCoordinate> coordinates,
-            IEnumerable<IEnumerable<GeoCoordinate>>? interiorRings,
+            IEnumerable<Wgs84Coordinate> coordinates,
+            IEnumerable<IEnumerable<Wgs84Coordinate>>? interiorRings,
             string? location = null)
         {
             if (coordinates == null)
@@ -79,7 +80,7 @@ namespace Iwxxm.Net.Reports
                     location);
             }
 
-            var holes = new List<IReadOnlyList<GeoCoordinate>>();
+            var holes = new List<IReadOnlyList<Wgs84Coordinate>>();
             if (interiorRings != null)
             {
                 // A hole is a closed ring of at least 4 positions (RFC 7946 §3.1.6, GML LinearRing); a degenerate hole is an
@@ -102,14 +103,15 @@ namespace Iwxxm.Net.Reports
                             location);
                     }
 
-                    holes.Add(new ReadOnlyCollection<GeoCoordinate>(holeVertices));
+                    holes.Add(new ReadOnlyCollection<Wgs84Coordinate>(holeVertices));
                 }
             }
 
             return Result<GeoPolygon>.Success(new GeoPolygon(
-                new ReadOnlyCollection<GeoCoordinate>(vertices),
-                new ReadOnlyCollection<IReadOnlyList<GeoCoordinate>>(holes)));
+                new ReadOnlyCollection<Wgs84Coordinate>(vertices),
+                new ReadOnlyCollection<IReadOnlyList<Wgs84Coordinate>>(holes)));
         }
+#pragma warning restore RS0026
 
         /// <inheritdoc />
         public override TResult Match<TResult>(Func<GeoPolygon, TResult> polygon, Func<GeoCircle, TResult> circle) =>

@@ -39,8 +39,8 @@ namespace Iwxxm.Net.Tests
             var jetStream = report.JetStreams[0];
             Assert.Equal("uuid.8c3d3467-e398-4627-ab23-f9e57c2215b5", jetStream.Id);
             Assert.Equal(11, jetStream.AxisTrajectory.Count);
-            Assert.Equal(new GeoCoordinate(35.4, -104.7), jetStream.AxisTrajectory[0]);
-            Assert.Equal(new GeoCoordinate(41.9, -78.9), jetStream.AxisTrajectory[10]);
+            Assert.Equal(new Wgs84Coordinate(35.4, -104.7), jetStream.AxisTrajectory[0]);
+            Assert.Equal(new Wgs84Coordinate(41.9, -78.9), jetStream.AxisTrajectory[10]);
             Assert.Equal(5, jetStream.CorePoints.Count);
             // Max wind speed is 61.8 m/s (~120.13 kt) at 15240 m MSL (kept as reported, not converted to FL500)
             Assert.Equal(Vertical(15240, VerticalUnit.Meters, VerticalReference.Msl), jetStream.CoreLevel);
@@ -73,7 +73,7 @@ namespace Iwxxm.Net.Tests
             var volcano = report.Volcanoes[0];
             Assert.Equal("uuid.bb8c4828-5d6e-41fb-ac96-130a8c3a7cf2", volcano.Id);
             Assert.Equal("ETNA", volcano.Name);
-            Assert.Equal(new GeoCoordinate(37.7, 15.0), volcano.Position);
+            Assert.Equal(new Wgs84Coordinate(37.7, 15.0), volcano.Position);
 
             // 5. Verify Turbulence mapped from MeteorologicalFeature (ElevatedVolume 10363.2-12192.0 m MSL + DegreeOfTurbulence 10)
             Assert.Single(report.Turbulences);
@@ -105,19 +105,19 @@ namespace Iwxxm.Net.Tests
             var cyclone = report.TropicalCyclones[0];
             Assert.Equal("uuid.024d97bd-0dae-4a8e-8b94-3bac68c961e9", cyclone.Id);
             Assert.Equal("FRED", cyclone.Name);
-            Assert.Equal(new GeoCoordinate(25.0, -78.0), cyclone.Position);
+            Assert.Equal(new Wgs84Coordinate(25.0, -78.0), cyclone.Position);
 
             // 8. Verify Sandstorm mapped from MeteorologicalFeature (Point at 25.0, -78.0)
             Assert.Single(report.Sandstorms);
             var sandstorm = report.Sandstorms[0];
             Assert.Equal("uuid.53fd5553-39d1-4f79-8439-d695d22e8590", sandstorm.Id);
-            Assert.Equal(new GeoCoordinate(25.0, -78.0), sandstorm.Position);
+            Assert.Equal(new Wgs84Coordinate(25.0, -78.0), sandstorm.Position);
 
             // 9. Verify RadiationIncident mapped from MeteorologicalFeature (Point at 53.2, -24.1 with nil siteName/incidentTime)
             Assert.Single(report.RadiationIncidents);
             var radiation = report.RadiationIncidents[0];
             Assert.Equal("uuid.821e1c84-9688-4585-861f-153770ed4a90", radiation.Id);
-            Assert.Equal(new GeoCoordinate(53.2, -24.1), radiation.Position);
+            Assert.Equal(new Wgs84Coordinate(53.2, -24.1), radiation.Position);
             Assert.Null(radiation.SiteName);
             Assert.Null(radiation.IncidentTimeUtc);
         }

@@ -9,7 +9,7 @@ namespace Iwxxm.Net.Reports
     public sealed class JetStreamCorePoint : IEquatable<JetStreamCorePoint>
     {
         /// <summary>Gets the position of the wind symbol (<c>iwxxm:location</c>).</summary>
-        public GeoCoordinate Location { get; }
+        public Wgs84Coordinate Location { get; }
         /// <summary>Level of the core point as reported (value, unit and vertical reference; e.g. <c>15240 M MSL</c>).</summary>
         public VerticalLimit Level { get; }
         /// <summary>Wind speed exactly as reported (<c>m/s</c> or <c>[kn_i]</c>).</summary>
@@ -26,7 +26,7 @@ namespace Iwxxm.Net.Reports
         /// <param name="lowerIsotachLimit">The level of the lower isotach; <c>null</c> when not reported.</param>
         /// <param name="upperIsotachLimit">The level of the upper isotach; <c>null</c> when not reported.</param>
         public JetStreamCorePoint(
-            GeoCoordinate location,
+            Wgs84Coordinate location,
             VerticalLimit level,
             Speed windSpeed,
             VerticalLimit? lowerIsotachLimit = null,

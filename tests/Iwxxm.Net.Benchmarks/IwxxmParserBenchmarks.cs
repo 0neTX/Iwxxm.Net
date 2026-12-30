@@ -77,7 +77,7 @@ namespace Iwxxm.Net.Benchmarks
         }
 
         [Benchmark(Description = "GmlCoordinateTokenizer Zero-Array-Allocation gml:posList Scan")]
-        public Result<IReadOnlyList<GeoCoordinate>> TokenizeGmlPosList()
+        public Result<IReadOnlyList<Wgs84Coordinate>> TokenizeGmlPosList()
         {
             return GmlCoordinateTokenizer.ParsePosList(_samplePosList, 2, "Benchmark/posList");
         }

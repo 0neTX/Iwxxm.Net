@@ -30,7 +30,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
         }
 
         private static GeoPolygon Polygon(params (double Lat, double Lon)[] vertices) =>
-            GeoPolygon.Create(vertices.Select(v => new GeoCoordinate(v.Lat, v.Lon))).Value;
+            GeoPolygon.Create(vertices.Select(v => new Wgs84Coordinate(v.Lat, v.Lon))).Value;
 
         [Fact]
         public void PolygonStraddlingTheAntimeridian_IsSplitIntoAMultiPolygon_WithWestGreaterThanEast()
@@ -60,11 +60,11 @@ namespace Iwxxm.Net.Tests.DataFidelity
         {
             var tca = Tca.Create(
                 "t1", T0, ReportStatus.Normal, PermissibleUsage.Operational, "RJTD",
-                observation: new TropicalCycloneTrackPoint(T0, new GeoCoordinate(20, 175), null),
+                observation: new TropicalCycloneTrackPoint(T0, new Wgs84Coordinate(20, 175), null),
                 forecasts: new[]
                 {
-                    new TropicalCycloneTrackPoint(T0.AddHours(6), new GeoCoordinate(22, 179), null),
-                    new TropicalCycloneTrackPoint(T0.AddHours(12), new GeoCoordinate(24, -177), null)
+                    new TropicalCycloneTrackPoint(T0.AddHours(6), new Wgs84Coordinate(22, 179), null),
+                    new TropicalCycloneTrackPoint(T0.AddHours(12), new Wgs84Coordinate(24, -177), null)
                 }).Value;
 
             JsonElement root = Export(tca, out JsonDocument json);
@@ -91,7 +91,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
         [Fact]
         public void CircleCrossingTheAntimeridian_IsSplit()
         {
-            Sigmet sigmet = SigmetWith(GeoCircle.Create(new GeoCoordinate(0, 179.5), new Length(200, LengthUnit.Kilometers)).Value);
+            Sigmet sigmet = SigmetWith(GeoCircle.Create(new Wgs84Coordinate(0, 179.5), new Length(200, LengthUnit.Kilometers)).Value);
 
             JsonElement root = Export(sigmet, out JsonDocument json);
             using (json)
@@ -133,8 +133,8 @@ namespace Iwxxm.Net.Tests.DataFidelity
         {
             var exterior = new[] { (60.0, 0.0), (60.0, 90.0), (60.0, 180.0), (60.0, -90.0), (60.0, 0.0) };
             var result = GeoPolygon.Create(
-                exterior.Select(v => new GeoCoordinate(v.Item1, v.Item2)),
-                holes.Select(h => h.Select(v => new GeoCoordinate(v.Lat, v.Lon))));
+                exterior.Select(v => new Wgs84Coordinate(v.Item1, v.Item2)),
+                holes.Select(h => h.Select(v => new Wgs84Coordinate(v.Lat, v.Lon))));
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             return result.Value;
         }

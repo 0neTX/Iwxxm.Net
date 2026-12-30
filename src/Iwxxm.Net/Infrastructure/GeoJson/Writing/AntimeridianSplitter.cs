@@ -785,7 +785,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
 
         /// <summary>
         /// Gets a value indicating whether a closed ring has no area at the precision it is written at: on the grid of
-        /// <see cref="GeoCoordinate.Precision"/> degrees all its positions lie on one line (a spur along a pole, a ring along a strip
+        /// <see cref="Wgs84Coordinate.Precision"/> degrees all its positions lie on one line (a spur along a pole, a ring along a strip
         /// border, a lobe cut down to a line). The test is made on the grid positions themselves, in exact arithmetic, so it has no
         /// tolerance to choose and no rounding error to be mistaken for an area: a ring that has any area on the grid, however small,
         /// is a polygon; a ring that has none is not (a polygon of zero area is not valid, RFC 7946 section 3.1.6). The test looks at the
@@ -809,7 +809,7 @@ namespace Iwxxm.Net.Infrastructure.GeoJson.Writing
             return twiceArea == 0m;
         }
 
-        private static long Cell(double degrees) => (long)Math.Round(degrees / GeoCoordinate.Precision);
+        private static long Cell(double degrees) => (long)Math.Round(degrees / Wgs84Coordinate.Precision);
 
         /// <summary>
         /// Leaves out the pieces that have no area on the output grid (and the interior rings that have none), which every way of

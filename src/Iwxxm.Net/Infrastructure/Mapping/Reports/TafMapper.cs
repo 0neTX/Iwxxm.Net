@@ -23,7 +23,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
                 errors,
                 out string designator,
                 out string? name,
-                out GeoCoordinate? position);
+                out Wgs84Coordinate? position);
 
             // validPeriod and cancelledReportValidPeriod are minOccurs="0" (taf.xsd): optional.
             GmlTimeReader.ReadPeriod(root.Element(IwxxmNs + "validPeriod"), "validPeriod", null, id, errors, out DateTimeOffset? validFrom, out DateTimeOffset? validUntil);

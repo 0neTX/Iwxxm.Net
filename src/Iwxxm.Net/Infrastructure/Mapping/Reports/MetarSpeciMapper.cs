@@ -26,7 +26,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
             bool isAutomatedStation,
             string aerodromeDesignator,
             string? aerodromeName,
-            GeoCoordinate? aerodromePosition,
+            Wgs84Coordinate? aerodromePosition,
             bool isNilObservation,
             CodeListValue<NilReason>? observationNilReason,
             bool isTranslationFailed,
@@ -65,7 +65,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
                 errors,
                 out string designator,
                 out string? name,
-                out GeoCoordinate? position);
+                out Wgs84Coordinate? position);
 
             XElement? obsProp = root.Element(IwxxmNs + "observation");
             CodeListValue<NilReason>? obsNilReason = AerodromeConditionsReader.ReadNilReason(obsProp);

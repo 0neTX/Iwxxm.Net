@@ -12,135 +12,135 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = -78
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -56.1
                       Lon = -82.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -51.8
                       Lon = -86.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -47.3
                       Lon = -90.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -42.7
                       Lon = -93.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -38.1
                       Lon = -95.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -33.4
                       Lon = -97.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = -99.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -28.6
                       Lon = -99.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -23.9
                       Lon = -101.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -19.1
                       Lon = -103.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -14.3
                       Lon = -104.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -9.5
                       Lon = -106.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -4.7
                       Lon = -107.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = -109.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0.1
                       Lon = -109.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 4.9
                       Lon = -110.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 9.7
                       Lon = -112
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 14.5
                       Lon = -113.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 19.3
                       Lon = -115
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 24.1
                       Lon = -116.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 28.8
                       Lon = -118.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = -118.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 33.5
                       Lon = -120.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 38.2
                       Lon = -122.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 42.9
                       Lon = -124.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 47.4
                       Lon = -127.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 51.9
                       Lon = -131.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 56.3
                       Lon = -135.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = -139.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = -180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = -78
                     }
@@ -149,135 +149,135 @@ SpaceWx {
                 }
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 56.3
                       Lon = 97
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = 101.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = 180
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = 39.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -56.1
                       Lon = 44.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -51.8
                       Lon = 48.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -47.3
                       Lon = 52.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -42.7
                       Lon = 55
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -38.1
                       Lon = 57.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -33.4
                       Lon = 59.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = 61
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -28.6
                       Lon = 61.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -23.9
                       Lon = 63.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -19.1
                       Lon = 65
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -14.3
                       Lon = 66.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -9.5
                       Lon = 68
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -4.7
                       Lon = 69.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = 70.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0.1
                       Lon = 70.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 4.9
                       Lon = 72.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 9.7
                       Lon = 73.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 14.5
                       Lon = 75.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 19.3
                       Lon = 76.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 24.1
                       Lon = 78.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 28.8
                       Lon = 80.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = 80.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 33.5
                       Lon = 82.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 38.2
                       Lon = 84.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 42.9
                       Lon = 86.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 47.4
                       Lon = 89.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 51.9
                       Lon = 92.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 56.3
                       Lon = 97
                     }
@@ -326,335 +326,335 @@ SpaceWx {
               Areas = [
                 GeoPolygon {
                   ExteriorRing = [
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = -140
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 56.2
                       Lon = -135.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 51.8
                       Lon = -131.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 47.3
                       Lon = -127.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 42.7
                       Lon = -124.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 38.1
                       Lon = -122.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 33.4
                       Lon = -120.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = -118.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 28.7
                       Lon = -118.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 23.9
                       Lon = -116.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 19.1
                       Lon = -114.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 14.4
                       Lon = -113.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 9.6
                       Lon = -111.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 4.7
                       Lon = -110.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = -109
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -0.1
                       Lon = -109
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -4.9
                       Lon = -107.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -9.7
                       Lon = -106.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -14.5
                       Lon = -104.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -19.3
                       Lon = -103.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -24
                       Lon = -101.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -28.8
                       Lon = -99.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = -99.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -33.5
                       Lon = -97.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -38.2
                       Lon = -95.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -42.8
                       Lon = -93.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -47.4
                       Lon = -90.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -51.9
                       Lon = -87
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -56.3
                       Lon = -82.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = -78.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60.5
                       Lon = -77.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -64.4
                       Lon = -71.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -68
                       Lon = -62.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -70.9
                       Lon = -51
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -72.9
                       Lon = -36.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -73.6
                       Lon = -19.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -72.9
                       Lon = -1.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -70.9
                       Lon = 12.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -68
                       Lon = 24.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -64.4
                       Lon = 33
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60.5
                       Lon = 39.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -60
                       Lon = 40.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -56.3
                       Lon = 44.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -51.9
                       Lon = 48.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -47.4
                       Lon = 52.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -42.8
                       Lon = 55
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -38.2
                       Lon = 57.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -33.5
                       Lon = 59.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -30
                       Lon = 61
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -28.8
                       Lon = 61.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -24
                       Lon = 63.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -19.3
                       Lon = 64.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -14.5
                       Lon = 66.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -9.7
                       Lon = 67.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -4.9
                       Lon = 69.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = -0.1
                       Lon = 70.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 0
                       Lon = 70.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 4.7
                       Lon = 72.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 9.6
                       Lon = 73.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 14.4
                       Lon = 75.2
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 19.1
                       Lon = 76.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 23.9
                       Lon = 78.4
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 28.7
                       Lon = 80.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 30
                       Lon = 80.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 33.4
                       Lon = 82.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 38.1
                       Lon = 84.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 42.7
                       Lon = 86.7
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 47.3
                       Lon = 89.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 51.8
                       Lon = 93
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 56.2
                       Lon = 97.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = 101.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60.4
                       Lon = 102.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 64.3
                       Lon = 108.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 67.9
                       Lon = 117.6
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 70.8
                       Lon = 129.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 72.8
                       Lon = 143.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 73.5
                       Lon = 160.9
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 72.8
                       Lon = 178
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 70.8
                       Lon = -167.3
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 67.9
                       Lon = -155.8
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 64.3
                       Lon = -147.1
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60.4
                       Lon = -140.5
                     }
-                    GeoCoordinate {
+                    Wgs84Coordinate {
                       Lat = 60
                       Lon = -140
                     }

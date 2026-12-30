@@ -11,9 +11,9 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the <c>gml:id</c> of the feature.</summary>
         public string Id { get; }
         /// <summary>Gets the position of the sandstorm or duststorm symbol.</summary>
-        public GeoCoordinate Position { get; }
+        public Wgs84Coordinate Position { get; }
 
-        private Sandstorm(string id, GeoCoordinate position)
+        private Sandstorm(string id, Wgs84Coordinate position)
         {
             Id = id;
             Position = position;
@@ -23,7 +23,7 @@ namespace Iwxxm.Net.Reports
         /// <param name="id">The <c>gml:id</c> of the feature; required (not blank).</param>
         /// <param name="position">The position of the symbol.</param>
         /// <returns>The sandstorm, or a failure with code <c>DOMAIN-SANDSTORM-ID</c>.</returns>
-        public static Result<Sandstorm> Create(string id, GeoCoordinate position)
+        public static Result<Sandstorm> Create(string id, Wgs84Coordinate position)
         {
             if (string.IsNullOrWhiteSpace(id))
             {

@@ -3,55 +3,55 @@ Qvaci {
     VolcanicAshConcentrationCloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.102
             Lon = 105.422
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.308
             Lon = 105.514
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.367
             Lon = 105.518
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.4
             Lon = 105.533
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.411
             Lon = 105.537
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.412
             Lon = 105.543
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.409
             Lon = 105.568
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.408
             Lon = 105.579
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.404
             Lon = 105.583
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.396
             Lon = 105.584
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.321
             Lon = 105.574
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.312
             Lon = 105.568
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.102
             Lon = 105.422
           }
@@ -91,59 +91,59 @@ Qvaci {
     VolcanicAshConcentrationCloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.1
             Lon = 105.422
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.479
             Lon = 105.508
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.587
             Lon = 105.569
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.647
             Lon = 105.627
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.657
             Lon = 105.712
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.623
             Lon = 105.749
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.595
             Lon = 105.774
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.557
             Lon = 105.777
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.526
             Lon = 105.759
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.443
             Lon = 105.658
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.428
             Lon = 105.643
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.406
             Lon = 105.639
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.307
             Lon = 105.607
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.1
             Lon = 105.422
           }
@@ -183,39 +183,39 @@ Qvaci {
     VolcanicAshConcentrationCloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.698
             Lon = 105.753
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.743
             Lon = 105.718
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.828
             Lon = 105.741
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.844
             Lon = 105.805
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.849
             Lon = 105.854
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.786
             Lon = 105.905
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.728
             Lon = 105.891
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.71
             Lon = 105.845
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.698
             Lon = 105.753
           }
@@ -255,115 +255,115 @@ Qvaci {
     VolcanicAshConcentrationCloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.098
             Lon = 105.421
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.333
             Lon = 105.425
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.458
             Lon = 105.437
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.621
             Lon = 105.461
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.707
             Lon = 105.492
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.811
             Lon = 105.546
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.913
             Lon = 105.603
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.985
             Lon = 105.645
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.019
             Lon = 105.695
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.033
             Lon = 105.752
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.022
             Lon = 105.795
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.904
             Lon = 105.871
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.666
             Lon = 106.05
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.606
             Lon = 106.075
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.54
             Lon = 106.099
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.472
             Lon = 106.115
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.426
             Lon = 106.116
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.386
             Lon = 106.108
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.357
             Lon = 106.085
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.333
             Lon = 106.036
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.329
             Lon = 105.987
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.347
             Lon = 105.931
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.375
             Lon = 105.878
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.397
             Lon = 105.836
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.403
             Lon = 105.764
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.384
             Lon = 105.718
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.37
             Lon = 105.691
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.098
             Lon = 105.421
           }
@@ -403,138 +403,138 @@ Qvaci {
     VolcanicAshConcentrationCloud {
       Area = GeoPolygon {
         ExteriorRing = [
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.097
             Lon = 105.42
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.474
             Lon = 105.349
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.701
             Lon = 105.333
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.993
             Lon = 105.32
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.124
             Lon = 105.373
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.21
             Lon = 105.438
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.209
             Lon = 105.655
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.161
             Lon = 105.775
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -7.034
             Lon = 106.013
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.793
             Lon = 106.324
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.568
             Lon = 106.559
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.467
             Lon = 106.602
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.356
             Lon = 106.607
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.297
             Lon = 106.604
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.247
             Lon = 106.555
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.221
             Lon = 106.446
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.223
             Lon = 106.311
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.224
             Lon = 106.13
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.23
             Lon = 105.986
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.236
             Lon = 105.853
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.222
             Lon = 105.749
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.187
             Lon = 105.632
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.15
             Lon = 105.525
           }
-          GeoCoordinate {
+          Wgs84Coordinate {
             Lat = -6.097
             Lon = 105.42
           }
         ]
         InteriorRings = [
           [
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.5
               Lon = 106.424
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.461
               Lon = 106.458
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.404
               Lon = 106.436
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.41
               Lon = 106.35
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.435
               Lon = 106.288
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.509
               Lon = 106.272
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.536
               Lon = 106.311
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.541
               Lon = 106.364
             }
-            GeoCoordinate {
+            Wgs84Coordinate {
               Lat = -6.5
               Lon = 106.424
             }
@@ -593,7 +593,7 @@ Qvaci {
       IavceiNumber = "262000"
       Id = "uuid.48ec622f-338c-4653-8df4-2646afd2a703"
       Name = "KRAKATAU"
-      Position = GeoCoordinate {
+      Position = Wgs84Coordinate {
         Lat = -6.102
         Lon = 105.423
       }

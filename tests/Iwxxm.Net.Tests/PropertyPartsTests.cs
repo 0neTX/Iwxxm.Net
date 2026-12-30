@@ -112,14 +112,14 @@ namespace Iwxxm.Net.Tests
 
         private static GeoPolygon Square()
         {
-            var result = GeoPolygon.Create(new[] { new GeoCoordinate(0, 0), new GeoCoordinate(0, 1), new GeoCoordinate(1, 1), new GeoCoordinate(1, 0) });
+            var result = GeoPolygon.Create(new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(0, 1), new Wgs84Coordinate(1, 1), new Wgs84Coordinate(1, 0) });
             Assert.True(result.IsSuccess);
             return result.Value;
         }
 
         private static GeoCircle Circle()
         {
-            var result = GeoCircle.Create(new GeoCoordinate(10, 20), new Length(5, LengthUnit.NauticalMiles));
+            var result = GeoCircle.Create(new Wgs84Coordinate(10, 20), new Length(5, LengthUnit.NauticalMiles));
             Assert.True(result.IsSuccess);
             return result.Value;
         }
@@ -156,8 +156,8 @@ namespace Iwxxm.Net.Tests
             {
                 PartsOf(t => GeoJsonFeature.ForSurface("p", square, t)),
                 PartsOf(t => GeoJsonFeature.ForPolygon("p", square, t)),
-                PartsOf(t => GeoJsonFeature.ForPoint("p", new GeoCoordinate(3, 4), t)),
-                PartsOf(t => GeoJsonFeature.ForLineString("l", new[] { new GeoCoordinate(0, 0), new GeoCoordinate(1, 1) }, t)),
+                PartsOf(t => GeoJsonFeature.ForPoint("p", new Wgs84Coordinate(3, 4), t)),
+                PartsOf(t => GeoJsonFeature.ForLineString("l", new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(1, 1) }, t)),
             };
 
             foreach (GeometryParts parts in all)
@@ -187,7 +187,7 @@ namespace Iwxxm.Net.Tests
         [Fact]
         public void Geometry_DroppedInteriorRings_IsNullWhenZero_AndTheCountOtherwise()
         {
-            GeoJsonGeometry none = GeoJsonGeometryFactory.Point(new GeoCoordinate(0, 0));
+            GeoJsonGeometry none = GeoJsonGeometryFactory.Point(new Wgs84Coordinate(0, 0));
             Assert.Null(GeometryParts.Of(none).DroppedInteriorRings);
             Assert.Null(GeometryParts.Of((GeoJsonGeometry?)null).DroppedInteriorRings);
             Assert.Equal(2, GeometryParts.Of(none.WithDroppedInteriorRings(2)).DroppedInteriorRings);

@@ -1329,7 +1329,7 @@ using System;
 using System.Linq;
 using Iwxxm.Net.Reports;
 
-GeoCoordinate Point(double lat, double lon) => GeoCoordinate.Create(lat, lon).Value;
+Wgs84Coordinate Point(double lat, double lon) => Wgs84Coordinate.Create(lat, lon).Value;
 
 GeoSurface polygon = GeoPolygon.Create(new[] { Point(40, -10), Point(40, 0), Point(45, 0), Point(45, -10) }).Value;
 GeoSurface circle = GeoCircle.Create(Point(27.1, -73.1), new Length(250, LengthUnit.NauticalMiles)).Value;
@@ -1365,7 +1365,7 @@ action overload: polygon, 5 ring points
 switch: circle, radius 250 [nmi_i]
 ```
 
-A `GeoCoordinate` rejects latitudes outside [-90, 90] and longitudes outside [-180, 180]; polygon holes live in `GeoPolygon.InteriorRings`.
+A `Wgs84Coordinate` rejects latitudes outside [-90, 90] and longitudes outside [-180, 180]; polygon holes live in `GeoPolygon.InteriorRings`.
 
 ### Code lists: `CodeListValue<T>`
 
@@ -1471,12 +1471,12 @@ classDiagram
     }
     class JetStream {
         +Id
-        +AxisTrajectory : GeoCoordinate list
+        +AxisTrajectory : Wgs84Coordinate list
         +CoreLevel : VerticalLimit
         +MaxWindSpeed : Speed
     }
     class JetStreamCorePoint {
-        +Location : GeoCoordinate
+        +Location : Wgs84Coordinate
         +Level : VerticalLimit
         +WindSpeed : Speed
         +LowerIsotachLimit : VerticalLimit?
@@ -1615,8 +1615,8 @@ foreach (JetStreamCorePoint p in fast)
 JetStreamCorePoint strongest = jet.CorePoints.MaxBy(p => p.WindSpeed.ToKnots())!;
 Console.WriteLine($"Strongest wind symbol: {strongest.WindSpeed} at {strongest.Location}");
 
-GeoCoordinate start = jet.AxisTrajectory.First();
-GeoCoordinate end = jet.AxisTrajectory.Last();
+Wgs84Coordinate start = jet.AxisTrajectory.First();
+Wgs84Coordinate end = jet.AxisTrajectory.Last();
 Console.WriteLine($"Axis runs from {start} to {end} ({jet.AxisTrajectory.Count} points)");
 ```
 ```output

@@ -32,10 +32,10 @@ namespace Iwxxm.Net.Tests.DataFidelity
         }
 
         private static GeoSurface Polygon() =>
-            GeoPolygon.Create(new[] { new GeoCoordinate(0, 0), new GeoCoordinate(0, 10), new GeoCoordinate(10, 10), new GeoCoordinate(0, 0) }).Value;
+            GeoPolygon.Create(new[] { new Wgs84Coordinate(0, 0), new Wgs84Coordinate(0, 10), new Wgs84Coordinate(10, 10), new Wgs84Coordinate(0, 0) }).Value;
 
         private static GeoSurface Circle() =>
-            GeoCircle.Create(new GeoCoordinate(5, 5), new Length(100, LengthUnit.Kilometers)).Value;
+            GeoCircle.Create(new Wgs84Coordinate(5, 5), new Length(100, LengthUnit.Kilometers)).Value;
 
         [Fact]
         public void GeoSurface_MatchWithActions_RunsExactlyTheHandlerOfTheConcreteCase()
@@ -86,7 +86,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             EnRoutePhenomenonVolume volume = Assert.Single(result.Value.EvolvingConditions);
             GeoCircle circle = Assert.IsType<GeoCircle>(volume.Area);
-            Assert.Equal(new GeoCoordinate(27.1, -73.1), circle.Centre);
+            Assert.Equal(new Wgs84Coordinate(27.1, -73.1), circle.Centre);
             Assert.Equal(new Length(250.0, LengthUnit.NauticalMiles), circle.Radius);
             Assert.Equal(500.0, volume.UpperLimit!.Value.Amount);
             Assert.Equal("circle", volume.Area!.Match(_ => "polygon", _ => "circle"));
@@ -100,7 +100,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             EnRoutePhenomenonVolume cb = Assert.Single(result.Value.CumulonimbusCloudLocations);
             GeoCircle circle = Assert.IsType<GeoCircle>(cb.Area);
-            Assert.Equal(new GeoCoordinate(27.1, -73.1), circle.Centre);
+            Assert.Equal(new Wgs84Coordinate(27.1, -73.1), circle.Centre);
             Assert.Equal(new Length(250.0, LengthUnit.NauticalMiles), circle.Radius);
             Assert.Equal(VerticalReference.Std, cb.UpperLimit!.Value.Reference);
         }
@@ -114,7 +114,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
             SpaceWeatherIntensityAndRegion severe = result.Value.Analyses[0].IntensityAndRegions.Single(a => a.Intensity == "SEV");
             SpaceWeatherRegion daysideRegion = Assert.Single(severe.Regions, r => r.LocationIndicators.Any(l => l.Code == SpaceWeatherLocation.Dayside));
             GeoCircle dayside = Assert.Single(daysideRegion.Areas.OfType<GeoCircle>());
-            Assert.Equal(new GeoCoordinate(-16.71, 70.94), dayside.Centre);
+            Assert.Equal(new Wgs84Coordinate(-16.71, 70.94), dayside.Centre);
             Assert.Equal(new Length(10100.0, LengthUnit.Kilometers), dayside.Radius);
             Assert.Equal(4, severe.Regions.SelectMany(r => r.Areas).OfType<GeoPolygon>().Count());
 
@@ -186,7 +186,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
             Assert.True(result.IsSuccess, string.Join(" | ", result.Errors));
             Turbulence turbulence = result.Value.Turbulences.Single(t => t.Area is GeoCircle);
             var circle = (GeoCircle)turbulence.Area;
-            Assert.Equal(new GeoCoordinate(50.0, -60.0), circle.Centre);
+            Assert.Equal(new Wgs84Coordinate(50.0, -60.0), circle.Centre);
             Assert.Equal(new Length(300.0, LengthUnit.Kilometers), circle.Radius);
             Assert.Equal(IwxxmSigwxParser.ParseFile(PathOf("WAFS-Example.xml")).Value.Turbulences.Count, result.Value.Turbulences.Count);
         }
@@ -194,7 +194,7 @@ namespace Iwxxm.Net.Tests.DataFidelity
         [Fact]
         public void GeoCircle_RequiresAStrictlyPositiveRadius()
         {
-            var result = GeoCircle.Create(new GeoCoordinate(0, 0), new Length(0.0, LengthUnit.Kilometers));
+            var result = GeoCircle.Create(new Wgs84Coordinate(0, 0), new Length(0.0, LengthUnit.Kilometers));
 
             Assert.True(result.IsFailure);
             Assert.Equal("GEO-CIRCLE-RADIUS-INVALID", result.Errors[0].Code);

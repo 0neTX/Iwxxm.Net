@@ -72,7 +72,7 @@ namespace Iwxxm.Net.Reports
         /// <summary>Gets the aerodrome name (<c>aixm:name</c>), or <c>null</c> when the document does not carry it.</summary>
         public string? AerodromeName { get; }
         /// <summary>Gets the aerodrome reference point (<c>aixm:ARP</c> of the <c>iwxxm:aerodrome</c> feature), or <c>null</c> when the document does not carry it.</summary>
-        public GeoCoordinate? AerodromePosition { get; }
+        public Wgs84Coordinate? AerodromePosition { get; }
         /// <summary>Gets a value indicating whether <c>iwxxm:observation</c> is nil (a missing report): the element carries a <c>nilReason</c> and no observed conditions, see <see cref="ObservationNilReason"/>.</summary>
         public bool IsNilObservation { get; }
         /// <summary>Gets the <c>nilReason</c> of a nil <c>iwxxm:observation</c> as a code of the WMO nil-reason register <c>http://codes.wmo.int/common/nil</c> (typically <see cref="NilReason.Missing"/>: the whole report is missing), or <c>null</c> when conditions are reported. A reason outside the official register is kept as <c>Unknown</c> with the reference as written in <see cref="CodeListValue{TCode}.Notation"/> (a known code has its code as notation).</summary>
@@ -135,7 +135,7 @@ namespace Iwxxm.Net.Reports
             bool isAutomatedStation,
             string aerodromeDesignator,
             string? aerodromeName,
-            GeoCoordinate? aerodromePosition,
+            Wgs84Coordinate? aerodromePosition,
             bool isNilObservation,
             CodeListValue<NilReason>? observationNilReason,
             bool isTranslationFailed,
@@ -226,7 +226,7 @@ namespace Iwxxm.Net.Reports
             internal bool IsAutomatedStation;
             internal string AerodromeDesignator = string.Empty;
             internal string? AerodromeName;
-            internal GeoCoordinate? AerodromePosition;
+            internal Wgs84Coordinate? AerodromePosition;
             internal bool IsNilObservation;
             internal CodeListValue<NilReason>? ObservationNilReason;
             internal bool IsTranslationFailed;

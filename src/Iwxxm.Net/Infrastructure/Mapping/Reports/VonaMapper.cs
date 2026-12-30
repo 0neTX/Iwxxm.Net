@@ -32,7 +32,7 @@ namespace Iwxxm.Net.Infrastructure.Mapping.Reports
                 if (phenHref != null && phenHref.EndsWith("/VOLCANO", StringComparison.OrdinalIgnoreCase))
                 {
                     XElement? ptElem = feat.Element(IwxxmNs + "phenomenonGeometry")?.Element(GmlNs + "Point");
-                    GeoCoordinate? pos = GmlGeometryReader.ReadPoint(ptElem, featId, errors);
+                    Wgs84Coordinate? pos = GmlGeometryReader.ReadPoint(ptElem, featId, errors);
                     XElement? volElem = feat.Element(IwxxmNs + "phenomenonProperty")?.Element(IwxxmNs + "Volcano");
                     if (pos.HasValue && volElem != null)
                     {
