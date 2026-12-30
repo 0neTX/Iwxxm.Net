@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Official Schematron (Saxon): `OutOfMemoryException` is no longer converted into a result.** The three catch blocks of `OfficialSchematronValidator` (compile of the shared engine, execution of the Schematron, and reading of the input) turned any exception, including `OutOfMemoryException`, into a `ValidationError`. They now let `OutOfMemoryException` propagate, as the built-in `XsltSchematronValidator` and the documented contract (GUIDE and REFERENCE) already state.
+
 ### Documentation
 
 - **Guide: centre and base time of a SIGWX chart or bulletin.** A new section of `docs/GUIDE.md` shows how to read `originatingCentre` and `phenomenonBaseTimeUtc` the same way for a single chart (root `metadata`) and for a bulletin (`metadata.sigwxReports[i]`), keeping the value only when every chart that states it agrees. The library still does not merge the values of a bulletin. The snippet is compiled against the library and its output is real.
