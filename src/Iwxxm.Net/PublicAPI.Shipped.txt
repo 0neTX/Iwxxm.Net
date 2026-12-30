@@ -149,7 +149,7 @@ Iwxxm.Net.Reports.AerodromeHorizontalVisibility.PrevailingOperator.get -> Iwxxm.
 Iwxxm.Net.Reports.AerodromeObservation
 Iwxxm.Net.Reports.AerodromeObservation.AerodromeDesignator.get -> string!
 Iwxxm.Net.Reports.AerodromeObservation.AerodromeName.get -> string?
-Iwxxm.Net.Reports.AerodromeObservation.AerodromePosition.get -> Iwxxm.Net.Reports.GeoCoordinate?
+Iwxxm.Net.Reports.AerodromeObservation.AerodromePosition.get -> Iwxxm.Net.Reports.Wgs84Coordinate?
 Iwxxm.Net.Reports.AerodromeObservation.AirTemperatureCelsius.get -> double?
 Iwxxm.Net.Reports.AerodromeObservation.Cloud.get -> Iwxxm.Net.Reports.AerodromeCloud?
 Iwxxm.Net.Reports.AerodromeObservation.CloudAndVisibilityOk.get -> bool
@@ -604,7 +604,7 @@ Iwxxm.Net.Reports.ConvectiveCloudType.Unknown = 0 -> Iwxxm.Net.Reports.Convectiv
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.Area.get -> Iwxxm.Net.Reports.GeoSurface?
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.DirectionOfMotionDegrees.get -> double?
-Iwxxm.Net.Reports.EnRoutePhenomenonVolume.EnRoutePhenomenonVolume(string! id, Iwxxm.Net.Reports.GeoSurface? area, Iwxxm.Net.Reports.VerticalLimit? lowerLimit, Iwxxm.Net.Reports.VerticalLimit? upperLimit, Iwxxm.Net.Reports.IntensityChange? intensityChange = null, double? directionOfMotionDegrees = null, Iwxxm.Net.Reports.Speed? speedOfMotion = null, Iwxxm.Net.Reports.GeoCoordinate? tropicalCycloneCentre = null, Iwxxm.Net.Reports.TimeIndicator? timeIndicator = null, System.DateTimeOffset? phenomenonTimeUtc = null) -> void
+Iwxxm.Net.Reports.EnRoutePhenomenonVolume.EnRoutePhenomenonVolume(string! id, Iwxxm.Net.Reports.GeoSurface? area, Iwxxm.Net.Reports.VerticalLimit? lowerLimit, Iwxxm.Net.Reports.VerticalLimit? upperLimit, Iwxxm.Net.Reports.IntensityChange? intensityChange = null, double? directionOfMotionDegrees = null, Iwxxm.Net.Reports.Speed? speedOfMotion = null, Iwxxm.Net.Reports.Wgs84Coordinate? tropicalCycloneCentre = null, Iwxxm.Net.Reports.TimeIndicator? timeIndicator = null, System.DateTimeOffset? phenomenonTimeUtc = null) -> void
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.Equals(Iwxxm.Net.Reports.EnRoutePhenomenonVolume? other) -> bool
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.Id.get -> string!
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.IntensityChange.get -> Iwxxm.Net.Reports.IntensityChange?
@@ -612,7 +612,7 @@ Iwxxm.Net.Reports.EnRoutePhenomenonVolume.LowerLimit.get -> Iwxxm.Net.Reports.Ve
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.PhenomenonTimeUtc.get -> System.DateTimeOffset?
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.SpeedOfMotion.get -> Iwxxm.Net.Reports.Speed?
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.TimeIndicator.get -> Iwxxm.Net.Reports.TimeIndicator?
-Iwxxm.Net.Reports.EnRoutePhenomenonVolume.TropicalCycloneCentre.get -> Iwxxm.Net.Reports.GeoCoordinate?
+Iwxxm.Net.Reports.EnRoutePhenomenonVolume.TropicalCycloneCentre.get -> Iwxxm.Net.Reports.Wgs84Coordinate?
 Iwxxm.Net.Reports.EnRoutePhenomenonVolume.UpperLimit.get -> Iwxxm.Net.Reports.VerticalLimit?
 Iwxxm.Net.Reports.EruptingVolcanoProperties
 Iwxxm.Net.Reports.EruptingVolcanoProperties.BulletinIdentifier.get -> string?
@@ -725,15 +725,9 @@ Iwxxm.Net.Reports.ForecastAshConditionsProperties.ReportType.init -> void
 Iwxxm.Net.Reports.ForecastAshConditionsProperties.Status.get -> string?
 Iwxxm.Net.Reports.ForecastAshConditionsProperties.Status.init -> void
 Iwxxm.Net.Reports.GeoCircle
-Iwxxm.Net.Reports.GeoCircle.Centre.get -> Iwxxm.Net.Reports.GeoCoordinate
+Iwxxm.Net.Reports.GeoCircle.Centre.get -> Iwxxm.Net.Reports.Wgs84Coordinate
 Iwxxm.Net.Reports.GeoCircle.Equals(Iwxxm.Net.Reports.GeoCircle? other) -> bool
 Iwxxm.Net.Reports.GeoCircle.Radius.get -> Iwxxm.Net.Reports.Length
-Iwxxm.Net.Reports.GeoCoordinate
-Iwxxm.Net.Reports.GeoCoordinate.Equals(Iwxxm.Net.Reports.GeoCoordinate other) -> bool
-Iwxxm.Net.Reports.GeoCoordinate.GeoCoordinate() -> void
-Iwxxm.Net.Reports.GeoCoordinate.GeoCoordinate(double lat, double lon) -> void
-Iwxxm.Net.Reports.GeoCoordinate.Lat.get -> double
-Iwxxm.Net.Reports.GeoCoordinate.Lon.get -> double
 Iwxxm.Net.Reports.GeoJsonBoundingBoxes
 Iwxxm.Net.Reports.GeoJsonFeatureCollectionDto
 Iwxxm.Net.Reports.GeoJsonFeatureCollectionDto.BoundingBox.get -> System.Collections.Generic.IReadOnlyList<double>?
@@ -830,8 +824,8 @@ Iwxxm.Net.Reports.GeoJsonPropertiesBase.AdditionalProperties.init -> void
 Iwxxm.Net.Reports.GeoJsonSerializerOptions
 Iwxxm.Net.Reports.GeoPolygon
 Iwxxm.Net.Reports.GeoPolygon.Equals(Iwxxm.Net.Reports.GeoPolygon? other) -> bool
-Iwxxm.Net.Reports.GeoPolygon.ExteriorRing.get -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.GeoCoordinate>!
-Iwxxm.Net.Reports.GeoPolygon.InteriorRings.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.GeoCoordinate>!>!
+Iwxxm.Net.Reports.GeoPolygon.ExteriorRing.get -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.Wgs84Coordinate>!
+Iwxxm.Net.Reports.GeoPolygon.InteriorRings.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.Wgs84Coordinate>!>!
 Iwxxm.Net.Reports.GeoSurface
 Iwxxm.Net.Reports.GeoSurface.Match(System.Action<Iwxxm.Net.Reports.GeoPolygon!>! polygon, System.Action<Iwxxm.Net.Reports.GeoCircle!>! circle) -> void
 Iwxxm.Net.Reports.IGeoJsonProperties
@@ -902,7 +896,7 @@ Iwxxm.Net.Reports.IwxxmReportType.VolcanicAshAdvisory = 11 -> Iwxxm.Net.Reports.
 Iwxxm.Net.Reports.IwxxmReportType.VolcanicAshSigmet = 6 -> Iwxxm.Net.Reports.IwxxmReportType
 Iwxxm.Net.Reports.IwxxmReportType.VolcanoObservatoryNotice = 9 -> Iwxxm.Net.Reports.IwxxmReportType
 Iwxxm.Net.Reports.JetStream
-Iwxxm.Net.Reports.JetStream.AxisTrajectory.get -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.GeoCoordinate>!
+Iwxxm.Net.Reports.JetStream.AxisTrajectory.get -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.Wgs84Coordinate>!
 Iwxxm.Net.Reports.JetStream.CoreLevel.get -> Iwxxm.Net.Reports.VerticalLimit
 Iwxxm.Net.Reports.JetStream.CorePoints.get -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.Reports.JetStreamCorePoint!>!
 Iwxxm.Net.Reports.JetStream.Equals(Iwxxm.Net.Reports.JetStream? other) -> bool
@@ -910,9 +904,9 @@ Iwxxm.Net.Reports.JetStream.Id.get -> string!
 Iwxxm.Net.Reports.JetStream.MaxWindSpeed.get -> Iwxxm.Net.Reports.Speed
 Iwxxm.Net.Reports.JetStreamCorePoint
 Iwxxm.Net.Reports.JetStreamCorePoint.Equals(Iwxxm.Net.Reports.JetStreamCorePoint? other) -> bool
-Iwxxm.Net.Reports.JetStreamCorePoint.JetStreamCorePoint(Iwxxm.Net.Reports.GeoCoordinate location, Iwxxm.Net.Reports.VerticalLimit level, Iwxxm.Net.Reports.Speed windSpeed, Iwxxm.Net.Reports.VerticalLimit? lowerIsotachLimit = null, Iwxxm.Net.Reports.VerticalLimit? upperIsotachLimit = null) -> void
+Iwxxm.Net.Reports.JetStreamCorePoint.JetStreamCorePoint(Iwxxm.Net.Reports.Wgs84Coordinate location, Iwxxm.Net.Reports.VerticalLimit level, Iwxxm.Net.Reports.Speed windSpeed, Iwxxm.Net.Reports.VerticalLimit? lowerIsotachLimit = null, Iwxxm.Net.Reports.VerticalLimit? upperIsotachLimit = null) -> void
 Iwxxm.Net.Reports.JetStreamCorePoint.Level.get -> Iwxxm.Net.Reports.VerticalLimit
-Iwxxm.Net.Reports.JetStreamCorePoint.Location.get -> Iwxxm.Net.Reports.GeoCoordinate
+Iwxxm.Net.Reports.JetStreamCorePoint.Location.get -> Iwxxm.Net.Reports.Wgs84Coordinate
 Iwxxm.Net.Reports.JetStreamCorePoint.LowerIsotachLimit.get -> Iwxxm.Net.Reports.VerticalLimit?
 Iwxxm.Net.Reports.JetStreamCorePoint.UpperIsotachLimit.get -> Iwxxm.Net.Reports.VerticalLimit?
 Iwxxm.Net.Reports.JetStreamCorePoint.WindSpeed.get -> Iwxxm.Net.Reports.Speed
@@ -1235,7 +1229,7 @@ Iwxxm.Net.Reports.RadiationIncident
 Iwxxm.Net.Reports.RadiationIncident.Equals(Iwxxm.Net.Reports.RadiationIncident? other) -> bool
 Iwxxm.Net.Reports.RadiationIncident.Id.get -> string!
 Iwxxm.Net.Reports.RadiationIncident.IncidentTimeUtc.get -> System.DateTimeOffset?
-Iwxxm.Net.Reports.RadiationIncident.Position.get -> Iwxxm.Net.Reports.GeoCoordinate
+Iwxxm.Net.Reports.RadiationIncident.Position.get -> Iwxxm.Net.Reports.Wgs84Coordinate
 Iwxxm.Net.Reports.RadiationIncident.SiteName.get -> string?
 Iwxxm.Net.Reports.RadiationIncidentProperties
 Iwxxm.Net.Reports.RadiationIncidentProperties.BulletinIdentifier.get -> string?
@@ -1277,7 +1271,7 @@ Iwxxm.Net.Reports.RunwayVisualRangeTendency.Upward = 0 -> Iwxxm.Net.Reports.Runw
 Iwxxm.Net.Reports.Sandstorm
 Iwxxm.Net.Reports.Sandstorm.Equals(Iwxxm.Net.Reports.Sandstorm? other) -> bool
 Iwxxm.Net.Reports.Sandstorm.Id.get -> string!
-Iwxxm.Net.Reports.Sandstorm.Position.get -> Iwxxm.Net.Reports.GeoCoordinate
+Iwxxm.Net.Reports.Sandstorm.Position.get -> Iwxxm.Net.Reports.Wgs84Coordinate
 Iwxxm.Net.Reports.SandstormProperties
 Iwxxm.Net.Reports.SandstormProperties.BulletinIdentifier.get -> string?
 Iwxxm.Net.Reports.SandstormProperties.BulletinIdentifier.init -> void
@@ -1725,7 +1719,7 @@ Iwxxm.Net.Reports.SurfaceWind.SurfaceWind(bool isVariableDirection, double? mean
 Iwxxm.Net.Reports.Taf
 Iwxxm.Net.Reports.Taf.AerodromeDesignator.get -> string!
 Iwxxm.Net.Reports.Taf.AerodromeName.get -> string?
-Iwxxm.Net.Reports.Taf.AerodromePosition.get -> Iwxxm.Net.Reports.GeoCoordinate?
+Iwxxm.Net.Reports.Taf.AerodromePosition.get -> Iwxxm.Net.Reports.Wgs84Coordinate?
 Iwxxm.Net.Reports.Taf.BaseForecast.get -> Iwxxm.Net.Reports.AerodromeForecastGroup?
 Iwxxm.Net.Reports.Taf.BaseForecastNilReason.get -> Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>?
 Iwxxm.Net.Reports.Taf.CancelledReportValidFromUtc.get -> System.DateTimeOffset?
@@ -1906,7 +1900,7 @@ Iwxxm.Net.Reports.TropicalCyclone
 Iwxxm.Net.Reports.TropicalCyclone.Equals(Iwxxm.Net.Reports.TropicalCyclone? other) -> bool
 Iwxxm.Net.Reports.TropicalCyclone.Id.get -> string!
 Iwxxm.Net.Reports.TropicalCyclone.Name.get -> string!
-Iwxxm.Net.Reports.TropicalCyclone.Position.get -> Iwxxm.Net.Reports.GeoCoordinate
+Iwxxm.Net.Reports.TropicalCyclone.Position.get -> Iwxxm.Net.Reports.Wgs84Coordinate
 Iwxxm.Net.Reports.TropicalCycloneCentreProperties
 Iwxxm.Net.Reports.TropicalCycloneCentreProperties.BulletinIdentifier.get -> string?
 Iwxxm.Net.Reports.TropicalCycloneCentreProperties.BulletinIdentifier.init -> void
@@ -1961,8 +1955,8 @@ Iwxxm.Net.Reports.TropicalCycloneTrackPoint.Movement.get -> Iwxxm.Net.Reports.Tr
 Iwxxm.Net.Reports.TropicalCycloneTrackPoint.MovementDirectionDegrees.get -> double?
 Iwxxm.Net.Reports.TropicalCycloneTrackPoint.MovementSpeed.get -> Iwxxm.Net.Reports.Speed?
 Iwxxm.Net.Reports.TropicalCycloneTrackPoint.PhenomenonTimeUtc.get -> System.DateTimeOffset?
-Iwxxm.Net.Reports.TropicalCycloneTrackPoint.Position.get -> Iwxxm.Net.Reports.GeoCoordinate
-Iwxxm.Net.Reports.TropicalCycloneTrackPoint.TropicalCycloneTrackPoint(System.DateTimeOffset? phenomenonTimeUtc, Iwxxm.Net.Reports.GeoCoordinate position, Iwxxm.Net.Reports.Speed? maxSurfaceWindSpeed, double? centralPressureHpa = null, Iwxxm.Net.Reports.TropicalCycloneMovement? movement = null, double? movementDirectionDegrees = null, Iwxxm.Net.Reports.Speed? movementSpeed = null, Iwxxm.Net.Reports.IntensityChange? intensityChange = null) -> void
+Iwxxm.Net.Reports.TropicalCycloneTrackPoint.Position.get -> Iwxxm.Net.Reports.Wgs84Coordinate
+Iwxxm.Net.Reports.TropicalCycloneTrackPoint.TropicalCycloneTrackPoint(System.DateTimeOffset? phenomenonTimeUtc, Iwxxm.Net.Reports.Wgs84Coordinate position, Iwxxm.Net.Reports.Speed? maxSurfaceWindSpeed, double? centralPressureHpa = null, Iwxxm.Net.Reports.TropicalCycloneMovement? movement = null, double? movementDirectionDegrees = null, Iwxxm.Net.Reports.Speed? movementSpeed = null, Iwxxm.Net.Reports.IntensityChange? intensityChange = null) -> void
 Iwxxm.Net.Reports.Tropopause
 Iwxxm.Net.Reports.Tropopause.ContourLevel.get -> Iwxxm.Net.Reports.VerticalLimit?
 Iwxxm.Net.Reports.Tropopause.ContourPolygon.get -> Iwxxm.Net.Reports.GeoPolygon?
@@ -2004,8 +1998,8 @@ Iwxxm.Net.Reports.TropopauseContourProperties.ValidUntilUtc.init -> void
 Iwxxm.Net.Reports.TropopauseSpotHeight
 Iwxxm.Net.Reports.TropopauseSpotHeight.Equals(Iwxxm.Net.Reports.TropopauseSpotHeight? other) -> bool
 Iwxxm.Net.Reports.TropopauseSpotHeight.Level.get -> Iwxxm.Net.Reports.VerticalLimit
-Iwxxm.Net.Reports.TropopauseSpotHeight.Location.get -> Iwxxm.Net.Reports.GeoCoordinate
-Iwxxm.Net.Reports.TropopauseSpotHeight.TropopauseSpotHeight(Iwxxm.Net.Reports.GeoCoordinate location, Iwxxm.Net.Reports.VerticalLimit level) -> void
+Iwxxm.Net.Reports.TropopauseSpotHeight.Location.get -> Iwxxm.Net.Reports.Wgs84Coordinate
+Iwxxm.Net.Reports.TropopauseSpotHeight.TropopauseSpotHeight(Iwxxm.Net.Reports.Wgs84Coordinate location, Iwxxm.Net.Reports.VerticalLimit level) -> void
 Iwxxm.Net.Reports.TropopauseSpotHeightProperties
 Iwxxm.Net.Reports.TropopauseSpotHeightProperties.BulletinIdentifier.get -> string?
 Iwxxm.Net.Reports.TropopauseSpotHeightProperties.BulletinIdentifier.init -> void
@@ -2230,7 +2224,7 @@ Iwxxm.Net.Reports.Volcano.EruptionTimeUtc.get -> System.DateTimeOffset?
 Iwxxm.Net.Reports.Volcano.IavceiNumber.get -> string?
 Iwxxm.Net.Reports.Volcano.Id.get -> string!
 Iwxxm.Net.Reports.Volcano.Name.get -> string?
-Iwxxm.Net.Reports.Volcano.Position.get -> Iwxxm.Net.Reports.GeoCoordinate
+Iwxxm.Net.Reports.Volcano.Position.get -> Iwxxm.Net.Reports.Wgs84Coordinate
 Iwxxm.Net.Reports.Volcano.SourceElevation.get -> Iwxxm.Net.Reports.VerticalLimit?
 Iwxxm.Net.Reports.VolcanoActivityStatus
 Iwxxm.Net.Reports.VolcanoActivityStatus.DecreasedActivity = 2 -> Iwxxm.Net.Reports.VolcanoActivityStatus
@@ -2341,6 +2335,12 @@ Iwxxm.Net.Reports.VonaVolcanoProperties.SourceElevationSpecialValue.init -> void
 Iwxxm.Net.Reports.VonaVolcanoProperties.SourceElevationUom.get -> string?
 Iwxxm.Net.Reports.VonaVolcanoProperties.SourceElevationUom.init -> void
 Iwxxm.Net.Reports.VonaVolcanoProperties.VonaVolcanoProperties() -> void
+Iwxxm.Net.Reports.Wgs84Coordinate
+Iwxxm.Net.Reports.Wgs84Coordinate.Equals(Iwxxm.Net.Reports.Wgs84Coordinate other) -> bool
+Iwxxm.Net.Reports.Wgs84Coordinate.Lat.get -> double
+Iwxxm.Net.Reports.Wgs84Coordinate.Lon.get -> double
+Iwxxm.Net.Reports.Wgs84Coordinate.Wgs84Coordinate() -> void
+Iwxxm.Net.Reports.Wgs84Coordinate.Wgs84Coordinate(double lat, double lon) -> void
 Iwxxm.Net.Result<T>
 Iwxxm.Net.Result<T>.Errors.get -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.ValidationError!>!
 Iwxxm.Net.Result<T>.HasWarnings.get -> bool
@@ -2398,8 +2398,8 @@ const Iwxxm.Net.IwxxmErrorCodes.XmlUnsupportedReport = "XML-UNSUPPORTED-REPORT" 
 const Iwxxm.Net.IwxxmErrorCodes.XsdSchemaViolation = "XSD-SCHEMA-VIOLATION" -> string!
 const Iwxxm.Net.IwxxmErrorCodes.XsdUnexpectedRootElement = "XSD-UNEXPECTED-ROOT-ELEMENT" -> string!
 const Iwxxm.Net.IwxxmErrorCodes.XsdUnknownRootElement = "XSD-UNKNOWN-ROOT-ELEMENT" -> string!
-const Iwxxm.Net.Reports.GeoCoordinate.DecimalPlaces = 7 -> int
-const Iwxxm.Net.Reports.GeoCoordinate.Precision = 1E-07 -> double
+const Iwxxm.Net.Reports.Wgs84Coordinate.DecimalPlaces = 7 -> int
+const Iwxxm.Net.Reports.Wgs84Coordinate.Precision = 1E-07 -> double
 override Iwxxm.Net.Reports.AerodromeCloud.Equals(object? obj) -> bool
 override Iwxxm.Net.Reports.AerodromeCloud.GetHashCode() -> int
 override Iwxxm.Net.Reports.AerodromeCloudLayer.Equals(object? obj) -> bool
@@ -2441,9 +2441,6 @@ override Iwxxm.Net.Reports.GeoCircle.Equals(object? obj) -> bool
 override Iwxxm.Net.Reports.GeoCircle.GetHashCode() -> int
 override Iwxxm.Net.Reports.GeoCircle.Match<TResult>(System.Func<Iwxxm.Net.Reports.GeoPolygon!, TResult>! polygon, System.Func<Iwxxm.Net.Reports.GeoCircle!, TResult>! circle) -> TResult
 override Iwxxm.Net.Reports.GeoCircle.ToString() -> string!
-override Iwxxm.Net.Reports.GeoCoordinate.Equals(object? obj) -> bool
-override Iwxxm.Net.Reports.GeoCoordinate.GetHashCode() -> int
-override Iwxxm.Net.Reports.GeoCoordinate.ToString() -> string!
 override Iwxxm.Net.Reports.GeoJsonPosition.Equals(object? obj) -> bool
 override Iwxxm.Net.Reports.GeoJsonPosition.GetHashCode() -> int
 override Iwxxm.Net.Reports.GeoPolygon.Equals(object? obj) -> bool
@@ -2587,6 +2584,9 @@ override Iwxxm.Net.Reports.Vona.PermissibleUsageSupplementary.get -> string?
 override Iwxxm.Net.Reports.Vona.ReportStatus.get -> Iwxxm.Net.Reports.ReportStatus
 override Iwxxm.Net.Reports.Vona.ReportType.get -> Iwxxm.Net.Reports.IwxxmReportType
 override Iwxxm.Net.Reports.Vona.TranslationFailedTac.get -> string?
+override Iwxxm.Net.Reports.Wgs84Coordinate.Equals(object? obj) -> bool
+override Iwxxm.Net.Reports.Wgs84Coordinate.GetHashCode() -> int
+override Iwxxm.Net.Reports.Wgs84Coordinate.ToString() -> string!
 override Iwxxm.Net.ValidationError.Equals(object? obj) -> bool
 override Iwxxm.Net.ValidationError.GetHashCode() -> int
 override Iwxxm.Net.ValidationError.ToString() -> string!
@@ -2658,25 +2658,22 @@ static Iwxxm.Net.Reports.FlightLevel.operator <=(Iwxxm.Net.Reports.FlightLevel l
 static Iwxxm.Net.Reports.FlightLevel.operator ==(Iwxxm.Net.Reports.FlightLevel left, Iwxxm.Net.Reports.FlightLevel right) -> bool
 static Iwxxm.Net.Reports.FlightLevel.operator >(Iwxxm.Net.Reports.FlightLevel left, Iwxxm.Net.Reports.FlightLevel right) -> bool
 static Iwxxm.Net.Reports.FlightLevel.operator >=(Iwxxm.Net.Reports.FlightLevel left, Iwxxm.Net.Reports.FlightLevel right) -> bool
-static Iwxxm.Net.Reports.GeoCircle.Create(Iwxxm.Net.Reports.GeoCoordinate centre, Iwxxm.Net.Reports.Length radius, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoCircle!>!
+static Iwxxm.Net.Reports.GeoCircle.Create(Iwxxm.Net.Reports.Wgs84Coordinate centre, Iwxxm.Net.Reports.Length radius, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoCircle!>!
 static Iwxxm.Net.Reports.GeoCircle.operator !=(Iwxxm.Net.Reports.GeoCircle? left, Iwxxm.Net.Reports.GeoCircle? right) -> bool
 static Iwxxm.Net.Reports.GeoCircle.operator ==(Iwxxm.Net.Reports.GeoCircle? left, Iwxxm.Net.Reports.GeoCircle? right) -> bool
-static Iwxxm.Net.Reports.GeoCoordinate.Create(double lat, double lon, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoCoordinate>!
-static Iwxxm.Net.Reports.GeoCoordinate.operator !=(Iwxxm.Net.Reports.GeoCoordinate left, Iwxxm.Net.Reports.GeoCoordinate right) -> bool
-static Iwxxm.Net.Reports.GeoCoordinate.operator ==(Iwxxm.Net.Reports.GeoCoordinate left, Iwxxm.Net.Reports.GeoCoordinate right) -> bool
 static Iwxxm.Net.Reports.GeoJsonBoundingBoxes.Of(System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.GeoJsonFeatureDto!>! features) -> System.Collections.Generic.IReadOnlyList<double>?
 static Iwxxm.Net.Reports.GeoJsonFeatureTypes.Parse(string? name) -> Iwxxm.Net.Reports.GeoJsonFeatureType
 static Iwxxm.Net.Reports.GeoJsonFeatureTypes.ToName(Iwxxm.Net.Reports.GeoJsonFeatureType featureType) -> string!
 static Iwxxm.Net.Reports.GeoJsonFeatureTypes.TryParse(string? name, out Iwxxm.Net.Reports.GeoJsonFeatureType featureType) -> bool
 static Iwxxm.Net.Reports.GeoJsonSerializerOptions.Configure(System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.JsonSerializerOptions!
 static Iwxxm.Net.Reports.GeoJsonSerializerOptions.Create(bool indented = false) -> System.Text.Json.JsonSerializerOptions!
-static Iwxxm.Net.Reports.GeoPolygon.Create(System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.GeoCoordinate>! coordinates, System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.GeoCoordinate>!>? interiorRings, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoPolygon!>!
-static Iwxxm.Net.Reports.GeoPolygon.Create(System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.GeoCoordinate>! coordinates, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoPolygon!>!
+static Iwxxm.Net.Reports.GeoPolygon.Create(System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.Wgs84Coordinate>! coordinates, System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.Wgs84Coordinate>!>? interiorRings, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoPolygon!>!
+static Iwxxm.Net.Reports.GeoPolygon.Create(System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.Wgs84Coordinate>! coordinates, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.GeoPolygon!>!
 static Iwxxm.Net.Reports.GeoPolygon.operator !=(Iwxxm.Net.Reports.GeoPolygon? left, Iwxxm.Net.Reports.GeoPolygon? right) -> bool
 static Iwxxm.Net.Reports.GeoPolygon.operator ==(Iwxxm.Net.Reports.GeoPolygon? left, Iwxxm.Net.Reports.GeoPolygon? right) -> bool
 static Iwxxm.Net.Reports.ItemMappingError.operator !=(Iwxxm.Net.Reports.ItemMappingError? left, Iwxxm.Net.Reports.ItemMappingError? right) -> bool
 static Iwxxm.Net.Reports.ItemMappingError.operator ==(Iwxxm.Net.Reports.ItemMappingError? left, Iwxxm.Net.Reports.ItemMappingError? right) -> bool
-static Iwxxm.Net.Reports.JetStream.Create(string! id, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.GeoCoordinate>! axisCoordinates, Iwxxm.Net.Reports.VerticalLimit coreLevel, Iwxxm.Net.Reports.Speed maxWindSpeed, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.JetStreamCorePoint!>? corePoints = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.JetStream!>!
+static Iwxxm.Net.Reports.JetStream.Create(string! id, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.Wgs84Coordinate>! axisCoordinates, Iwxxm.Net.Reports.VerticalLimit coreLevel, Iwxxm.Net.Reports.Speed maxWindSpeed, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.JetStreamCorePoint!>? corePoints = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.JetStream!>!
 static Iwxxm.Net.Reports.JetStream.operator !=(Iwxxm.Net.Reports.JetStream? left, Iwxxm.Net.Reports.JetStream? right) -> bool
 static Iwxxm.Net.Reports.JetStream.operator ==(Iwxxm.Net.Reports.JetStream? left, Iwxxm.Net.Reports.JetStream? right) -> bool
 static Iwxxm.Net.Reports.JetStreamCorePoint.operator !=(Iwxxm.Net.Reports.JetStreamCorePoint? left, Iwxxm.Net.Reports.JetStreamCorePoint? right) -> bool
@@ -2684,15 +2681,15 @@ static Iwxxm.Net.Reports.JetStreamCorePoint.operator ==(Iwxxm.Net.Reports.JetStr
 static Iwxxm.Net.Reports.Length.GetUcumCode(Iwxxm.Net.Reports.LengthUnit unit) -> string!
 static Iwxxm.Net.Reports.Length.operator !=(Iwxxm.Net.Reports.Length left, Iwxxm.Net.Reports.Length right) -> bool
 static Iwxxm.Net.Reports.Length.operator ==(Iwxxm.Net.Reports.Length left, Iwxxm.Net.Reports.Length right) -> bool
-static Iwxxm.Net.Reports.Metar.Create(string! id, System.DateTimeOffset issueTimeUtc, System.DateTimeOffset? observationTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, bool isAutomatedStation, string! aerodromeDesignator, string? aerodromeName, Iwxxm.Net.Reports.GeoCoordinate? aerodromePosition, bool isNilObservation = false, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? observationNilReason = null, bool isTranslationFailed = false, string? translationFailedTac = null, bool cloudAndVisibilityOk = false, double? airTemperatureCelsius = null, double? dewpointTemperatureCelsius = null, double? qnhHpa = null, Iwxxm.Net.Reports.SurfaceWind? surfaceWind = null, Iwxxm.Net.Reports.AerodromeHorizontalVisibility? visibility = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.RunwayVisualRange!>? runwayVisualRanges = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeWeather!>? presentWeather = null, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? presentWeatherNilReason = null, Iwxxm.Net.Reports.AerodromeCloud? cloud = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeForecastGroup!>? trendForecasts = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Metar!>!
+static Iwxxm.Net.Reports.Metar.Create(string! id, System.DateTimeOffset issueTimeUtc, System.DateTimeOffset? observationTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, bool isAutomatedStation, string! aerodromeDesignator, string? aerodromeName, Iwxxm.Net.Reports.Wgs84Coordinate? aerodromePosition, bool isNilObservation = false, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? observationNilReason = null, bool isTranslationFailed = false, string? translationFailedTac = null, bool cloudAndVisibilityOk = false, double? airTemperatureCelsius = null, double? dewpointTemperatureCelsius = null, double? qnhHpa = null, Iwxxm.Net.Reports.SurfaceWind? surfaceWind = null, Iwxxm.Net.Reports.AerodromeHorizontalVisibility? visibility = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.RunwayVisualRange!>? runwayVisualRanges = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeWeather!>? presentWeather = null, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? presentWeatherNilReason = null, Iwxxm.Net.Reports.AerodromeCloud? cloud = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeForecastGroup!>? trendForecasts = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Metar!>!
 static Iwxxm.Net.Reports.MeteorologicalBulletin.Create(string! id, string! bulletinIdentifier, System.Collections.Generic.IEnumerable<Iwxxm.Net.Result<Iwxxm.Net.Reports.IwxxmReport!>!>! reportResults, System.Collections.Generic.IReadOnlyList<string?>? itemIds = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.MeteorologicalBulletin!>!
 static Iwxxm.Net.Reports.Qvaci.Create(string! id, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! originatingCentreName, string? originatingCentreDesignator = null, System.DateTimeOffset? dispersionModelInitialisationTimeUtc = null, string? remarks = null, bool isTranslationFailed = false, string? translationFailedTac = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.Volcano!>? volcanoes = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.VolcanicAshConcentrationCloud!>? ashConcentrationClouds = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Qvaci!>!
-static Iwxxm.Net.Reports.RadiationIncident.Create(string! id, string? siteName, Iwxxm.Net.Reports.GeoCoordinate position, System.DateTimeOffset? incidentTimeUtc = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.RadiationIncident!>!
+static Iwxxm.Net.Reports.RadiationIncident.Create(string! id, string? siteName, Iwxxm.Net.Reports.Wgs84Coordinate position, System.DateTimeOffset? incidentTimeUtc = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.RadiationIncident!>!
 static Iwxxm.Net.Reports.RadiationIncident.operator !=(Iwxxm.Net.Reports.RadiationIncident? left, Iwxxm.Net.Reports.RadiationIncident? right) -> bool
 static Iwxxm.Net.Reports.RadiationIncident.operator ==(Iwxxm.Net.Reports.RadiationIncident? left, Iwxxm.Net.Reports.RadiationIncident? right) -> bool
 static Iwxxm.Net.Reports.RunwayVisualRange.operator !=(Iwxxm.Net.Reports.RunwayVisualRange? left, Iwxxm.Net.Reports.RunwayVisualRange? right) -> bool
 static Iwxxm.Net.Reports.RunwayVisualRange.operator ==(Iwxxm.Net.Reports.RunwayVisualRange? left, Iwxxm.Net.Reports.RunwayVisualRange? right) -> bool
-static Iwxxm.Net.Reports.Sandstorm.Create(string! id, Iwxxm.Net.Reports.GeoCoordinate position) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Sandstorm!>!
+static Iwxxm.Net.Reports.Sandstorm.Create(string! id, Iwxxm.Net.Reports.Wgs84Coordinate position) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Sandstorm!>!
 static Iwxxm.Net.Reports.Sandstorm.operator !=(Iwxxm.Net.Reports.Sandstorm? left, Iwxxm.Net.Reports.Sandstorm? right) -> bool
 static Iwxxm.Net.Reports.Sandstorm.operator ==(Iwxxm.Net.Reports.Sandstorm? left, Iwxxm.Net.Reports.Sandstorm? right) -> bool
 static Iwxxm.Net.Reports.Sigmet.Create(string! id, Iwxxm.Net.Reports.IwxxmReportType reportType, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! atsUnitDesignator, string? atsUnitName, string? mwoDesignator, string? firDesignator, string? firName, string? sequenceNumber, System.DateTimeOffset? validFromUtc, System.DateTimeOffset? validUntilUtc, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.SigmetPhenomenon>? phenomenon = null, bool isCancelReport = false, string? cancelledReportSequenceNumber = null, bool isTranslationFailed = false, string? translationFailedTac = null, Iwxxm.Net.Reports.Volcano? eruptingVolcano = null, string? tropicalCycloneName = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.EnRoutePhenomenonVolume!>? evolvingConditions = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.EnRoutePhenomenonVolume!>? forecastPositions = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null, System.DateTimeOffset? cancelledReportValidFromUtc = null, System.DateTimeOffset? cancelledReportValidUntilUtc = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.EnRoutePhenomenonVolume!>? supplementaryEvolvingConditions = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.EnRoutePhenomenonVolume!>? supplementaryForecastPositions = null, string? volcanicAshMovedToFirDesignator = null, string? volcanicAshMovedToFirName = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Sigmet!>!
@@ -2704,17 +2701,17 @@ static Iwxxm.Net.Reports.SpaceWeatherIntensityAndRegion.operator ==(Iwxxm.Net.Re
 static Iwxxm.Net.Reports.SpaceWeatherRegion.operator !=(Iwxxm.Net.Reports.SpaceWeatherRegion? left, Iwxxm.Net.Reports.SpaceWeatherRegion? right) -> bool
 static Iwxxm.Net.Reports.SpaceWeatherRegion.operator ==(Iwxxm.Net.Reports.SpaceWeatherRegion? left, Iwxxm.Net.Reports.SpaceWeatherRegion? right) -> bool
 static Iwxxm.Net.Reports.SpaceWx.Create(string! id, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! issuingSwxcName, string? advisoryNumber = null, System.Collections.Generic.IEnumerable<string!>? replacedAdvisoryNumbers = null, System.Collections.Generic.IEnumerable<string!>? effects = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.SpaceWeatherAnalysis!>? analyses = null, string? remarks = null, System.DateTimeOffset? nextAdvisoryTimeUtc = null, bool isTranslationFailed = false, string? translationFailedTac = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.SpaceWx!>!
-static Iwxxm.Net.Reports.Speci.Create(string! id, System.DateTimeOffset issueTimeUtc, System.DateTimeOffset? observationTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, bool isAutomatedStation, string! aerodromeDesignator, string? aerodromeName, Iwxxm.Net.Reports.GeoCoordinate? aerodromePosition, bool isNilObservation = false, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? observationNilReason = null, bool isTranslationFailed = false, string? translationFailedTac = null, bool cloudAndVisibilityOk = false, double? airTemperatureCelsius = null, double? dewpointTemperatureCelsius = null, double? qnhHpa = null, Iwxxm.Net.Reports.SurfaceWind? surfaceWind = null, Iwxxm.Net.Reports.AerodromeHorizontalVisibility? visibility = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.RunwayVisualRange!>? runwayVisualRanges = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeWeather!>? presentWeather = null, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? presentWeatherNilReason = null, Iwxxm.Net.Reports.AerodromeCloud? cloud = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeForecastGroup!>? trendForecasts = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Speci!>!
+static Iwxxm.Net.Reports.Speci.Create(string! id, System.DateTimeOffset issueTimeUtc, System.DateTimeOffset? observationTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, bool isAutomatedStation, string! aerodromeDesignator, string? aerodromeName, Iwxxm.Net.Reports.Wgs84Coordinate? aerodromePosition, bool isNilObservation = false, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? observationNilReason = null, bool isTranslationFailed = false, string? translationFailedTac = null, bool cloudAndVisibilityOk = false, double? airTemperatureCelsius = null, double? dewpointTemperatureCelsius = null, double? qnhHpa = null, Iwxxm.Net.Reports.SurfaceWind? surfaceWind = null, Iwxxm.Net.Reports.AerodromeHorizontalVisibility? visibility = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.RunwayVisualRange!>? runwayVisualRanges = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeWeather!>? presentWeather = null, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? presentWeatherNilReason = null, Iwxxm.Net.Reports.AerodromeCloud? cloud = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeForecastGroup!>? trendForecasts = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Speci!>!
 static Iwxxm.Net.Reports.Speed.GetUcumCode(Iwxxm.Net.Reports.SpeedUnit unit) -> string!
 static Iwxxm.Net.Reports.Speed.operator !=(Iwxxm.Net.Reports.Speed left, Iwxxm.Net.Reports.Speed right) -> bool
 static Iwxxm.Net.Reports.Speed.operator ==(Iwxxm.Net.Reports.Speed left, Iwxxm.Net.Reports.Speed right) -> bool
 static Iwxxm.Net.Reports.SurfaceWind.operator !=(Iwxxm.Net.Reports.SurfaceWind? left, Iwxxm.Net.Reports.SurfaceWind? right) -> bool
 static Iwxxm.Net.Reports.SurfaceWind.operator ==(Iwxxm.Net.Reports.SurfaceWind? left, Iwxxm.Net.Reports.SurfaceWind? right) -> bool
-static Iwxxm.Net.Reports.Taf.Create(string! id, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! aerodromeDesignator, string? aerodromeName, Iwxxm.Net.Reports.GeoCoordinate? aerodromePosition, System.DateTimeOffset? validFromUtc = null, System.DateTimeOffset? validUntilUtc = null, bool isCancelReport = false, System.DateTimeOffset? cancelledReportValidFromUtc = null, System.DateTimeOffset? cancelledReportValidUntilUtc = null, bool isNilForecast = false, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? baseForecastNilReason = null, bool isTranslationFailed = false, string? translationFailedTac = null, Iwxxm.Net.Reports.AerodromeForecastGroup? baseForecast = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeForecastGroup!>? changeForecasts = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Taf!>!
+static Iwxxm.Net.Reports.Taf.Create(string! id, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! aerodromeDesignator, string? aerodromeName, Iwxxm.Net.Reports.Wgs84Coordinate? aerodromePosition, System.DateTimeOffset? validFromUtc = null, System.DateTimeOffset? validUntilUtc = null, bool isCancelReport = false, System.DateTimeOffset? cancelledReportValidFromUtc = null, System.DateTimeOffset? cancelledReportValidUntilUtc = null, bool isNilForecast = false, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.NilReason>? baseForecastNilReason = null, bool isTranslationFailed = false, string? translationFailedTac = null, Iwxxm.Net.Reports.AerodromeForecastGroup? baseForecast = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.AerodromeForecastGroup!>? changeForecasts = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Taf!>!
 static Iwxxm.Net.Reports.Tca.Create(string! id, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! issuingTcacDesignator, string? cycloneName = null, string? advisoryNumber = null, Iwxxm.Net.Reports.TropicalCycloneTrackPoint? observation = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.TropicalCycloneTrackPoint!>? forecasts = null, string? remarks = null, System.DateTimeOffset? nextAdvisoryTimeUtc = null, bool isTranslationFailed = false, string? translationFailedTac = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.EnRoutePhenomenonVolume!>? cumulonimbusCloudLocations = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Tca!>!
 static Iwxxm.Net.Reports.TranslationMetadata.operator !=(Iwxxm.Net.Reports.TranslationMetadata? left, Iwxxm.Net.Reports.TranslationMetadata? right) -> bool
 static Iwxxm.Net.Reports.TranslationMetadata.operator ==(Iwxxm.Net.Reports.TranslationMetadata? left, Iwxxm.Net.Reports.TranslationMetadata? right) -> bool
-static Iwxxm.Net.Reports.TropicalCyclone.Create(string! id, string! name, Iwxxm.Net.Reports.GeoCoordinate position) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.TropicalCyclone!>!
+static Iwxxm.Net.Reports.TropicalCyclone.Create(string! id, string! name, Iwxxm.Net.Reports.Wgs84Coordinate position) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.TropicalCyclone!>!
 static Iwxxm.Net.Reports.TropicalCyclone.operator !=(Iwxxm.Net.Reports.TropicalCyclone? left, Iwxxm.Net.Reports.TropicalCyclone? right) -> bool
 static Iwxxm.Net.Reports.TropicalCyclone.operator ==(Iwxxm.Net.Reports.TropicalCyclone? left, Iwxxm.Net.Reports.TropicalCyclone? right) -> bool
 static Iwxxm.Net.Reports.TropicalCycloneTrackPoint.operator !=(Iwxxm.Net.Reports.TropicalCycloneTrackPoint? left, Iwxxm.Net.Reports.TropicalCycloneTrackPoint? right) -> bool
@@ -2739,10 +2736,13 @@ static Iwxxm.Net.Reports.VolcanicAshConcentrationCloud.operator !=(Iwxxm.Net.Rep
 static Iwxxm.Net.Reports.VolcanicAshConcentrationCloud.operator ==(Iwxxm.Net.Reports.VolcanicAshConcentrationCloud? left, Iwxxm.Net.Reports.VolcanicAshConcentrationCloud? right) -> bool
 static Iwxxm.Net.Reports.VolcanicAshConditions.operator !=(Iwxxm.Net.Reports.VolcanicAshConditions? left, Iwxxm.Net.Reports.VolcanicAshConditions? right) -> bool
 static Iwxxm.Net.Reports.VolcanicAshConditions.operator ==(Iwxxm.Net.Reports.VolcanicAshConditions? left, Iwxxm.Net.Reports.VolcanicAshConditions? right) -> bool
-static Iwxxm.Net.Reports.Volcano.Create(string! id, string? name, string? iavceiNumber, Iwxxm.Net.Reports.GeoCoordinate position, System.DateTimeOffset? eruptionTimeUtc = null, Iwxxm.Net.Reports.VolcanoActivityStatus? activityStatus = null, Iwxxm.Net.Reports.VerticalLimit? sourceElevation = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Volcano!>!
+static Iwxxm.Net.Reports.Volcano.Create(string! id, string? name, string? iavceiNumber, Iwxxm.Net.Reports.Wgs84Coordinate position, System.DateTimeOffset? eruptionTimeUtc = null, Iwxxm.Net.Reports.VolcanoActivityStatus? activityStatus = null, Iwxxm.Net.Reports.VerticalLimit? sourceElevation = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Volcano!>!
 static Iwxxm.Net.Reports.Volcano.operator !=(Iwxxm.Net.Reports.Volcano? left, Iwxxm.Net.Reports.Volcano? right) -> bool
 static Iwxxm.Net.Reports.Volcano.operator ==(Iwxxm.Net.Reports.Volcano? left, Iwxxm.Net.Reports.Volcano? right) -> bool
 static Iwxxm.Net.Reports.Vona.Create(string! id, System.DateTimeOffset issueTimeUtc, Iwxxm.Net.Reports.ReportStatus reportStatus, Iwxxm.Net.Reports.PermissibleUsage permissibleUsage, string! originatingCentreName, string? originatingCentreDesignator = null, string? stateOrRegion = null, string? noticeNumber = null, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.AviationColourCode>? currentColourCode = null, Iwxxm.Net.Reports.CodeListValue<Iwxxm.Net.Reports.AviationColourCode>? previousColourCode = null, string? contacts = null, string? remarks = null, string? nextNotice = null, bool isTranslationFailed = false, string? translationFailedTac = null, System.Collections.Generic.IEnumerable<Iwxxm.Net.Reports.Volcano!>? volcanoes = null, Iwxxm.Net.Reports.VerticalLimit? ashCloudElevation = null, Iwxxm.Net.Reports.PermissibleUsageReason? permissibleUsageReason = null, string? permissibleUsageSupplementary = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Vona!>!
+static Iwxxm.Net.Reports.Wgs84Coordinate.Create(double lat, double lon, string? location = null) -> Iwxxm.Net.Result<Iwxxm.Net.Reports.Wgs84Coordinate>!
+static Iwxxm.Net.Reports.Wgs84Coordinate.operator !=(Iwxxm.Net.Reports.Wgs84Coordinate left, Iwxxm.Net.Reports.Wgs84Coordinate right) -> bool
+static Iwxxm.Net.Reports.Wgs84Coordinate.operator ==(Iwxxm.Net.Reports.Wgs84Coordinate left, Iwxxm.Net.Reports.Wgs84Coordinate right) -> bool
 static Iwxxm.Net.Result<T>.Failure(Iwxxm.Net.ValidationError! error) -> Iwxxm.Net.Result<T>!
 static Iwxxm.Net.Result<T>.Failure(System.Collections.Generic.IEnumerable<Iwxxm.Net.ValidationError!>! errors) -> Iwxxm.Net.Result<T>!
 static Iwxxm.Net.Result<T>.Failure(string! code, string! message, Iwxxm.Net.ErrorCategory category, string? location = null) -> Iwxxm.Net.Result<T>!

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.4] - 2026-12-30
+
 ### Fixed
 
 - **Official Schematron (Saxon): `OutOfMemoryException` is no longer converted into a result.** The three catch blocks of `OfficialSchematronValidator` (compile of the shared engine, execution of the Schematron, and reading of the input) turned any exception, including `OutOfMemoryException`, into a `ValidationError`. They now let `OutOfMemoryException` propagate, as the built-in `XsltSchematronValidator` and the documented contract (GUIDE and REFERENCE) already state.
