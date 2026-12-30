@@ -1,0 +1,12 @@
+#nullable enable
+Iwxxm.Net.SaxonSchematronBuilderExtensions
+Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator
+Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.OfficialSchematronValidator(Iwxxm.Net.IwxxmParserOptions? options = null) -> void
+Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.Validate(Iwxxm.Net.Extensibility.IwxxmDocumentContext! document) -> System.Collections.Generic.IReadOnlyList<Iwxxm.Net.ValidationError!>!
+const Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.ExecutionErrorCode = "SCHEMATRON-EXECUTION-ERROR" -> string!
+const Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.MalformedInputCode = "XML-MALFORMED" -> string!
+const Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.ReportSizeLimitCode = "SCHEMATRON-REPORT-SIZE-LIMIT" -> string!
+const Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.TooManyErrorsCode = "SCHEMATRON-TOO-MANY-ERRORS" -> string!
+const Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.UnavailableCode = "SCHEMATRON-UNAVAILABLE" -> string!
+static Iwxxm.Net.SaxonSchematronBuilderExtensions.UseOfficialSchematron(this Iwxxm.Net.IwxxmParserBuilder! builder) -> Iwxxm.Net.IwxxmParserBuilder!
+static Iwxxm.Net.Validation.Saxon.OfficialSchematronValidator.Warmup() -> System.TimeSpan

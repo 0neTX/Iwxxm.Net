@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Guide: centre and base time of a SIGWX chart or bulletin.** A new section of `docs/GUIDE.md` shows how to read `originatingCentre` and `phenomenonBaseTimeUtc` the same way for a single chart (root `metadata`) and for a bulletin (`metadata.sigwxReports[i]`), keeping the value only when every chart that states it agrees. The library still does not merge the values of a bulletin. The snippet is compiled against the library and its output is real.
 
+### Changed
+
+- **Build: the public API surface is tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`.** `Iwxxm.Net`, `Iwxxm.Net.Export.GeoPackage` and `Iwxxm.Net.Validation.Saxon` carry `PublicAPI.Shipped.txt` (the surface of `2.0.0-beta.3`) and `PublicAPI.Unshipped.txt`; a public change without an update of these files fails the Release build. Build-time only: no package content, dependency or public API changes. See `CONTRIBUTING.md` and `docs/RELEASING.md`.
+
 ## [2.0.0-beta.3] - 2026-12-29
 
 ### Added

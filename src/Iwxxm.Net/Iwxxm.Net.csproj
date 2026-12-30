@@ -40,6 +40,13 @@
     reference of the core; the pack guard accepts the System.* family only.
     =========================================================================
   -->
+  <!-- Public API tracking (build-time only, never a dependency of the package): PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt are analyzer inputs, not package content. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="System.Text.Json" />
   </ItemGroup>
